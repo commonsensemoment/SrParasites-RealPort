@@ -1,0 +1,207 @@
+package com.example.scapeandrunparasites.client.model.entity.inborn;
+
+import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.monster.inborn.EntityLodo;
+import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.IVertexBuilder;
+import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.util.math.MathHelper;
+
+public class ModelLodo extends ModelSRP<EntityLodo> {
+    public ModelRenderer mainbody;
+    public ModelRenderer bodyfront;
+    public ModelRenderer joint1;
+    public ModelRenderer dec;
+    public ModelRenderer dec_1;
+    public ModelRenderer dec_2;
+    public ModelRenderer dec_3;
+    public ModelRenderer body;
+    public ModelRenderer joint2;
+    public ModelRenderer bodyMiddle;
+    public ModelRenderer joint3;
+    public ModelRenderer dec_4;
+    public ModelRenderer dec_5;
+    public ModelRenderer dec_6;
+    public ModelRenderer dec_7;
+    public ModelRenderer dec_8;
+    public ModelRenderer dec_9;
+    public ModelRenderer dec_10;
+    public ModelRenderer body_1;
+    public ModelRenderer joint4;
+    public ModelRenderer bodyback;
+    public ModelRenderer joint5;
+    public ModelRenderer dec_11;
+    public ModelRenderer dec_12;
+    public ModelRenderer dec_13;
+    public ModelRenderer dec_14;
+    public ModelRenderer body_2;
+
+    public ModelLodo() {
+        this.texWidth = 64;
+        this.texHeight = 16;
+        this.bodyMiddle = new ModelRenderer(this, 16, 3);
+        this.bodyMiddle.setPos(0.0F, 0.0F, 2.5F);
+        this.bodyMiddle.addBox(-3.0F, -3.0F, -1.5F, 6, 4, 3, 0.0F);
+        this.dec_4 = new ModelRenderer(this, 31, 2);
+        this.dec_4.setPos(0.0F, -2.6F, -0.7F);
+        this.dec_4.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_4, -0.38397244F, 0.0F, 0.0F);
+        this.dec_7 = new ModelRenderer(this, 31, 4);
+        this.dec_7.setPos(2.6F, -1.7F, -0.7F);
+        this.dec_7.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_7, 0.0F, -0.38397244F, 0.0F);
+        this.dec_1 = new ModelRenderer(this, 26, 0);
+        this.dec_1.setPos(-0.9F, -0.5F, -0.2F);
+        this.dec_1.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_1, -0.38397244F, 0.0F, 0.0F);
+        this.dec_11 = new ModelRenderer(this, 8, 5);
+        this.dec_11.setPos(-0.9F, -0.6F, 1.2F);
+        this.dec_11.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_11, -0.38397244F, 0.0F, 0.0F);
+        this.body = new ModelRenderer(this, 35, 0);
+        this.body.setPos(0.0F, 0.0F, 1.5F);
+        this.body.addBox(-2.5F, -2.0F, -1.0F, 5, 3, 3, 0.0F);
+        this.dec_10 = new ModelRenderer(this, 0, 5);
+        this.dec_10.setPos(-2.6F, -0.2F, -0.7F);
+        this.dec_10.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_10, 0.0F, 0.38397244F, 0.0F);
+        this.joint4 = new ModelRenderer(this, 2, 5);
+        this.joint4.setPos(0.0F, 0.0F, 0.4F);
+        this.joint4.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 2, 0.0F);
+        this.dec_2 = new ModelRenderer(this, 30, 0);
+        this.dec_2.setPos(1.5F, 0.0F, -0.2F);
+        this.dec_2.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_2, 0.0F, -0.38397244F, 0.0F);
+        this.dec_5 = new ModelRenderer(this, 0, 3);
+        this.dec_5.setPos(1.8F, -2.6F, -0.7F);
+        this.dec_5.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_5, -0.38397244F, 0.0F, 0.0F);
+        this.joint3 = new ModelRenderer(this, 54, 1);
+        this.joint3.setPos(0.0F, 0.0F, 0.4F);
+        this.joint3.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 2, 0.0F);
+        this.joint5 = new ModelRenderer(this, 47, 6);
+        this.joint5.setPos(0.0F, 0.0F, 0.4F);
+        this.joint5.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 2, 0.0F);
+        this.dec = new ModelRenderer(this, 22, 0);
+        this.dec.setPos(0.9F, -0.5F, -0.2F);
+        this.dec.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec, -0.38397244F, 0.0F, 0.0F);
+        this.bodyback = new ModelRenderer(this, 0, 8);
+        this.bodyback.setPos(0.0F, 0.0F, 1.5F);
+        this.bodyback.addBox(-2.0F, -1.0F, -2.0F, 4, 2, 4, 0.0F);
+        this.dec_6 = new ModelRenderer(this, 51, 3);
+        this.dec_6.setPos(-1.8F, -2.6F, -0.7F);
+        this.dec_6.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_6, -0.38397244F, 0.0F, 0.0F);
+        this.mainbody = new ModelRenderer(this, 0, 0);
+        this.mainbody.setPos(0.0F, 23.0F, -3.0F);
+        this.mainbody.addBox(-1.0F, 0.0F, -3.0F, 2, 1, 2, 0.0F);
+        this.dec_8 = new ModelRenderer(this, 54, 4);
+        this.dec_8.setPos(2.6F, -0.2F, -0.7F);
+        this.dec_8.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_8, 0.0F, -0.38397244F, 0.0F);
+        this.dec_3 = new ModelRenderer(this, 34, 0);
+        this.dec_3.setPos(-1.5F, 0.0F, -0.2F);
+        this.dec_3.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_3, 0.0F, 0.38397244F, 0.0F);
+        this.dec_14 = new ModelRenderer(this, 57, 6);
+        this.dec_14.setPos(-1.6F, 0.0F, 1.2F);
+        this.dec_14.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_14, 0.0F, 0.38397244F, 0.0F);
+        this.body_2 = new ModelRenderer(this, 45, 9);
+        this.body_2.setPos(0.0F, 0.0F, 1.5F);
+        this.body_2.addBox(-1.0F, 0.0F, -2.0F, 2, 1, 5, 0.0F);
+        this.dec_12 = new ModelRenderer(this, 12, 5);
+        this.dec_12.setPos(0.9F, -0.6F, 1.2F);
+        this.dec_12.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_12, -0.38397244F, 0.0F, 0.0F);
+        this.dec_9 = new ModelRenderer(this, 58, 4);
+        this.dec_9.setPos(-2.6F, -1.7F, -0.7F);
+        this.dec_9.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_9, 0.0F, 0.38397244F, 0.0F);
+        this.dec_13 = new ModelRenderer(this, 53, 6);
+        this.dec_13.setPos(1.6F, 0.0F, 1.2F);
+        this.dec_13.addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, 0.0F);
+        this.setRotateAngle(this.dec_13, 0.0F, -0.38397244F, 0.0F);
+        this.bodyfront = new ModelRenderer(this, 5, 0);
+        this.bodyfront.setPos(0.0F, 0.0F, -1.5F);
+        this.bodyfront.addBox(-2.0F, -1.0F, -1.0F, 4, 2, 3, 0.0F);
+        this.joint2 = new ModelRenderer(this, 48, 0);
+        this.joint2.setPos(0.0F, 0.0F, -0.5F);
+        this.joint2.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 2, 0.0F);
+        this.body_1 = new ModelRenderer(this, 34, 6);
+        this.body_1.setPos(0.0F, 0.0F, 1.5F);
+        this.body_1.addBox(-2.5F, -2.0F, -2.0F, 5, 3, 3, 0.0F);
+        this.joint1 = new ModelRenderer(this, 16, 0);
+        this.joint1.setPos(0.0F, 0.0F, 0.4F);
+        this.joint1.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 2, 0.0F);
+
+        this.joint2.addChild(this.bodyMiddle);
+        this.bodyMiddle.addChild(this.dec_4);
+        this.bodyMiddle.addChild(this.dec_7);
+        this.bodyfront.addChild(this.dec_1);
+        this.bodyback.addChild(this.dec_11);
+        this.joint1.addChild(this.body);
+        this.bodyMiddle.addChild(this.dec_10);
+        this.body_1.addChild(this.joint4);
+        this.bodyfront.addChild(this.dec_2);
+        this.bodyMiddle.addChild(this.dec_5);
+        this.bodyMiddle.addChild(this.joint3);
+        this.bodyback.addChild(this.joint5);
+        this.bodyfront.addChild(this.dec);
+        this.joint4.addChild(this.bodyback);
+        this.bodyMiddle.addChild(this.dec_6);
+        this.bodyMiddle.addChild(this.dec_8);
+        this.bodyfront.addChild(this.dec_3);
+        this.bodyback.addChild(this.dec_14);
+        this.joint5.addChild(this.body_2);
+        this.bodyback.addChild(this.dec_12);
+        this.bodyMiddle.addChild(this.dec_9);
+        this.bodyback.addChild(this.dec_13);
+        this.mainbody.addChild(this.bodyfront);
+        this.body.addChild(this.joint2);
+        this.joint3.addChild(this.body_1);
+        this.bodyfront.addChild(this.joint1);
+    }
+
+    @Override
+    public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+        this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+    }
+
+    @Override
+    public void setupAnim(EntityLodo ven, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float f6 = (float) ven.getFloorTimer();
+        if (f6 >= 0.0F) {
+            float f2 = MathHelper.cos(ageInTicks * 2.6F) * 0.015F;
+            float f1 = MathHelper.cos(ageInTicks * 2.27F) * 0.02F;
+            this.mainbody.x = f2;
+            this.mainbody.z = 0.2F;
+            this.mainbody.xRot = 1.6F;
+            this.mainbody.y = f6;
+            f1 = MathHelper.cos(ageInTicks * 0.643219F) * 0.06510051F;
+            f2 = MathHelper.cos(ageInTicks * 0.643219F) * 0.06510015F;
+            this.joint1.yRot = f1;
+            this.joint2.yRot = f1;
+            this.joint3.yRot = f1;
+            this.joint4.yRot = f1;
+            this.joint5.yRot = f1;
+            this.mainbody.zRot = f2;
+            this.bodyMiddle.zRot = f2;
+        } else {
+            this.mainbody.x = 0.0F;
+            this.mainbody.z = 0.0F;
+            this.mainbody.xRot = 0.0F;
+            this.mainbody.y = 23.0F;
+            float f1 = MathHelper.cos(limbSwing * 1.5F) * limbSwingAmount * 0.25F;
+            float f2 = MathHelper.cos(limbSwing * 1.5F) * limbSwingAmount * 0.15F;
+            this.joint1.yRot = f1;
+            this.joint2.yRot = f1;
+            this.joint3.yRot = f1;
+            this.joint4.yRot = f1;
+            this.joint5.yRot = f1;
+            this.mainbody.zRot = f2;
+            this.bodyMiddle.zRot = f2;
+        }
+    }
+}

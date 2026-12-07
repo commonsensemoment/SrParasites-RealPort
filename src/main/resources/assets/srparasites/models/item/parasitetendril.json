@@ -2,7 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "blocks/vine"
+		"layer0": "srparasites:block/parasitetendril"
 	},
 	"display": {
 		"thirdperson_righthand": {

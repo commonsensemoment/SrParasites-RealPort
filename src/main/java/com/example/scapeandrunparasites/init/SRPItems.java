@@ -30,6 +30,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import com.example.scapeandrunparasites.block.BlockEvolutionLure;
+import net.minecraft.block.BlockState;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.BlockItemUseContext;
 
 public class SRPItems {
     public static final DeferredRegister<Item> ITEMS =
@@ -123,12 +127,16 @@ public class SRPItems {
     public static final RegistryObject<Item> itemlurecomponent5 = ITEMS.register("lurecomponent5", () -> new ItemLure("lurecomponent5", 16, (byte) 5));
     public static final RegistryObject<Item> itemlurecomponent6 = ITEMS.register("lurecomponent6", () -> new ItemLure("lurecomponent6", 16, (byte) 6));
 
-    public static final RegistryObject<Item> evolutionlure0 = ITEMS.register("evolutionlure0", () -> new ItemBase("evolutionlure0", 16, (byte) 14));
-    public static final RegistryObject<Item> evolutionlure1 = ITEMS.register("evolutionlure1", () -> new ItemBase("evolutionlure1", 16, (byte) 15));
-    public static final RegistryObject<Item> evolutionlure2 = ITEMS.register("evolutionlure2", () -> new ItemBase("evolutionlure2", 16, (byte) 16));
-    public static final RegistryObject<Item> evolutionlure3 = ITEMS.register("evolutionlure3", () -> new ItemBase("evolutionlure3", 16, (byte) 17));
-    public static final RegistryObject<Item> evolutionlure4 = ITEMS.register("evolutionlure4", () -> new ItemBase("evolutionlure4", 16, (byte) 19));
-    public static final RegistryObject<Item> evolutionlure5 = ITEMS.register("evolutionlure5", () -> new ItemBase("evolutionlure5", 16, (byte) 29));
+    public static final RegistryObject<Item> evolutionlure_one = registerLureItem("evolutionlure_one", BlockEvolutionLure.EnumType.ONE);
+    public static final RegistryObject<Item> evolutionlure_two = registerLureItem("evolutionlure_two", BlockEvolutionLure.EnumType.TWO);
+    public static final RegistryObject<Item> evolutionlure_three = registerLureItem("evolutionlure_three", BlockEvolutionLure.EnumType.THREE);
+    public static final RegistryObject<Item> evolutionlure_four = registerLureItem("evolutionlure_four", BlockEvolutionLure.EnumType.FOUR);
+    public static final RegistryObject<Item> evolutionlure_five = registerLureItem("evolutionlure_five", BlockEvolutionLure.EnumType.FIVE);
+    public static final RegistryObject<Item> evolutionlure_six = registerLureItem("evolutionlure_six", BlockEvolutionLure.EnumType.SIX);
+    public static final RegistryObject<Item> evolutionlure_seven = registerLureItem("evolutionlure_seven", BlockEvolutionLure.EnumType.SEVEN);
+    public static final RegistryObject<Item> evolutionlure_eight = registerLureItem("evolutionlure_eight", BlockEvolutionLure.EnumType.EIGHT);
+    public static final RegistryObject<Item> evolutionlure_nine = registerLureItem("evolutionlure_nine", BlockEvolutionLure.EnumType.NINE);
+    public static final RegistryObject<Item> evolutionlure_ten = registerLureItem("evolutionlure_ten", BlockEvolutionLure.EnumType.TEN);
 
     // --- Mob Spawners ---
     public static final RegistryObject<Item> itemmobspawner_dorpa = registerSpawner("dorpa");
@@ -272,6 +280,16 @@ public class SRPItems {
             () -> new WeaponToolArmorBase(ARMOR_SENTIENT, "boots_sentient", true, (byte) 8, EquipmentSlotType.FEET));
     private static RegistryObject registerSpawner(String mobName) {
         return ITEMS.register("itemmobspawner_" + mobName, () -> new ItemMobSpawner(mobName));
+    }
+    private static RegistryObject<Item> registerLureItem(String name, BlockEvolutionLure.EnumType variant) {
+        return ITEMS.register(name, () -> new BlockItem(SRPBlocks.evolutionLure.get(),
+                new Item.Properties().stacksTo(16).tab(SRPMain.SRP_CREATIVETAB)) {
+            @Override
+            protected BlockState getPlacementState(BlockItemUseContext context) {
+                BlockState state = super.getPlacementState(context);
+                return state != null ? state.setValue(BlockEvolutionLure.VARIANT, variant) : null;
+            }
+        });
     }
     @OnlyIn(Dist.CLIENT)
     public static void registerClientProperties() {

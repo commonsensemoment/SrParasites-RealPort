@@ -4,6 +4,7 @@ import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.potion.SRPEffectBase;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationary;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.Attributes;
@@ -129,7 +130,10 @@ public class SRPPotions {
     }
 
     public static boolean applySense(LivingEntity in, int duration, double rangeToCover, int withLimit) {
-        // TODO: Add EntityPStationary check once EntityPStationary is ported
+        if (in instanceof EntityPStationary) {
+            return false;
+        }
+
         if (rangeToCover >= (double) (withLimit * withLimit)) {
             return false;
         }

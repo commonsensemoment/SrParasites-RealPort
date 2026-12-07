@@ -2,6 +2,7 @@ package com.example.scapeandrunparasites;
 
 import com.example.scapeandrunparasites.client.renderer.entity.inborn.RenderLodo;
 import com.example.scapeandrunparasites.client.renderer.entity.inborn.RenderMudo;
+import com.example.scapeandrunparasites.compatibility.ModCompatibility;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPFluids;
@@ -113,10 +114,12 @@ public class SRPMain {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         LOGGER.info("Scape and Run: Parasites common setup initialized.");
+        ModCompatibility.preInit();
         event.enqueueWork(() -> {
             SRPBlocks.init();
             SRPBiomes.init();
             SRPSpawning.init();
+            ModCompatibility.postInit();
         });
 
         int packetId = 0;

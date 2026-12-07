@@ -1,0 +1,95 @@
+package com.example.scapeandrunparasites.entity.ai;
+
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.init.SRPPotions;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.Goal;
+
+public class EntityAISkill extends Goal {
+    private final EntityParasiteBase parentEntity;
+    private int sCooldown;
+    private int attackTimer;
+    private int attacking;
+    private boolean checV;
+    private int distanceC;
+    private int distanceL;
+    private byte attID;
+    private boolean ignoreStatus;
+
+    public EntityAISkill(EntityParasiteBase para, int cooldown, int miniDistance, boolean needVisual, int attackID) {
+        this.attackTimer = 0;
+        this.attacking = 0;
+        this.parentEntity = para;
+        this.sCooldown = cooldown;
+        this.distanceC = miniDistance * miniDistance;
+        this.checV = needVisual;
+        this.attID = (byte) attackID;
+        this.distanceL = 0;
+        this.ignoreStatus = false;
+    }
+
+    public EntityAISkill(EntityParasiteBase para, int cooldown, int miniDistance, int maxDistance, boolean needVisual, int attackID) {
+        this(para, cooldown, miniDistance, needVisual, attackID);
+        this.distanceL = maxDistance * maxDistance;
+    }
+
+    public EntityAISkill(EntityParasiteBase para, int cooldown, int miniDistance, int maxDistance, boolean needVisual, int attackID, boolean iS) {
+        this(para, cooldown, miniDistance, maxDistance, needVisual, attackID);
+        this.ignoreStatus = iS;
+    }
+
+    @Override
+    public boolean canUse() {
+        if (this.ignoreStatus) {
+            return true;
+        } else {
+            int status = this.parentEntity.getParasiteStatus();
+            return (status > 0 && 3 > status) || this.attacking >= 1;
+        }
+    }
+
+    @Override
+    public void start() {
+    }
+
+    @Override
+    public void stop() {
+    }
+
+    @Override
+    public void tick() {
+        if (this.attacking >= 1) {
+            ++this.attacking;
+            this.parentEntity.doSpecialSkill(this.attID);
+            if (this.parentEntity.getFinished(this.attID)) {
+                this.attacking = 0;
+                this.attackTimer = 0;
+                this.parentEntity.setFinished(this.attID, false);
+            }
+        } else if (this.parentEntity.getTarget() != null) {
+            LivingEntity entitylivingbase = this.parentEntity.getTarget();
+            double dis = this.parentEntity.distanceToSqr(entitylivingbase);
+            if ((double) this.distanceC > dis && dis >= (double) this.distanceL) {
+                if (this.checV) {
+                    if (this.parentEntity.canSee(entitylivingbase)) {
+                        ++this.attackTimer;
+                    }
+                } else {
+                    ++this.attackTimer;
+                }
+            }
+
+            if (this.parentEntity.hasEffect(SRPPotions.RAGE_E.get())) {
+                ++this.attackTimer;
+            }
+
+            if (this.parentEntity.getSkin() == 120 && this.attID == 13) {
+                ++this.attackTimer;
+            }
+
+            if (this.attackTimer >= this.sCooldown) {
+                ++this.attacking;
+            }
+        }
+    }
+}

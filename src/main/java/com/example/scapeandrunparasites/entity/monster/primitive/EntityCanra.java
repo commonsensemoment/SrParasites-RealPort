@@ -1,0 +1,345 @@
+package com.example.scapeandrunparasites.entity.monster.primitive;
+
+import com.example.scapeandrunparasites.entity.EntityRemain;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIEvade;
+import com.example.scapeandrunparasites.entity.ai.EntityAIGetFollowers;
+import com.example.scapeandrunparasites.entity.ai.EntityAISkill;
+import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanSummon;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPPrimitive;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityCanraAdapted;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityLesh;
+import com.example.scapeandrunparasites.init.SRPEntities;
+import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.util.SRPAttributes;
+import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nullable;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.FlowingFluidBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntitySize;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ILivingEntityData;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Pose;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.attributes.AttributeModifierMap;
+import net.minecraft.entity.ai.attributes.Attributes;
+import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.IServerWorld;
+import net.minecraft.world.World;
+import net.minecraft.world.server.ServerWorld;
+
+public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
+   private int totalP;
+   private int actualP;
+   private int[] mobID;
+   private int[] mobPT;
+   private int limit;
+   private int border;
+   private boolean skillSummon;
+
+   public EntityCanra(EntityType<? extends EntityCanra> type, World worldIn) {
+      super(type, worldIn);
+      this.totalP = SRPConfigMobs.canraTotalActiveMobs;
+      this.actualP = 0;
+      this.mobID = new int[this.totalP + SRPConfigMobs.canraLimit];
+      this.mobPT = new int[this.totalP + SRPConfigMobs.canraLimit];
+
+      for (int i = 0; this.mobID.length > i; ++i) {
+         this.mobID[i] = -777;
+      }
+
+      this.skillSummon = false;
+   }
+
+   public EntityCanra(World worldIn) {
+      this(SRPEntities.CANRA.get(), worldIn);
+   }
+
+   @Override
+   public int getParasiteIDRegister() {
+      return 8;
+   }
+
+   @Override
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.095D));
+      this.goalSelector.addGoal(2, new EntityAISkill(this, 20 * SRPConfigMobs.canraSummoningCooldown, 16, true, 1));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+      this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 2, 16));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 55, 10, 4));
+   }
+
+   public static AttributeModifierMap.MutableAttribute createAttributes() {
+      return EntityParasiteBase.createDefaultParasiteAttributes()
+              .add(Attributes.MAX_HEALTH, SRPAttributes.CANRA_HEALTH)
+              .add(Attributes.ARMOR, SRPAttributes.CANRA_ARMOR)
+              .add(Attributes.MOVEMENT_SPEED, 0.28D)
+              .add(Attributes.KNOCKBACK_RESISTANCE, SRPAttributes.CANRA_KD_RESISTANCE)
+              .add(Attributes.ATTACK_DAMAGE, SRPAttributes.CANRA_ATTACK_DAMAGE)
+              .add(Attributes.FOLLOW_RANGE, SRPConfig.primitiveFollow);
+   }
+
+   @Override
+   public void aiStep() {
+      super.aiStep();
+      if (!this.level.isClientSide && this.tickCount % 20 == 0) {
+         if (this.killcount > SRPConfig.adaptedKills && ParasiteEventEntity.canSpawnNext) {
+            ParasiteEventEntity.spawnNext(this, new EntityCanraAdapted(this.level), true, true);
+         }
+
+         if (this.random.nextInt(2) == 0 && this.tickCount % 60 == 0) {
+            boolean flag = false;
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate(16.0D);
+
+            for (EntityRemain mob : this.level.getEntitiesOfClass(EntityRemain.class, axisalignedbb)) {
+               if (!mob.getActive()) {
+                  mob.setPlus(SRPConfigMobs.canraRemainPlus);
+                  mob.setHealth(SRPConfigMobs.canraRemainHealth);
+                  flag = true;
+               }
+            }
+
+            if (flag) {
+               this.playSound(SRPSounds.CANRA_SPECIAL.get(), 3.0F, 1.0F);
+               this.particleStatus((byte) 8);
+            }
+         }
+      }
+   }
+
+   @Override
+   public boolean doHurtTarget(Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag && entityIn instanceof LivingEntity) {
+         switch (this.getSkin()) {
+            case 5:
+               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 40, 0);
+               break;
+            case 6:
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 40, 0);
+               break;
+         }
+      }
+      return flag;
+   }
+
+   @Override
+   protected void doPush(Entity entityIn) {
+      super.doPush(entityIn);
+      if (!this.level.isClientSide && entityIn instanceof LivingEntity && !(entityIn instanceof EntityParasiteBase) && this.getSkin() == 5) {
+         SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 40, 0);
+      }
+   }
+
+   @Override
+   public int getTotalParasites() {
+      return this.totalP;
+   }
+
+   @Override
+   public int getActualParasites() {
+      return this.actualP;
+   }
+
+   @Override
+   public void setActualParasites(int i) {
+      this.actualP += i;
+   }
+
+   @Override
+   public void addID(int id, int points) {
+      for (int i = 0; this.mobID.length > i; ++i) {
+         if (this.mobID[i] == -777) {
+            this.mobID[i] = id;
+            this.mobPT[i] = points;
+            return;
+         }
+      }
+   }
+
+   @Override
+   public int IDable() {
+      int flag = 0;
+      for (int i = 0; this.mobID.length > i; ++i) {
+         if (this.mobID[i] == -777) {
+            ++flag;
+         }
+      }
+      if (flag > this.totalP) {
+         flag = this.totalP;
+      }
+      return flag;
+   }
+
+   @Override
+   public void checkID() {
+      for (int i = 0; this.mobID.length > i; ++i) {
+         if (this.mobID[i] > 0) {
+            Entity flag = this.level.getEntity(this.mobID[i]);
+            if (flag == null) {
+               this.mobID[i] = -777;
+               int negative = this.mobPT[i] * -1;
+               this.setActualParasites(negative);
+            }
+         }
+      }
+   }
+
+   @Override
+   public int[] getIDList() {
+      return null;
+   }
+
+   @Override
+   public int[] getPointList() {
+      return null;
+   }
+
+   @Override
+   protected float getStandingEyeHeight(Pose poseIn, EntitySize sizeIn) {
+      return 0.9F;
+   }
+
+   @Override
+   public void die(DamageSource cause) {
+      if (!this.level.isClientSide) {
+         if (!SRPConfigWorld.coloniesActivated && !this.canChangeVariant) {
+            super.die(cause);
+         } else if (1 > ParasiteEventWorld.numberofColonies(this.level) && !this.canChangeVariant) {
+            super.die(cause);
+         } else {
+            ParasiteEventEntity.checkColony(this.level, cause, this);
+            ParasiteEventEntity.spawnNext(this, new EntityLesh(this.level), true, false);
+         }
+      }
+   }
+
+   @Override
+   public void killed(ServerWorld world, LivingEntity entityLivingIn) {
+      super.killed(world, entityLivingIn);
+      this.particleStatus((byte) 5);
+      if (!this.level.isClientSide && this.killcount > SRPConfig.adaptedKills && ParasiteEventEntity.canSpawnNext) {
+         ParasiteEventEntity.spawnNext(this, new EntityCanraAdapted(this.level), true, true);
+      }
+   }
+
+   @Override
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.CANRA_GROWL.get();
+   }
+
+   @Override
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return this.random.nextBoolean() && this.getHitStatus() > 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.CANRA_HURT.get();
+   }
+
+   @Override
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.CANRA_DEATH.get();
+   }
+
+   @Override
+   public boolean scaryOrbEffect(LivingEntity in, int mobs) {
+      boolean flag = super.scaryOrbEffect(in, mobs);
+      if (flag) {
+         ParasiteEventEntity.orbApplyEffects(in, this, SRPConfigMobs.canraOrbEffects, mobs);
+      }
+      return flag;
+   }
+   @Override
+   protected void playStepSound(BlockPos pos, BlockState blockIn) {
+      this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
+   }
+   @Nullable
+   @Override
+   public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficulty, SpawnReason reason, @Nullable ILivingEntityData livingdata, @Nullable CompoundNBT dataTag) {
+      ILivingEntityData floo = super.finalizeSpawn(worldIn, difficulty, reason, livingdata, dataTag);
+      if (SRPConfig.variantChance > this.random.nextDouble() || this.phaseCreated >= SRPConfigSystems.evolutionParasiteAlwaysVariant || this.canChangeVariant) {
+         switch (this.random.nextInt(3)) {
+            case 0:
+               this.setSkin(5);
+               break;
+            case 1:
+               this.setSkin(6);
+               break;
+            case 2:
+               this.setSkin(7);
+               break;
+         }
+      }
+      return floo;
+   }
+   @Override
+   public boolean getFinished(byte attID) {
+      if (attID == 1) {
+         return this.skillSummon;
+      }
+      return super.getFinished(attID);
+   }
+   @Override
+   public void setFinished(byte attID, boolean in) {
+      if (attID == 1) {
+         this.skillSummon = in;
+         return;
+      }
+      super.setFinished(attID, in);
+   }
+   @Override
+   public void doSpecialSkill(byte id) {
+      if (id == 1) {
+         this.summon();
+         return;
+      }
+      super.doSpecialSkill(id);
+   }
+   private void summon() {
+      this.setParasiteStatus(10);
+      this.getNavigation().stop();
+      if (this.tickCount % 20 == 0) {
+         ++this.border;
+         if (this.level.getBlockState(this.blockPosition()).getBlock() instanceof FlowingFluidBlock) {
+            this.skillSummon = true;
+            this.setParasiteStatus(0);
+            this.border = 0;
+            this.limit = 0;
+         } else {
+            this.checkID();
+            if (this.getTotalParasites() > this.getActualParasites() && SRPConfigMobs.canraLimit > this.limit) {
+               this.playSound(SRPSounds.CANRA_SPECIAL.get(), 3.0F, 1.0F);
+               if (ParasiteEventEntity.spawnBiomassFromVomit(this, SRPConfigMobs.canraMobList, this.getTarget())) {
+                  ++this.limit;
+                  --this.border;
+                  this.particleStatus((byte) 8);
+               }
+            } else {
+               ++this.border;
+            }
+            if (this.limit >= SRPConfigMobs.canraLimit || this.border > 4) {
+               this.skillSummon = true;
+               this.setParasiteStatus(0);
+               this.border = 0;
+               this.limit = 0;
+            }
+         }
+      }
+   }
+}

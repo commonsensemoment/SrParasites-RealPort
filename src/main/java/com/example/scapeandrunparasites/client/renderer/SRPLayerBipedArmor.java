@@ -1,0 +1,112 @@
+package com.example.scapeandrunparasites.client.renderer;
+
+import com.example.scapeandrunparasites.client.model.entity.SRPModelBiped;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfPlayer;
+import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.IVertexBuilder;
+import net.minecraft.client.renderer.IRenderTypeBuffer;
+import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.IEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.BipedArmorLayer;
+import net.minecraft.client.renderer.entity.model.BipedModel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.inventory.EquipmentSlotType;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.IDyeableArmorItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.ForgeHooksClient;
+
+@OnlyIn(Dist.CLIENT)
+public class SRPLayerBipedArmor<T extends LivingEntity, M extends BipedModel<T>, A extends BipedModel<T>> extends BipedArmorLayer<T, M, A> {
+   private float alpha = 1.0F;
+   private float colorR = 1.0F;
+   private float colorG = 1.0F;
+   private float colorB = 1.0F;
+   private boolean skipRenderGlint;
+
+   @SuppressWarnings("unchecked")
+   public SRPLayerBipedArmor(IEntityRenderer<T, M> rendererIn) {
+      super(rendererIn, (A) new SRPModelBiped<T>(0.5F), (A) new SRPModelBiped<T>(1.0F));
+   }
+
+   @Override
+   public void render(MatrixStack matrixStackIn, IRenderTypeBuffer bufferIn, int packedLightIn, T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+      byte type = 0;
+      if (entitylivingbaseIn instanceof EntityInfPlayer) {
+         type = 1;
+      }
+
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.LEGS, packedLightIn, this.getArmorModel(EquipmentSlotType.LEGS), type);
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.FEET, packedLightIn, this.getArmorModel(EquipmentSlotType.FEET), type);
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.HEAD, packedLightIn, this.getArmorModel(EquipmentSlotType.HEAD), type);
+   }
+
+   private void renderArmorPiece(MatrixStack matrixStackIn, IRenderTypeBuffer bufferIn, T entityLivingBaseIn, EquipmentSlotType slotIn, int packedLightIn, A modelIn, byte in) {
+      ItemStack itemstack = entityLivingBaseIn.getItemBySlot(slotIn);
+      if (itemstack.getItem() instanceof ArmorItem) {
+         ArmorItem armoritem = (ArmorItem) itemstack.getItem();
+         if (armoritem.getSlot() == slotIn) {
+            A hookModel = this.getArmorModelHook(entityLivingBaseIn, itemstack, slotIn, modelIn);
+            this.getParentModel().copyPropertiesTo(hookModel);
+            this.setPartVisibility(hookModel, slotIn);
+            if (hookModel instanceof SRPModelBiped) {
+               ((SRPModelBiped<?>) hookModel).setParent(in);
+            }
+
+            boolean flag1 = !this.skipRenderGlint && itemstack.hasFoil();
+            if (armoritem instanceof IDyeableArmorItem) {
+               int i = ((IDyeableArmorItem) armoritem).getColor(itemstack);
+               float f = (float) (i >> 16 & 255) / 255.0F;
+               float f1 = (float) (i >> 8 & 255) / 255.0F;
+               float f2 = (float) (i & 255) / 255.0F;
+               this.renderModel(matrixStackIn, bufferIn, packedLightIn, flag1, hookModel, this.colorR * f, this.colorG * f1, this.colorB * f2, this.getArmorResource(entityLivingBaseIn, itemstack, slotIn, null));
+               this.renderModel(matrixStackIn, bufferIn, packedLightIn, flag1, hookModel, this.colorR, this.colorG, this.colorB, this.getArmorResource(entityLivingBaseIn, itemstack, slotIn, "overlay"));
+            } else {
+               this.renderModel(matrixStackIn, bufferIn, packedLightIn, flag1, hookModel, this.colorR, this.colorG, this.colorB, this.getArmorResource(entityLivingBaseIn, itemstack, slotIn, null));
+            }
+         }
+      }
+   }
+
+   private void renderModel(MatrixStack matrixStackIn, IRenderTypeBuffer bufferIn, int packedLightIn, boolean glintIn, A modelIn, float red, float green, float blue, ResourceLocation armorResource) {
+      IVertexBuilder ivertexbuilder = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderType.armorCutoutNoCull(armorResource), false, glintIn);
+      modelIn.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, red, green, blue, this.alpha);
+   }
+
+   @Override
+   protected void setPartVisibility(A modelIn, EquipmentSlotType slotIn) {
+      modelIn.setAllVisible(false);
+      if (modelIn instanceof SRPModelBiped) {
+         SRPModelBiped<?> model = (SRPModelBiped<?>) modelIn;
+         switch (slotIn) {
+            case HEAD:
+               model.jointH.visible = true;
+               model.jointHW.visible = true;
+               break;
+            case CHEST:
+               model.body.visible = true;
+               model.rightA.visible = true;
+               model.leftA.visible = true;
+               break;
+            case LEGS:
+               model.body.visible = true;
+               model.rightL.visible = true;
+               model.leftL.visible = true;
+               break;
+            case FEET:
+               model.rightL.visible = true;
+               model.leftL.visible = true;
+               break;
+            default:
+               break;
+         }
+      } else {
+         super.setPartVisibility(modelIn, slotIn);
+      }
+   }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=0,variant=tree": {
+      "model": "srparasites:block/parasitesapling_tree"
+    },
+    "stage=1,variant=tree": {
+      "model": "srparasites:block/parasitesapling_tree"
+    },
+    "stage=0,variant=treethin": {
+      "model": "srparasites:block/parasitesapling_treethin"
+    },
+    "stage=1,variant=treethin": {
+      "model": "srparasites:block/parasitesapling_treethin"
+    },
+    "stage=0,variant=flowertall": {
+      "model": "srparasites:block/parasitesapling_flowertall"
+    },
+    "stage=1,variant=flowertall": {
+      "model": "srparasites:block/parasitesapling_flowertall"
+    }
+  }
+}

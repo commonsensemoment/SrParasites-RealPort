@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "source=0": [
+      {
+        "model": "srparasites:block/infestremain"
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 270
+      }
+    ],
+    "source=1": [
+      {
+        "model": "srparasites:block/infestremain"
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestremain",
+        "y": 270
+      }
+    ]
+  }
+}

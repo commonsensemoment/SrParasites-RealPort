@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "particle": "srparasites:block/assimilated_fungus",
+    "all": "srparasites:block/assimilated_fungus"
+  }
+}

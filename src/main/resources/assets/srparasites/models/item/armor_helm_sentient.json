@@ -1,0 +1,14 @@
+{
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "srparasites:item/armor_helm_sentient"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "vinni": 1
+            },
+            "model": "srparasites:item/armor_helm_sentient_v"
+        }
+    ]
+}

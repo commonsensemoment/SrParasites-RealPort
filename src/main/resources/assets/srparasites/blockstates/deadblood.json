@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "fluid": {
+      "model": "forge:block/fluid"
+    }
+  }
+}

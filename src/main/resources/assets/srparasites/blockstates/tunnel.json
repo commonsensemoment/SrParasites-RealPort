@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "srparasites:block/tunnel"
+      },
+      {
+        "model": "srparasites:block/tunnel",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/tunnel",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/tunnel",
+        "y": 270
+      }
+    ]
+  }
+}

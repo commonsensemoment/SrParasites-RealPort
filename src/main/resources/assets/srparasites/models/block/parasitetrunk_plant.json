@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "particle": "srparasites:block/parasitetrunk_plant_down",
+    "down": "srparasites:block/parasitetrunk_plant_down",
+    "up": "srparasites:block/parasitetrunk_plant_up",
+    "east": "srparasites:block/parasitetrunk_plant_side",
+    "west": "srparasites:block/parasitetrunk_plant_side",
+    "north": "srparasites:block/parasitetrunk_plant_side",
+    "south": "srparasites:block/parasitetrunk_plant_side"
+  }
+}

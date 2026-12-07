@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=top,variant=default": {
+      "model": "srparasites:block/parasiterubble_bone"
+    },
+    "half=bottom,variant=default": {
+      "model": "srparasites:block/parasiterubble_bone"
+    }
+  }
+}

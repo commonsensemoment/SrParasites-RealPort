@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "particle": "srparasites:block/evolutionlure_three_down",
+    "down": "srparasites:block/evolutionlure_three_down",
+    "up": "srparasites:block/evolutionlure_three_up",
+    "east": "srparasites:block/evolutionlure_three_side",
+    "west": "srparasites:block/evolutionlure_three_side",
+    "north": "srparasites:block/evolutionlure_three_side",
+    "south": "srparasites:block/evolutionlure_three_side"
+  }
+}

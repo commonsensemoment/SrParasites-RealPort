@@ -1,0 +1,89 @@
+{
+  "variants": {
+    "variant=tendril": [
+      {
+        "model": "srparasites:block/parasitebush_tendril"
+      },
+      {
+        "model": "srparasites:block/parasitebush_tendril",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasitebush_tendril",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasitebush_tendril",
+        "y": 270
+      }
+    ],
+    "variant=bine": [
+      {
+        "model": "srparasites:block/parasitebush_bine"
+      },
+      {
+        "model": "srparasites:block/parasitebush_bine",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasitebush_bine",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasitebush_bine",
+        "y": 270
+      }
+    ],
+    "variant=pop": [
+      {
+        "model": "srparasites:block/parasitebush_pop"
+      },
+      {
+        "model": "srparasites:block/parasitebush_pop",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasitebush_pop",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasitebush_pop",
+        "y": 270
+      }
+    ],
+    "variant=eye": [
+      {
+        "model": "srparasites:block/parasitebush_eye"
+      },
+      {
+        "model": "srparasites:block/parasitebush_eye",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasitebush_eye",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasitebush_eye",
+        "y": 270
+      }
+    ],
+    "variant=tooh": [
+      {
+        "model": "srparasites:block/parasitebush_tooh"
+      },
+      {
+        "model": "srparasites:block/parasitebush_tooh",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasitebush_tooh",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasitebush_tooh",
+        "y": 270
+      }
+    ]
+  }
+}

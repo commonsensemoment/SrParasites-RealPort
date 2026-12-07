@@ -1,0 +1,6 @@
+{
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "srparasites:item/itemmobspawner_infdragone"
+    }
+}

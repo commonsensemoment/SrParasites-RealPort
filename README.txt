@@ -1,6 +1,12 @@
 ## Description
 A port of the Scape and Run: Parasites Minecraft mod from Forge 1.12.2 to Forge 1.16.5.
 
+### Parasite Canister (`canisterbag.json` / `ItemParasiteCanister`)
+- **1.12.2 Behavior:** Crafting 9 Assimilated Flesh (`data/srparasites/recipes/canisterbag.json`) originally output `srparasites:parasitecanister` with metadata `"data": 3` (pre-filled with 3 charges).
+- **1.16.5 Change:** Item metadata on crafting results is unsupported in 1.16.5 JSON recipes, so `"data": 3` was stripped during resource migration and `parasitecanister` is kept as a single item.
+- **Java TODO:** When porting `ItemParasiteCanister.java`, ensure crafting via `canisterbag.json` initializes the canister's NBT/fill charge to `3` (either via `Item#onCraftedBy` or a custom `IRecipeSerializer`).
+
+
 
 Source installation information for modders
 -------------------------------------------

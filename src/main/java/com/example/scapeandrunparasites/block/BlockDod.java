@@ -4,6 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.IBlockReader;
+import com.example.scapeandrunparasites.entity.tile.TileEntityDod;
 
 public class BlockDod extends BlockBase {
     public BlockDod(float hardness, boolean tickRandom, float resistance) {
@@ -17,7 +18,6 @@ public class BlockDod extends BlockBase {
 
     @Override
     public TileEntity createTileEntity(BlockState state, IBlockReader world) {
-        // TODO: Return new TileEntityDod() once TileEntityDod is ported
-        return null;
+        return new TileEntityDod();
     }
 }

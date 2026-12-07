@@ -42,6 +42,7 @@ import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.registries.ForgeRegistries;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 
 public class ParasiteEventEntity {
     public static boolean checkEntity(LivingEntity entity, String[] list, boolean inverted) {
@@ -605,5 +606,135 @@ public class ParasiteEventEntity {
     public static Explosion createExplosion(World worldIn, @Nullable Entity entityIn, double x, double y, double z, float strength, boolean isSmoking) {
         Explosion.Mode mode = isSmoking ? Explosion.Mode.BREAK : Explosion.Mode.NONE;
         return worldIn.explode(entityIn, x, y, z, strength, mode);
+    }
+
+    public static void orbApplyEffects(LivingEntity target, EntityParasiteBase in, String[] effects, int mobs) {
+        for (String i : effects) {
+            if (i == null) continue;
+            String[] here = i.split(";");
+            if (6 > here.length || here[5] == null) {
+                return;
+            }
+
+            Effect potionE = ForgeRegistries.POTIONS.getValue(new ResourceLocation(here[3]));
+            if (potionE != null) {
+                int self = Integer.parseInt(here[0]);
+                int duration = Integer.parseInt(here[1]) * 20;
+                int amp = Integer.parseInt(here[2]);
+                int enemiesA = Integer.parseInt(here[4]);
+                int enemiesD = Integer.parseInt(here[5]);
+                if (enemiesA != 0) {
+                    amp += mobs / enemiesA;
+                }
+                if (enemiesD != 0) {
+                    duration += mobs / enemiesD * 20;
+                }
+
+                if (self == 1) {
+                    in.addEffect(new EffectInstance(potionE, duration, amp, false, false));
+                } else if (self == 2) {
+                    if (target instanceof EntityParasiteBase) {
+                        SRPPotions.applyStackPotion(potionE, target, duration, amp);
+                    }
+                } else if (!(target instanceof EntityParasiteBase)) {
+                    SRPPotions.applyStackPotion(potionE, target, duration, amp);
+                }
+            }
+        }
+    }
+
+    public static void checkColony(World world, DamageSource cause, com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable in) {
+        if (!in.isOnFire() && SRPConfigWorld.coloniesActivated) {
+            if (ParasiteEventWorld.numberofColonies(world) > 0) {
+                double chance = 0.0D;
+                EffectInstance link = in.getEffect(SRPPotions.LINK_E.get());
+                if (link != null) {
+                    chance = (double) (link.getAmplifier() + 1) * SRPConfigSystems.adapsChance;
+                }
+
+                if (ParasiteEventWorld.rangeOfColony(world, in.blockPosition(), true) != null || chance > world.random.nextDouble()) {
+                    SRPWorldData data = SRPWorldData.get(world);
+                    if (in.colonySpawned) {
+                        in.removeCommonDamage(data.getMostCommonDamageS(), data.getMostCommonDamageI());
+                    }
+
+                    String da = in.getMostCommonDamage();
+                    if (da == null) {
+                        return;
+                    }
+
+                    data.addGlobalResistance(da);
+                    SRPMain.NETWORK.send(
+                            net.minecraftforge.fml.network.PacketDistributor.ALL.noArg(),
+                            new com.example.scapeandrunparasites.network.SRPPacketParticle(in.getX(), in.getY(), in.getZ(), in.getBbWidth(), in.getBbHeight(), (byte) 4)
+                    );
+                }
+            }
+        }
+    }
+
+    public static boolean teleportDigging(EntityParasiteBase in, float maxHardness, BlockPos posIn, int range, int mini) {
+        if (!in.hasEffect(Effects.MOVEMENT_SLOWDOWN)) {
+            in.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 80, 4, false, false));
+            return false;
+        } else {
+            Random rand = new Random();
+            double x = (double) posIn.getX();
+            double y = (double) posIn.getY();
+            double z = (double) posIn.getZ();
+            double randomx = (double) (rand.nextInt(range) + mini);
+            double randomz = (double) (rand.nextInt(range) + mini);
+            if (rand.nextInt(2) == 0) {
+                randomx *= -1.0D;
+            }
+            if (rand.nextInt(2) == 0) {
+                randomz *= -1.0D;
+            }
+
+            for (int limit = 0; 5 > limit; ++limit) {
+                BlockPos pos = new BlockPos(x + randomx, y, z + randomz);
+                pos = getFloor(in.level, pos, 5);
+                if (pos != null && in.level.getBlockState(pos.below()).isSolidRender(in.level, pos.below())) {
+                    float bHard = 0.0F;
+
+                    for (int i = 1; 4 > i; ++i) {
+                        BlockPos checkPos = pos.below(i);
+                        BlockState state = in.level.getBlockState(checkPos);
+                        float atm = state.getDestroySpeed(in.level, checkPos);
+                        if (0.0F >= atm) {
+                            return false;
+                        }
+                        bHard += atm;
+                    }
+
+                    if (bHard >= maxHardness) {
+                        return false;
+                    }
+
+                    AxisAlignedBB axisalignedbb = (new AxisAlignedBB(
+                            (double) pos.getX(), (double) pos.getY(), (double) pos.getZ(),
+                            (double) (pos.getX() + 1), (double) (pos.getY() + 1), (double) (pos.getZ() + 1)))
+                            .inflate(1.0D);
+
+                    // TODO: Check EntityNak specifically once EntityNak is ported; currently checks any EntityPStationary
+                    List moblist = in.level.getEntitiesOfClass(com.example.scapeandrunparasites.entity.ai.misc.EntityPStationary.class, axisalignedbb);
+                    if (moblist.isEmpty()) {
+                        in.moveTo((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, in.yRot, in.xRot);
+                        return true;
+                    }
+                }
+
+                randomx = (double) (rand.nextInt(range) + mini);
+                randomz = (double) (rand.nextInt(range) + mini);
+                if (rand.nextInt(2) == 0) {
+                    randomx *= -1.0D;
+                }
+                if (rand.nextInt(2) == 0) {
+                    randomz *= -1.0D;
+                }
+            }
+
+            return false;
+        }
     }
 }

@@ -19,6 +19,7 @@ import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
+import com.example.scapeandrunparasites.entity.tile.TileEntityCanister;
 
 public class BlockParasiteCanisterC extends ContainerBlock {
     protected static final VoxelShape CANISTER_SHAPE = Block.box(1.6D, 0.0D, 1.6D, 14.4D, 8.8D, 14.4D);
@@ -49,15 +50,17 @@ public class BlockParasiteCanisterC extends ContainerBlock {
         if (worldIn.isClientSide) {
             return ActionResultType.SUCCESS;
         }
-        // TODO: Open TileEntityCanister GUI once TileEntityCanister is ported
-        playerIn.awardStat(Stats.OPEN_CHEST);
+        TileEntity tileentity = worldIn.getBlockEntity(pos);
+        if (tileentity instanceof TileEntityCanister) {
+            playerIn.openMenu((TileEntityCanister) tileentity);
+            playerIn.awardStat(Stats.OPEN_CHEST);
+        }
         return ActionResultType.CONSUME;
     }
 
     @Override
     public TileEntity newBlockEntity(IBlockReader worldIn) {
-        // TODO: Return new TileEntityCanister() once TileEntityCanister is ported
-        return null;
+        return new TileEntityCanister();
     }
 
     @Override

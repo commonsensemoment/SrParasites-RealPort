@@ -46,6 +46,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import com.example.scapeandrunparasites.entity.tile.TileEntityCanister;
+import com.example.scapeandrunparasites.entity.tile.TileEntityDod;
+import net.minecraft.tileentity.TileEntityType;
 
 public class SRPBlocks {
     public static final DeferredRegister<Block> BLOCKS =
@@ -132,6 +135,15 @@ public class SRPBlocks {
             BlockParasiteFog::new);
     public static final RegistryObject<Block> SRPWeb = BLOCKS.register("srpweb",
             BlockWebBase::new);
+
+    public static final DeferredRegister<TileEntityType<?>> TILE_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.TILE_ENTITIES, SRPMain.MOD_ID);
+
+    public static final RegistryObject<TileEntityType<TileEntityCanister>> CANISTER_TILE =
+            TILE_ENTITIES.register("canister", () -> TileEntityType.Builder.of(TileEntityCanister::new, ParasiteCanisterActive.get()).build(null));
+
+    public static final RegistryObject<TileEntityType<TileEntityDod>> DOD_TILE =
+            TILE_ENTITIES.register("dod", () -> TileEntityType.Builder.of(TileEntityDod::new, dodN.get()).build(null));
 
     private static RegistryObject<Block> registerWithItem(String name, Supplier<Block> blockSupplier, boolean inCreativeTab) {
         RegistryObject<Block> registered = BLOCKS.register(name, blockSupplier);

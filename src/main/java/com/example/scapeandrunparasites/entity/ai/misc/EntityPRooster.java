@@ -44,7 +44,7 @@ public abstract class EntityPRooster extends EntityPStationaryArchitect {
             return false;
         } else {
             AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate((double) (this.leemRange + 1), (double) this.leemRange, (double) (this.leemRange + 1));
-            List moblist = this.level.getEntitiesOfClass(EntityLeemB.class, axisalignedbb);
+            List<EntityLeemB> moblist = this.level.getEntitiesOfClass(EntityLeemB.class, axisalignedbb);
             if (moblist.isEmpty()) {
                 this.spawnLeemB(this.leemBalls);
                 return super.hurt(source, amount);

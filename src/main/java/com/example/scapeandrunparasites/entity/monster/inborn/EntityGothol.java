@@ -1,6 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.inborn;
 
-import com.example.scapeandrunparasites.block.BlockInfestRemain;
+import com.example.scapeandrunparasites.block.BlockInfestedRemain;
 import com.example.scapeandrunparasites.entity.EntityToxicCloud;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackSwell;
 import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;

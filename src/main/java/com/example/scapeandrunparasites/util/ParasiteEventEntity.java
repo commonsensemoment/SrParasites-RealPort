@@ -175,6 +175,65 @@ public class ParasiteEventEntity {
         }
     }
 
+    public static boolean SummonM(LivingEntity entityin, String[] mobList, int range, double x, double y, double z, @Nullable LivingEntity target, boolean flag) {
+        if (entityin.level.isClientSide || mobList == null || mobList.length == 0) {
+            return false;
+        }
+        String chosen = mobList[entityin.level.random.nextInt(mobList.length)];
+        String[] parts = chosen.split(";");
+        ResourceLocation id = new ResourceLocation(parts[0]);
+        EntityType<?> type = ForgeRegistries.ENTITIES.getValue(id);
+        if (type == null) {
+            return false;
+        }
+        Entity spawned = type.create(entityin.level);
+        if (spawned == null) {
+            return false;
+        }
+        double offsetX = x + (entityin.level.random.nextDouble() - 0.5D) * (double) range;
+        double offsetZ = z + (entityin.level.random.nextDouble() - 0.5D) * (double) range;
+        spawned.moveTo(offsetX, y, offsetZ, entityin.level.random.nextFloat() * 360.0F, 0.0F);
+        if (spawned instanceof MobEntity) {
+            ((MobEntity) spawned).finalizeSpawn((IServerWorld) entityin.level, entityin.level.getCurrentDifficultyAt(spawned.blockPosition()), SpawnReason.MOB_SUMMONED, null, null);
+            if (target != null && target.isAlive()) {
+                ((MobEntity) spawned).setTarget(target);
+            }
+        }
+        return entityin.level.addFreshEntity(spawned);
+    }
+
+    public static void spawnNext(EntityParasiteBase oldMob, EntityParasiteBase newMob, boolean keepVariant, boolean keepTarget) {
+        if (!oldMob.level.isClientSide) {
+            newMob.copyPosition(oldMob);
+            if (keepVariant) {
+                newMob.setSkin(oldMob.getSkin());
+            }
+            if (keepTarget && oldMob.getTarget() != null && oldMob.getTarget().isAlive()) {
+                newMob.setTarget(oldMob.getTarget());
+            }
+            if (oldMob.hasCustomName()) {
+                newMob.setCustomName(oldMob.getCustomName());
+                newMob.setCustomNameVisible(oldMob.isCustomNameVisible());
+            }
+            if (oldMob.level instanceof IServerWorld) {
+                newMob.finalizeSpawn((IServerWorld) oldMob.level, oldMob.level.getCurrentDifficultyAt(newMob.blockPosition()), SpawnReason.CONVERSION, null, null);
+            }
+            oldMob.level.addFreshEntity(newMob);
+            oldMob.remove();
+        }
+    }
+
+    public static boolean spawnBiomassFromBeckon(EntityParasiteBase parent, int stage, @Nullable LivingEntity target, boolean checkCap, String[] groundList, String[] airList) {
+        if (parent.level.isClientSide) {
+            return false;
+        }
+        String[] chosenList = (target != null && !target.isOnGround() && airList != null && airList.length > 0) ? airList : groundList;
+        if (chosenList == null || chosenList.length == 0) {
+            return false;
+        }
+        return SummonM(parent, chosenList, 4, target);
+    }
+
     public static void spawnFromList(Entity entityin, String[] out, @Nullable LivingEntity target) {
         if (!(entityin.level instanceof ServerWorld)) return;
         ServerWorld serverWorld = (ServerWorld) entityin.level;
@@ -490,6 +549,15 @@ public class ParasiteEventEntity {
             spawnBeckonE(data, world, in);
         } else {
             spawnBeckonNE(data, (double) SRPConfigSystems.rschance, world, in);
+        }
+    }
+
+    public static void leaveScent(World worldIn, DamageSource source, EntityParasiteBase entityin) {
+        if (!worldIn.isClientSide && SRPConfigSystems.useScent && entityin.getCCDeathValue() > 0) {
+            EntityParasiticScent scent = new EntityParasiticScent(worldIn);
+            scent.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(), 0.0F, 0.0F);
+            scent.addPoints(entityin.getCCDeathValue());
+            worldIn.addFreshEntity(scent);
         }
     }
 

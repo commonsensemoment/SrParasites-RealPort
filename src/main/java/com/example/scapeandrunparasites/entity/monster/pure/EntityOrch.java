@@ -1,6 +1,5 @@
 package com.example.scapeandrunparasites.entity.monster.pure;
 
-import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatusAOE;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIEvadeDash;
@@ -357,10 +356,9 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
                   Block block = iblockstate.getBlock();
                   float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
                   if (bHard <= this.getBlockH() && bHard > 0.0F
-                        && (!(block instanceof IMetaName) || block == SRPBlocks.PARASITE_CANISTER.get())
-                        && block != SRPBlocks.BIOME_HEART.get() && block != SRPBlocks.COLONY_HEART.get()
-                        && block != SRPBlocks.PARASITE_RUBBLE_DENSE.get()
-                        && block != SRPBlocks.PARASITE_CANISTER_ACTIVE.get()) {
+                          && block != SRPBlocks.BIOME_HEART.get() && block != SRPBlocks.COLONY_HEART.get()
+                          && block != SRPBlocks.PARASITE_RUBBLE_DENSE.get()
+                          && block != SRPBlocks.PARASITE_CANISTER_ACTIVE.get()) {
                      String name = block.getRegistryName().toString();
                      if (!this.blockException(name) && block != Blocks.AIR
                            && block.canEntityDestroy(iblockstate, this.level, blockpos, this)

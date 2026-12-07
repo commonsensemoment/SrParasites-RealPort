@@ -596,7 +596,8 @@ public class EntityParasiticScent extends Entity {
                 }
             }
         }
-        for (BlockPos s : scentsLoadedPositions) {
+        for (Object obj : scentsLoadedPositions) {
+            BlockPos s = (BlockPos) obj;
             if ((double) SRPConfigSystems.scentSpacing >= Math.sqrt(scent.distanceToSqr((double) s.getX(), (double) s.getY(), (double) s.getZ()))) {
                 return false;
             }

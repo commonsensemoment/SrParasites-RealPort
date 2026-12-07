@@ -1,7 +1,7 @@
 package com.example.scapeandrunparasites.entity.projectile;
 
 import com.example.scapeandrunparasites.block.BlockGore;
-import com.example.scapeandrunparasites.block.BlockInfestRemain;
+import com.example.scapeandrunparasites.block.BlockInfestedRemain;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.tile.TileEntityCanister;

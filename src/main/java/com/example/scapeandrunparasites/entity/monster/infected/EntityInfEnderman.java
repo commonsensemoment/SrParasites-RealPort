@@ -352,8 +352,7 @@ public class EntityInfEnderman extends EntityPInfected {
             }
             if (flag1) {
                 this.teleportTo(x, targetY, z);
-                if (world.noCollision(this, this.getBoundingBox()) && !world.contains
-                AnyLiquid(this.getBoundingBox())) {
+                if (world.noCollision(this, this.getBoundingBox()) && !world.containsAnyLiquid(this.getBoundingBox())) {
                     flag = true;
                 }
             }

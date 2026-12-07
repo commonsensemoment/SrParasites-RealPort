@@ -169,7 +169,7 @@ public class EntityAIBlockLight extends Goal {
                                     && state.getMaterial() != Material.BARRIER
                                     && block.getRegistryName() != null
                                     && !ParasiteEventEntity.checkName(block.getRegistryName().toString(), SRPConfig.parasiteGriefingBlackList, SRPConfig.parasiteGriefingWhite)
-                                    && (state.getLightEmission(this.world, atm) >= this.lightTrigger || state.getMaterial() == Material.FIRE)) {
+                                    && (state.getLightEmission() >= this.lightTrigger || state.getMaterial() == Material.FIRE)) {
                                 if (this.cant.isEmpty()) {
                                     sources.add(atm);
                                 } else {

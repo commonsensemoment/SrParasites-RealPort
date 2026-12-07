@@ -1,6 +1,6 @@
 package com.example.scapeandrunparasites.entity.ai;
 
-import com.example.scapeandrunparasites.block.BlockInfestRemain;
+import com.example.scapeandrunparasites.block.BlockInfestedRemain;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPSounds;
@@ -66,7 +66,7 @@ public class EntityAIBlockResidue extends Goal {
                         Block block = this.parent.level.getBlockState(blockpos).getBlock();
                         Block blockDown = this.parent.level.getBlockState(blockpos.below()).getBlock();
                         if (block == Blocks.AIR && blockDown != Blocks.AIR && world.getBlockState(blockpos.below()).isSolidRender(world, blockpos.below()) && blockDown != SRPBlocks.InfestedStain.get() && this.parent.level.random.nextInt(2) == 0) {
-                            this.parent.level.setBlockAndUpdate(blockpos, SRPBlocks.InfestRemain.get().defaultBlockState().setValue(BlockInfestRemain.VARIANT, BlockInfestRemain.EnumType.MEDIUM));
+                            this.parent.level.setBlockAndUpdate(blockpos, SRPBlocks.InfestRemain.get().defaultBlockState());
                         }
                     }
                 }

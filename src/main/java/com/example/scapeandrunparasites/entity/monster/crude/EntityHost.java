@@ -1,7 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.crude;
 
-import com.example.scapeandrunparasites.block.BlockInfestRemain;
-import com.example.scapeandrunparasites.block.IMetaName;
+import com.example.scapeandrunparasites.block.BlockInfestedRemain;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeRangeSwitch;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatusAOE;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackRangedStatus;
@@ -269,8 +268,8 @@ public class EntityHost extends EntityPMalleable implements IRangedAttackMob, En
             if (this.blockI > 20) {
                 this.blockI = 0;
                 BlockState block = this.level.getBlockState(this.blockPosition().below());
-                if (!(block.getBlock() instanceof IMetaName) && block.isSolidRender(this.level, this.blockPosition().below()) && this.level.getBlockState(this.blockPosition()).getBlock() == Blocks.AIR) {
-                    this.level.setBlockAndUpdate(this.blockPosition(), SRPBlocks.InfestRemain.get().defaultBlockState().setValue(BlockInfestRemain.VARIANT, BlockInfestRemain.EnumType.MEDIUM));
+                if (block.isSolidRender(this.level, this.blockPosition().below()) && this.level.getBlockState(this.blockPosition()).isAir()) {
+                    this.level.setBlockAndUpdate(this.blockPosition(), SRPBlocks.InfestRemain.get().defaultBlockState());
                 }
             }
         }

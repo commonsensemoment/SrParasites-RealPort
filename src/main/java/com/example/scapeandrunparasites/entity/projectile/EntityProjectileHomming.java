@@ -85,7 +85,7 @@ public class EntityProjectileHomming extends MobEntity {
         super.addAdditionalSaveData(compound);
         if (this.owner != null) {
             BlockPos blockpos = this.owner.blockPosition();
-            CompoundNBT nbttagcompound = NBTUtil.createUUID(this.owner.getUUID()).copy() instanceof CompoundNBT ? (CompoundNBT) NBTUtil.createUUID(this.owner.getUUID()).copy() : new CompoundNBT();
+            CompoundNBT nbttagcompound = new CompoundNBT();
             nbttagcompound.putUUID("UUID", this.owner.getUUID());
             nbttagcompound.putInt("X", blockpos.getX());
             nbttagcompound.putInt("Y", blockpos.getY());

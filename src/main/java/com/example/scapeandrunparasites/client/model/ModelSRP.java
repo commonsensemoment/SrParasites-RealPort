@@ -59,4 +59,11 @@ public abstract class ModelSRP<T extends Entity> extends EntityModel<T> {
     public void moveY(float baseY, ModelRenderer modelRenderer, float speed, int invert, float f, float f1, float distance) {
         modelRenderer.y = baseY + (float) invert * MathHelper.cos(f * speed) * f1 * distance * 16.0F;
     }
+
+    public void setRotationAnglesCosmical(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, T entityIn) {
+    }
+
+    public void renderCosmical(com.mojang.blaze3d.matrix.MatrixStack matrixStackIn, com.mojang.blaze3d.vertex.IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+        this.renderToBuffer(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+    }
 }

@@ -280,7 +280,7 @@ public class EntityAIDodAttack extends Goal {
         }
     }
     private void unhide(AxisAlignedBB axisalignedbb) {
-        List moblist = this.parent.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb);
+        List<LivingEntity> moblist = this.parent.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb);
         for (LivingEntity mob : moblist) {
             if (mob != this.parent && !(mob instanceof EntityParasiteBase) && mob.isOnGround() && !mob.isInWater() && !(mob instanceof PlayerEntity)) {
                 if (!(mob instanceof WaterMobEntity) && this.parent.getMobList().size() > moblist.size()) {

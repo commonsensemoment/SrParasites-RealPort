@@ -1,6 +1,5 @@
 package com.example.scapeandrunparasites.entity.monster.pure.preeminent;
 
-import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.EntityScaryOrb;
 import com.example.scapeandrunparasites.entity.EntityToxicCloud;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
@@ -348,7 +347,7 @@ public class EntityFlam extends EntityPPreeminent {
                      BlockState iblockstate = this.level.getBlockState(blockpos);
                      Block block = iblockstate.getBlock();
                      float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                     if (bHard <= this.getBlockH() && bHard > 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.PARASITE_CANISTER.get()) && block != SRPBlocks.BIOME_HEART.get() && block != SRPBlocks.COLONY_HEART.get() && block != SRPBlocks.PARASITE_RUBBLE_DENSE.get() && block != SRPBlocks.PARASITE_CANISTER_ACTIVE.get()) {
+                     if (bHard <= this.getBlockH() && bHard > 0.0F && block != SRPBlocks.BIOME_HEART.get() && block != SRPBlocks.COLONY_HEART.get() && block != SRPBlocks.PARASITE_RUBBLE_DENSE.get() && block != SRPBlocks.PARASITE_CANISTER_ACTIVE.get()) {
                         String name = block.getRegistryName().toString();
                         if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
                            if (!SRPConfig.cystActive) {

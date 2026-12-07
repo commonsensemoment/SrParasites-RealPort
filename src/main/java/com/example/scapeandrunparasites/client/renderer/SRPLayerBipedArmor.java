@@ -19,10 +19,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.ForgeHooksClient;
 
 @OnlyIn(Dist.CLIENT)
 public class SRPLayerBipedArmor<T extends LivingEntity, M extends BipedModel<T>, A extends BipedModel<T>> extends BipedArmorLayer<T, M, A> {
+   private final A innerModel;
+   private final A outerModel;
    private float alpha = 1.0F;
    private float colorR = 1.0F;
    private float colorG = 1.0F;
@@ -31,7 +32,17 @@ public class SRPLayerBipedArmor<T extends LivingEntity, M extends BipedModel<T>,
 
    @SuppressWarnings("unchecked")
    public SRPLayerBipedArmor(IEntityRenderer<T, M> rendererIn) {
-      super(rendererIn, (A) new SRPModelBiped<T>(0.5F), (A) new SRPModelBiped<T>(1.0F));
+      this(rendererIn, (A) new SRPModelBiped<T>(0.5F), (A) new SRPModelBiped<T>(1.0F));
+   }
+
+   private SRPLayerBipedArmor(IEntityRenderer<T, M> rendererIn, A innerModelIn, A outerModelIn) {
+      super(rendererIn, innerModelIn, outerModelIn);
+      this.innerModel = innerModelIn;
+      this.outerModel = outerModelIn;
+   }
+
+   private A getSlotModel(EquipmentSlotType slotIn) {
+      return slotIn == EquipmentSlotType.LEGS ? this.innerModel : this.outerModel;
    }
 
    @Override
@@ -41,9 +52,9 @@ public class SRPLayerBipedArmor<T extends LivingEntity, M extends BipedModel<T>,
          type = 1;
       }
 
-      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.LEGS, packedLightIn, this.getArmorModel(EquipmentSlotType.LEGS), type);
-      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.FEET, packedLightIn, this.getArmorModel(EquipmentSlotType.FEET), type);
-      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.HEAD, packedLightIn, this.getArmorModel(EquipmentSlotType.HEAD), type);
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.LEGS, packedLightIn, this.getSlotModel(EquipmentSlotType.LEGS), type);
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.FEET, packedLightIn, this.getSlotModel(EquipmentSlotType.FEET), type);
+      this.renderArmorPiece(matrixStackIn, bufferIn, entitylivingbaseIn, EquipmentSlotType.HEAD, packedLightIn, this.getSlotModel(EquipmentSlotType.HEAD), type);
    }
 
    private void renderArmorPiece(MatrixStack matrixStackIn, IRenderTypeBuffer bufferIn, T entityLivingBaseIn, EquipmentSlotType slotIn, int packedLightIn, A modelIn, byte in) {

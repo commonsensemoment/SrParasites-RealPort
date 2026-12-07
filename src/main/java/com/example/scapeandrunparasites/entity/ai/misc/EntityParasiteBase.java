@@ -1,5 +1,12 @@
 package com.example.scapeandrunparasites.entity.ai.misc;
 
+import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
+import com.example.scapeandrunparasites.entity.EntityToxicCloud;
+import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIParasiteFollow;
+import com.example.scapeandrunparasites.entity.ai.EntityAIWanderStatus;
+import com.example.scapeandrunparasites.entity.projectile.EntityGore;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPItems;
 import com.example.scapeandrunparasites.init.SRPPotions;
@@ -35,10 +42,10 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
 import net.minecraft.entity.item.BoatEntity;
 import net.minecraft.entity.item.ExperienceOrbEntity;
 import net.minecraft.entity.item.minecart.AbstractMinecartEntity;
+import net.minecraft.entity.merchant.villager.VillagerEntity;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -80,6 +87,13 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.registries.ForgeRegistries;
+import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
+import com.example.scapeandrunparasites.entity.EntityToxicCloud;
+import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIParasiteFollow;
+import com.example.scapeandrunparasites.entity.ai.EntityAIWanderStatus;
+import com.example.scapeandrunparasites.entity.projectile.EntityGore;
+import net.minecraft.entity.merchant.villager.VillagerEntity;
 
 public abstract class EntityParasiteBase extends MonsterEntity {
     protected double killcount = 0.0D;
@@ -109,6 +123,8 @@ public abstract class EntityParasiteBase extends MonsterEntity {
     protected byte phaseCreated;
     protected EntityAIJumping jumpT;
     protected EntityAIWait wait;
+    protected EntityAIParasiteFollow folow;
+    protected EntityAIWanderStatus aiWander;
     protected int oneMindDeathValue;
     protected float foodSteal;
     private float aniticks;
@@ -165,10 +181,12 @@ public abstract class EntityParasiteBase extends MonsterEntity {
     protected void registerGoals() {
         this.wait = new EntityAIWait();
         this.jumpT = new EntityAIJumping(this);
+        this.folow = new EntityAIParasiteFollow(this, 1.0D, 32.0D, 2.0D, false);
+        this.aiWander = new EntityAIWanderStatus(this, 1.0D, 0.001F, false);
         this.goalSelector.addGoal(0, this.wait);
-        this.goalSelector.addGoal(5, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
+        this.goalSelector.addGoal(4, this.folow);
+        this.goalSelector.addGoal(5, this.aiWander);
         this.goalSelector.addGoal(5, this.jumpT);
-        // TODO: Add EntityAIParasiteFollow & custom EntityAIWanderStatus once AI goals are ported
     }
 
     public void setCreatedPhase(byte in) {
@@ -180,7 +198,8 @@ public abstract class EntityParasiteBase extends MonsterEntity {
     public void applyBonuses(int colony, int node, byte phase) {
         if (!this.spawnedByColo) {
             this.phaseCreated = phase;
-            // TODO: Add EntityAINearestAttackableTargetStatus for VillagerEntity & general LivingEntity once ported
+            this.targetSelector.addGoal(2, new EntityAINearestAttackableTargetStatus<>(this, VillagerEntity.class, true));
+            this.targetSelector.addGoal(3, new EntityAINearestAttackableTargetStatus<>(this, LivingEntity.class, true));
             this.setColonyBonus(colony);
             this.setNodeBonus(node);
             this.spawnedByColo = true;
@@ -204,21 +223,19 @@ public abstract class EntityParasiteBase extends MonsterEntity {
 
             bonus = (double) ((float) totalColonyPoints / SRPConfigWorld.colonyExtraDamagePoint * SRPConfigWorld.colonyExtraDamageValue);
             ModifiableAttributeInstance damageAttr = this.getAttribute(Attributes.ATTACK_DAMAGE);
+
             if (damageAttr != null) {
                 damageAttr.setBaseValue(damageAttr.getBaseValue() + damageAttr.getBaseValue() * bonus);
             }
-
             bonus = (double) ((float) totalColonyPoints / SRPConfigWorld.colonyExtraKDResPoint * SRPConfigWorld.colonyExtraKDResValue);
             ModifiableAttributeInstance kbAttr = this.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
             if (kbAttr != null) {
                 kbAttr.setBaseValue(kbAttr.getBaseValue() + kbAttr.getBaseValue() * bonus);
             }
-
             bonus = (double) ((float) totalColonyPoints / SRPConfigWorld.colonyDamageCapPoint * SRPConfigWorld.colonyDamageCapValue);
             this.damageCap = (int) ((double) this.damageCap + (double) this.damageCap * bonus);
         }
     }
-
     protected void setNodeBonus(int totalPoints) {
         if (totalPoints != 0) {
             for (String i : SRPConfigWorld.potionEffectForNodes) {
@@ -237,7 +254,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             }
         }
     }
-
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -246,24 +262,19 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         this.entityData.define(SKIN, (byte) 0);
         this.entityData.define(COLD_L, false);
     }
-
     public void cannotDespawn(boolean in) {
         this.canD = in;
     }
-
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return this.canD;
     }
-
     public void setApplyColonyB(boolean in) {
         this.spawnedByColo = in;
     }
-
     public boolean getApplyColonyB() {
         return this.spawnedByColo;
     }
-
     @Override
     public void aiStep() {
         ++this.srpTicks;
@@ -384,18 +395,14 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             }
         }
     }
-
     protected void fearPlayer(LivingEntity player) {
     }
-
     protected void placeNidus() {
-// TODO: Hook up EntityGore Nidus bomb spawning once EntityGore is ported
     }
 
     public void setDodFatherID(int in) {
         this.dodFatherID = in;
     }
-
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
@@ -412,7 +419,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         if (this.level.isClientSide) {
             return false;
         }
-
         this.canBeStored = 55;
         if (this.madeRng == -1) {
             this.madeRng = (byte) this.random.nextInt(2);
@@ -420,15 +426,12 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 this.level.broadcastEntityEvent(this, (byte) 40);
             }
         }
-
         if (source == DamageSource.OUT_OF_WORLD) {
             return super.hurt(source, amount);
         }
-
         if (source == DamageSource.IN_WALL) {
             this.skillBreakBlocks();
         }
-
         if (source == DamageSource.IN_FIRE || source == DamageSource.ON_FIRE) {
             if (this.fireImmune()) {
                 return false;
@@ -438,7 +441,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             }
             amount = this.getSkin() == 120 ? amount * (SRPConfig.firemultyplier - SRPConfig.firemultyplier / 2.0F) : amount * SRPConfig.firemultyplier;
         }
-
         if (this.notOwner != null) {
             if (this.notOwner.isAlive()) {
                 if (this.hasEffect(SRPPotions.PIVOT_E.get())) {
@@ -453,12 +455,10 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 this.notOwner = null;
             }
         }
-
         boolean flagWeak = SRPConfig.parasiteWeakToMobs.length > 0 || SRPConfig.parasiteWeakToItems.length > 0 || SRPConfig.parasiteWeakToElse.length > 0;
         boolean flagCap = this.damageCap > 1;
         String damageName = "";
         byte sourceType = 0;
-
         if (flagWeak || flagCap) {
             Entity attacker = source.getDirectEntity();
             if (attacker instanceof PlayerEntity) {
@@ -474,7 +474,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 sourceType = 3;
             }
         }
-
         if (flagWeak) {
             String[] table = sourceType == 1 ? SRPConfig.parasiteWeakToItems : (sourceType == 2 ? SRPConfig.parasiteWeakToMobs : SRPConfig.parasiteWeakToElse);
             for (String entry : table) {
@@ -486,13 +485,11 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 }
             }
         }
-
         if (flagCap) {
             String[] blackList = sourceType == 1 ? SRPConfig.damageCapBlackListItem : (sourceType == 2 ? SRPConfig.damageCapBlackListMob : SRPConfig.damageCapBlackListElse);
             if (ParasiteEventEntity.checkName(damageName, blackList, SRPConfig.damageCapBlackListWhite)) {
                 return super.hurt(source, amount);
             }
-
             float damageLimit = this.getMaxHealth() / (float) this.damageCap + (this.getMaxHealth() % (float) this.damageCap) * 0.5F;
             if (amount >= damageLimit) {
                 source.bypassArmor();
@@ -502,14 +499,11 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             }
             return super.hurt(source, Math.min(amount, damageLimit));
         }
-
         if (SRPConfigSystems.useOneMind && source.getDirectEntity() instanceof LivingEntity && this.getTarget() == source.getDirectEntity()) {
             ParasiteEventEntity.alertOthers(this, this.getTarget(), this.level, 3);
         }
-
         return super.hurt(source, amount);
     }
-
     @Override
     public boolean doHurtTarget(Entity entityIn) {
         if (this.level.isClientSide) {
@@ -520,7 +514,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         if (isLiving) {
             this.attackEntityAsMobMinimum((LivingEntity) entityIn);
         }
-
         boolean flag = super.doHurtTarget(entityIn);
         if (flag) {
             if (this.getSkin() == 120) {
@@ -535,18 +528,15 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         }
         return flag;
     }
-
     public boolean attackEntityAsMobMinimum(LivingEntity target) {
         if (this.MiniDamage == 0.0F) return false;
         float currentHealth = target.getHealth();
         if (0.0F >= currentHealth || (this.miniCap >= currentHealth && this.miniCapA)) {
             return false;
         }
-
         if (target instanceof PlayerEntity) {
             PlayerEntity player = (PlayerEntity) target;
             if (player.abilities.invulnerable) return false;
-
             player.causeFoodExhaustion(this.foodSteal);
             ItemStack useItem = player.isUsingItem() ? player.getUseItem() : ItemStack.EMPTY;
             if (useItem.getItem() instanceof ShieldItem && player.isBlocking() && !player.getCooldowns().isOnCooldown(useItem.getItem())) {
@@ -559,7 +549,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 return true;
             }
         }
-
         DamageSource source = DamageSource.mobAttack(this);
         float damage = 0.0F;
         if (target.hasEffect(SRPPotions.VIRA_E.get())) {
@@ -567,14 +556,12 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             damage = this.MiniDamage * (float) ((vira != null ? vira.getAmplifier() : 0) + 1);
         }
         damage += this.MiniDamage;
-
         if (target.getAbsorptionAmount() > 0.0F) {
             target.setHealth(currentHealth - damage / 2.0F);
             target.setAbsorptionAmount(Math.max(0.0F, target.getAbsorptionAmount() - damage / 2.0F));
         } else {
             target.setHealth(currentHealth - damage);
         }
-
         this.level.broadcastEntityEvent(target, (byte) 2);
         if (0.0F >= target.getHealth()) {
             ItemStack totem = ItemStack.EMPTY;
@@ -586,7 +573,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                     break;
                 }
             }
-
             if (!totem.isEmpty()) {
                 if (target instanceof ServerPlayerEntity) {
                     ServerPlayerEntity serverPlayer = (ServerPlayerEntity) target;
@@ -605,7 +591,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         }
         return true;
     }
-
     @Override
     public void killed(ServerWorld world, LivingEntity entityLivingIn) {
         super.killed(world, entityLivingIn);
@@ -614,7 +599,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 ++this.killcount;
             }
         }
-
         if (SRPConfigSystems.useEvolution) {
             int dimId = SRPSaveData.getDimId(this.level);
             if (this.hasEffect(SRPPotions.PIVOT_E.get())) {
@@ -625,11 +609,9 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 SRPSaveData.get(this.level).setTotalKills(dimId, SRPConfigSystems.valueKill, true, this.level, true);
             }
         }
-
         if (entityLivingIn.hasEffect(SRPPotions.COTH_E.get()) && SRPConfigSystems.cothConvert > this.random.nextDouble()) {
             ParasiteEventEntity.convertEntity(entityLivingIn, entityLivingIn.getPersistentData(), true, SRPConfigSystems.COTHVictimParasite);
         }
-
         this.addEffect(new EffectInstance(Effects.REGENERATION, 80, 0, false, false));
         this.setWait(10);
     }
@@ -742,7 +724,7 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         if (!this.level.isClientSide) {
             this.spawnCyst();
             ParasiteEventEntity.spawnBeckon(this.level, cause, this);
-// TODO: ParasiteEventEntity.leaveScent(this.level, cause, this) once EntityParasiticScent is ported
+            ParasiteEventEntity.leaveScent(this.level, cause, this);
             if (SRPConfigSystems.useEvolution && !this.hasEffect(SRPPotions.DEBAR_E.get())) {
                 SRPSaveData.get(this.level).setTotalKills(SRPSaveData.getDimId(this.level), -this.valueEvDeath, true, this.level, false);
             }
@@ -837,7 +819,6 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             this.playSound(SRPSounds.MOBEXPLOTION.get(), 1.0F, 1.0F);
             this.dead = true;
             this.remove();
-// TODO: Spawn EntityToxicCloud once EntityToxicCloud is ported
         }
     }
     protected void spawnGore() {
@@ -883,7 +864,12 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         }
     }
     protected void storeBefDes() {
-// TODO: Hook up EntityPDispatcher#storeParasite once EntityPDispatcher is ported
+        if (!this.level.isClientSide && this.dodFatherID != 0) {
+            Entity parent = this.level.getEntity(this.dodFatherID);
+            if (parent instanceof EntityPDispatcher) {
+                ((EntityPDispatcher) parent).storeParasite(this);
+            }
+        }
     }
     protected boolean isValidLightLevelOne() {
         BlockPos blockpos = new BlockPos(this.getX(), this.getBoundingBox().minY, this.getZ());
@@ -1034,6 +1020,36 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 this.random.nextGaussian() * 0.02D,
                 this.random.nextGaussian() * 0.02D);
     }
+    public void spawnParticles(SRPEnumParticle particle, int r, int g, int b) {
+        if (this.level.isClientSide) {
+            double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
+            double d1 = this.getY() + this.random.nextDouble() * (double) this.getBbHeight();
+            double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
+            ParticleSpawner.spawnParticle(particle, d0, d1, d2, 0.0D, 0.0D, 0.0D, r, g, b);
+        }
+    }
+    public void spawnParticlesGoreBox(SRPEnumParticle particle, int r, int g, int b, double speed, double yOffset) {
+        if (this.level.isClientSide) {
+            double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
+            double d1 = this.getY() + this.random.nextDouble() * (double) this.getBbHeight() + yOffset;
+            double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
+            double vx = (this.random.nextDouble() - 0.5D) * speed;
+            double vy = this.random.nextDouble() * speed;
+            double vz = (this.random.nextDouble() - 0.5D) * speed;
+            ParticleSpawner.spawnParticle(particle, d0, d1, d2, vx, vy, vz, r, g, b);
+        }
+    }
+    public void spawnParticlesGore(SRPEnumParticle particle, int r, int g, int b) {
+        if (this.level.isClientSide) {
+            double d0 = this.getX() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth();
+            double d1 = this.getY() + 0.5D + (double) (this.random.nextFloat() * this.getBbHeight());
+            double d2 = this.getZ() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth();
+            double vx = this.random.nextGaussian() * 0.02D;
+            double vy = this.random.nextGaussian() * 0.02D;
+            double vz = this.random.nextGaussian() * 0.02D;
+            ParticleSpawner.spawnParticle(particle, d0, d1, d2, vx, vy, vz, r, g, b);
+        }
+    }
     @OnlyIn(Dist.CLIENT)
     public float getSelfeFlashIntensity(float partialTicks) {
         return ((float) this.lastActiveTime + (float) (this.timeSinceIgnited - this.lastActiveTime) * partialTicks) / (float) (this.fuseTime - 2);
@@ -1164,7 +1180,13 @@ public abstract class EntityParasiteBase extends MonsterEntity {
         this.inbBlockNumber.add(1);
     }
     protected void spawnCyst() {
-// TODO: Spawn EntityGore cyst projectile once EntityGore is ported
+        if (!this.level.isClientSide && !this.inbBlockName.isEmpty()) {
+            EntityGore gore = new EntityGore(this.level, this.getX(), this.getY() + 0.5D, this.getZ(), this, 0.0F);
+            gore.setType((byte) 10);
+            gore.inbBlockName.addAll(this.inbBlockName);
+            gore.inbBlockNumber.addAll(this.inbBlockNumber);
+            this.level.addFreshEntity(gore);
+        }
         this.inbBlockName.clear();
         this.inbBlockNumber.clear();
     }

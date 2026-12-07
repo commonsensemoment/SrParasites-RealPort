@@ -102,13 +102,12 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
       return EntityParasiteBase.createDefaultParasiteAttributes()
-            .add(Attributes.MAX_HEALTH, SRPAttributes.NOGLA_HEALTH + SRPAttributes.NOGLA_A_HEALTH)
-            .add(Attributes.ARMOR, SRPAttributes.NOGLA_ARMOR + SRPAttributes.NOGLA_A_ARMOR)
-            .add(Attributes.MOVEMENT_SPEED, 0.31234D)
-            .add(Attributes.KNOCKBACK_RESISTANCE,
-                  SRPAttributes.NOGLA_KD_RESISTANCE + SRPAttributes.NOGLA_A_KD_RESISTANCE)
-            .add(Attributes.ATTACK_DAMAGE, SRPAttributes.NOGLA_ATTACK_DAMAGE + SRPAttributes.NOGLA_A_ATTACK_DAMAGE)
-            .add(Attributes.FOLLOW_RANGE, SRPConfig.adaptedFollow);
+              .add(Attributes.MAX_HEALTH, SRPAttributes.NOGLA_HEALTH + SRPAttributes.NOGLA_A_HEALTH)
+              .add(Attributes.ARMOR, SRPAttributes.NOGLA_ARMOR + SRPAttributes.NOGLA_A_ARMOR)
+              .add(Attributes.MOVEMENT_SPEED, 0.31234D)
+              .add(Attributes.KNOCKBACK_RESISTANCE, SRPAttributes.NOGLA_KD_RESISTANCE + SRPAttributes.NOGLA_A_KD_RESISTANCE)
+              .add(Attributes.ATTACK_DAMAGE, SRPAttributes.NOGLA_ATTACK_DAMAGE + SRPAttributes.NOGLA_A_ATTACK_DAMAGE)
+              .add(Attributes.FOLLOW_RANGE, SRPConfig.adaptedFollow);
    }
 
    @Override
@@ -152,14 +151,85 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
          } else {
             if (this.leftTendril.getId() == id) {
                this.leftTendrilHealth -= amount;
-               if (this.leftTendrilHealth  0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.ANOGLA_HURT.get();
+               if (0.0F >= this.leftTendrilHealth) {
+                  EntityTendril tendril = new EntityTendril(this.level);
+                  tendril.setSkin(2);
+                  tendril.copyPosition(this.leftTendril);
+                  this.level.addFreshEntity(tendril);
+                  this.leftTendril.remove();
+                  this.level.broadcastEntityEvent(this, (byte) 11);
+                  this.cutResistances(SRPConfig.adaptedPointDamCap / 2);
+                  SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketEntityBodyDead(this.getId(), id));
+               }
+            } else if (this.rightTendril.getId() == id) {
+               this.rightTendrilHealth -= amount;
+               if (0.0F >= this.rightTendrilHealth) {
+                  EntityTendril tendril = new EntityTendril(this.level);
+                  tendril.setSkin(2);
+                  tendril.copyPosition(this.rightTendril);
+                  this.level.addFreshEntity(tendril);
+                  this.rightTendril.remove();
+                  this.level.broadcastEntityEvent(this, (byte) 22);
+                  this.cutResistances(SRPConfig.adaptedPointDamCap / 2);
+                  SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketEntityBodyDead(this.getId(), id));
+               }
+            }
+
+            return flag;
+         }
+      }
+   }
+
+   @Override
+   public void setBodyPartDead(int id) {
+      if (this.leftTendril.getId() == id) {
+         this.leftTendril.remove();
+      } else if (this.rightTendril.getId() == id) {
+         this.rightTendril.remove();
+      }
+   }
+
+   @Override
+   protected void doPush(Entity entityIn) {
+      super.doPush(entityIn);
+      if (!this.level.isClientSide && entityIn instanceof LivingEntity && !(entityIn instanceof EntityParasiteBase) && this.getSkin() == 5) {
+         SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 100, 0);
+      }
+   }
+
+   @Override
+   protected float getStandingEyeHeight(Pose poseIn, EntitySize sizeIn) {
+      return 2.4F;
+   }
+
+   @Override
+   public void die(DamageSource cause) {
+      if (!this.level.isClientSide) {
+         if (!SRPConfigWorld.coloniesActivated && !this.canChangeVariant) {
+            super.die(cause);
+         } else if (1 > ParasiteEventWorld.numberofColonies(this.level) && !this.canChangeVariant) {
+            super.die(cause);
+         } else {
+            ParasiteEventEntity.checkColony(this.level, cause, this);
+            ParasiteEventEntity.spawnNext(this, new EntityNogla(this.level), true, false);
+         }
+      }
+   }
+
+   @Override
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.ANOGLA_GROWL.get();
+   }
+
+   @Override
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return this.random.nextBoolean() && this.getHitStatus() > 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.ANOGLA_HURT.get();
    }
 
    @Override
    protected SoundEvent getDeathSound() {
       return SRPSounds.ANOGLA_DEATH.get();
    }
-
    @Override
    public boolean scaryOrbEffect(LivingEntity in, int mobs) {
       boolean flag = super.scaryOrbEffect(in, mobs);
@@ -168,12 +238,10 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       return flag;
    }
-
    @Override
    protected void playStepSound(BlockPos pos, BlockState blockIn) {
       this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
    }
-
    @Override
    public void remove() {
       if (this.leftTendril != null) {
@@ -184,14 +252,11 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       super.remove();
    }
-
    @Nullable
    @Override
-   public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficultyIn, SpawnReason reason,
-         @Nullable ILivingEntityData spawnDataIn, @Nullable CompoundNBT dataTag) {
+   public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficultyIn, SpawnReason reason, @Nullable ILivingEntityData spawnDataIn, @Nullable CompoundNBT dataTag) {
       ILivingEntityData floo = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
-      if (this.random.nextDouble() < SRPConfig.variantChance
-            || this.phaseCreated >= SRPConfigSystems.evolutionParasiteAlwaysVariant || this.canChangeVariant) {
+      if (SRPConfig.variantChance > this.random.nextDouble() || this.phaseCreated >= SRPConfigSystems.evolutionParasiteAlwaysVariant || this.canChangeVariant) {
          switch (this.random.nextInt(3)) {
             case 0:
                this.setSkin(5);
@@ -206,41 +271,36 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       return floo;
    }
-
    @Override
    public void addAdditionalSaveData(CompoundNBT compound) {
       super.addAdditionalSaveData(compound);
       compound.putFloat("parasiteleftTendril", this.leftTendrilHealth);
       compound.putFloat("parasiterightTendril", this.rightTendrilHealth);
    }
-
    @Override
    public void readAdditionalSaveData(CompoundNBT compound) {
       super.readAdditionalSaveData(compound);
       if (compound.contains("parasiteleftTendril", 99)) {
          this.leftTendrilHealth = compound.getFloat("parasiteleftTendril");
-         if (this.leftTendrilHealth <= 0.0F) {
+         if (0.0F >= this.leftTendrilHealth) {
             this.level.broadcastEntityEvent(this, (byte) 11);
          }
       }
       if (compound.contains("parasiterightTendril", 99)) {
          this.rightTendrilHealth = compound.getFloat("parasiterightTendril");
-         if (this.rightTendrilHealth <= 0.0F) {
+         if (0.0F >= this.rightTendrilHealth) {
             this.level.broadcastEntityEvent(this, (byte) 22);
          }
       }
    }
-
    @OnlyIn(Dist.CLIENT)
    public float getLeft() {
       return this.leftTendrilHealth;
    }
-
    @OnlyIn(Dist.CLIENT)
    public float getRight() {
       return this.rightTendrilHealth;
    }
-
    @OnlyIn(Dist.CLIENT)
    @Override
    public void handleEntityEvent(byte id) {
@@ -249,14 +309,13 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       } else if (id == 22) {
          this.rightTendrilHealth = 0.0F;
       } else if (id == 100) {
-         for (int i = 0; i <= 1; ++i) {
+         for (int i = 0; 1 >= i; ++i) {
             this.spawnParticles(ParticleTypes.FLAME);
          }
       } else {
          super.handleEntityEvent(id);
       }
    }
-
    @Override
    public boolean getFinished(byte attID) {
       if (attID == 1) {
@@ -264,7 +323,6 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       return super.getFinished(attID);
    }
-
    @Override
    public void setFinished(byte attID, boolean in) {
       if (attID == 1) {
@@ -273,7 +331,6 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       super.setFinished(attID, in);
    }
-
    @Override
    public void doSpecialSkill(byte id) {
       if (id == 1) {
@@ -282,19 +339,17 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       super.doSpecialSkill(id);
    }
-
    private void charge() {
       ++this.attacking;
       this.miniCapA = true;
-      if (this.attacking < 20) {
+      if (20 > this.attacking) {
          this.level.broadcastEntityEvent(this, (byte) 100);
          if (this.attacking == 2) {
             float v = (this.random.nextFloat() - this.random.nextFloat()) * 0.4F + 2.0F;
             this.playSound(this.getHurtSound(DamageSource.GENERIC), 4.0F, v);
          }
          LivingEntity entitylivingbase = this.getTarget();
-         if (entitylivingbase == null || !this.onGround || this.isInWater()
-               || entitylivingbase.getY() > this.getY() && entitylivingbase.isOnGround()) {
+         if (entitylivingbase == null || !this.onGround || this.isInWater() || entitylivingbase.getY() > this.getY() && entitylivingbase.isOnGround()) {
             this.skillCharge = true;
             this.attacking = 0;
             this.miniCapA = false;
@@ -308,7 +363,7 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
             this.setParasiteStatus(0);
             return;
          }
-         if (this.attacking <= 19) {
+         if (19 >= this.attacking) {
             double dis = (double) this.distanceTo(entitylivingbase);
             this.setParasiteStatus(3);
             this.getNavigation().stop();
@@ -321,12 +376,10 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
          this.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, 3.0D);
       }
       if (this.attacking >= 20) {
-         for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class,
-               this.getBoundingBox().inflate(2.0D, 0.0D, 2.0D))) {
+         for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2.0D, 0.0D, 2.0D))) {
             if (mob != this && !(mob instanceof EntityParasiteBase)) {
                float f = (float) MathHelper.atan2(mob.getZ() - this.getZ(), mob.getX() - this.getX());
-               EntityDamage damage = new EntityDamage(this.level, mob.getX(), mob.getY(), mob.getZ(), f, this, 1.0F,
-                     false, 0.5F);
+               EntityDamage damage = new EntityDamage(this.level, mob.getX(), mob.getY(), mob.getZ(), f, this, 1.0F, false, 0.5F);
                this.level.addFreshEntity(damage);
             }
          }

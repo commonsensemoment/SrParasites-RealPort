@@ -22,6 +22,10 @@ public class ModelTendrilDragonERW extends ModelSRP<EntityTendril> {
     public ModelRenderer skin_1;
     public ModelRenderer dec_4;
 
+    @Override
+    public void setupAnim(EntityTendril entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    }
+
     public ModelTendrilDragonERW() {
         this.texWidth = 200;
         this.texHeight = 150;

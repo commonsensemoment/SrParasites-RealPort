@@ -2,7 +2,6 @@ package com.example.scapeandrunparasites.client.renderer.entity.pure;
 
 import com.example.scapeandrunparasites.client.model.entity.pure.ModelAlafha;
 import com.example.scapeandrunparasites.client.renderer.RenderMalleable;
-import com.example.scapeandrunparasites.entity.monster.primitive.EntityBano;
 import com.example.scapeandrunparasites.entity.monster.pure.EntityAlafha;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -18,7 +17,7 @@ public class RenderAlafha extends RenderMalleable<EntityAlafha, ModelAlafha> {
     }
 
     @Override
-    protected void scale(EntityBano entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {
+    protected void scale(EntityAlafha entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {
         float f = entitylivingbaseIn.getSelfeFlashIntensity(partialTickTime);
         float f1 = 1.0F + MathHelper.sin(f * 100.0F) * f * 0.01F;
         f = MathHelper.clamp(f, 0.0F, 1.0F);

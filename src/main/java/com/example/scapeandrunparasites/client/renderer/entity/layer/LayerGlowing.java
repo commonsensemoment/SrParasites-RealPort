@@ -25,9 +25,9 @@ public class LayerGlowing<T extends EntityPMalleable, M extends EntityModel<T>> 
 
     @Override
     public void render(MatrixStack matrixStackIn, IRenderTypeBuffer bufferIn, int packedLightIn, T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        // 1.12: additive blend (ONE, ONE) + full-bright lightmap (240, 240) -> RenderType.eyes + FULL_BRIGHT
+        // 1.12: additive blend (ONE, ONE) + full-bright lightmap (240, 240) -> RenderType.eyes + 15728640 (0xF000F0)
         ResourceLocation glowTexture = this.entity.getGlowTexture(this.entity.getBaseTexture(entitylivingbaseIn));
         IVertexBuilder ivertexbuilder = bufferIn.getBuffer(RenderType.eyes(glowTexture));
-        this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 15728640, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

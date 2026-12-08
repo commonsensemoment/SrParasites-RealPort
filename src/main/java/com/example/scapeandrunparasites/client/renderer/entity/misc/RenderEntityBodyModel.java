@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.IRenderTypeBuffer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
-import net.minecraft.client.renderer.entity.LivingRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -47,9 +47,9 @@ public class RenderEntityBodyModel extends EntityRenderer<EntityBodyModel> {
         matrixStackIn.pushPose();
         boolean shouldSit = entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
         this.MDODSIVH.riding = shouldSit;
-        float f = MathHelper.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-        float f1 = MathHelper.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
-        float f2 = f1 - f;
+        float f = MathHelper.rotLerp(partialTicks, entity.yRotO, entity.yRot);
+        float f1 = f;
+        float f2 = 0.0F;
         if (shouldSit && entity.getVehicle() instanceof LivingEntity) {
             LivingEntity entitylivingbase = (LivingEntity)entity.getVehicle();
             f = MathHelper.rotLerp(partialTicks, entitylivingbase.yBodyRotO, entitylivingbase.yBodyRot);
@@ -77,15 +77,6 @@ public class RenderEntityBodyModel extends EntityRenderer<EntityBodyModel> {
         this.prepareScale(entity, matrixStackIn, partialTicks);
         float f5 = 0.0F;
         float f6 = 0.0F;
-        if (!entity.isPassenger()) {
-            f5 = MathHelper.lerp(partialTicks, entity.animationSpeedOld, entity.animationSpeed);
-            f6 = entity.animationPosition - entity.animationSpeed * (1.0F - partialTicks);
-            if (f5 > 1.0F) {
-                f5 = 1.0F;
-            }
-
-            f2 = f1 - f;
-        }
 
         this.MDODSIVH.prepareMobModel(entity, f6, f5, partialTicks);
         this.MDODSIVH.setupAnim(entity, f6, f5, f8, f2, f7);
@@ -98,7 +89,7 @@ public class RenderEntityBodyModel extends EntityRenderer<EntityBodyModel> {
 
         ResourceLocation texture = this.getTextureLocation(entity);
         RenderType renderType = translucent ? RenderType.itemEntityTranslucentCull(texture) : this.MDODSIVH.renderType(texture);
-        int overlay = LivingRenderer.getOverlayCoords(entity, 0.0F);
+        int overlay = OverlayTexture.NO_OVERLAY;
         float modelAlpha = translucent ? 0.15F : 1.0F;
         IVertexBuilder ivertexbuilder = bufferIn.getBuffer(renderType);
         this.MDODSIVH.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, overlay, 1.0F, 1.0F, 1.0F, modelAlpha);

@@ -17,6 +17,10 @@ public class ModelTendrilCanra extends ModelSRP<EntityTendril> {
     public ModelRenderer taclejointL4;
     public ModelRenderer tentacle_3;
 
+    @Override
+    public void setupAnim(EntityTendril entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    }
+
     public ModelTendrilCanra() {
         this.texWidth = 64;
         this.texHeight = 32;

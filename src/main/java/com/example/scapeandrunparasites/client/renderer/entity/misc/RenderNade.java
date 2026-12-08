@@ -39,9 +39,9 @@ public class RenderNade extends EntityRenderer<EntityNade> {
         matrixStackIn.pushPose();
         boolean shouldSit = entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
         this.mainModel2.riding = shouldSit;
-        float f = MathHelper.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-        float f1 = MathHelper.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
-        float f2 = f1 - f;
+        float f = MathHelper.rotLerp(partialTicks, entity.yRotO, entity.yRot);
+        float f1 = f;
+        float f2 = 0.0F;
         if (shouldSit && entity.getVehicle() instanceof LivingEntity) {
             LivingEntity entitylivingbase = (LivingEntity)entity.getVehicle();
             f = MathHelper.rotLerp(partialTicks, entitylivingbase.yBodyRotO, entitylivingbase.yBodyRot);
@@ -69,19 +69,10 @@ public class RenderNade extends EntityRenderer<EntityNade> {
         this.prepareScale(entity, matrixStackIn, partialTicks);
         float f5 = 0.0F;
         float f6 = 0.0F;
-        if (!entity.isPassenger()) {
-            f5 = MathHelper.lerp(partialTicks, entity.animationSpeedOld, entity.animationSpeed);
-            f6 = entity.animationPosition - entity.animationSpeed * (1.0F - partialTicks);
-            if (f5 > 1.0F) {
-                f5 = 1.0F;
-            }
-
-            f2 = f1 - f;
-        }
 
         this.mainModel2.prepareMobModel(entity, f6, f5, partialTicks);
         this.mainModel2.setupAnim(entity, f6, f5, f8, f2, f7);
-        this.mainModel2.setRotationAnglesCosmical(entity, f6, f5, f8, f2, f7);
+        this.mainModel2.setRotationAnglesCosmical(f6, f5, f8, f2, f7, 0.0625F, entity);
         ResourceLocation texture = this.getTextureLocation(entity);
         RenderType renderType = RenderType.entityCutoutNoCull(texture);
         int overlay = OverlayTexture.NO_OVERLAY;

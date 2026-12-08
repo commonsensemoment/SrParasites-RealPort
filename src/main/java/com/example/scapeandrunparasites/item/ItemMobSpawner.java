@@ -39,7 +39,7 @@ public class ItemMobSpawner extends ItemBase {
 
     static {
         SPAWNER_TO_ENTITY_ID.put("pod", "droppod");
-        SPAWNER_TO_ENTITY_ID.put("mes", "mes");
+        SPAWNER_TO_ENTITY_ID.put("mes", "thrall");
         SPAWNER_TO_ENTITY_ID.put("cruxa", "crux");
         SPAWNER_TO_ENTITY_ID.put("heed", "heed");
         SPAWNER_TO_ENTITY_ID.put("jinjo", "bomber_heavy");
@@ -51,16 +51,16 @@ public class ItemMobSpawner extends ItemBase {
         SPAWNER_TO_ENTITY_ID.put("shyco", "pri_longarms");
         SPAWNER_TO_ENTITY_ID.put("shycoadapted", "ada_longarms");
         SPAWNER_TO_ENTITY_ID.put("dorpa", "sim_bigspider");
-        SPAWNER_TO_ENTITY_ID.put("rathol", "rathol");
-        SPAWNER_TO_ENTITY_ID.put("gothol", "gothol");
+        SPAWNER_TO_ENTITY_ID.put("rathol", "carrier_heavy");
+        SPAWNER_TO_ENTITY_ID.put("gothol", "carrier_light");
         SPAWNER_TO_ENTITY_ID.put("emana", "pri_yelloweye");
         SPAWNER_TO_ENTITY_ID.put("emanaadapted", "ada_yelloweye");
         SPAWNER_TO_ENTITY_ID.put("iki", "pri_vermin");
-        SPAWNER_TO_ENTITY_ID.put("wymo", "wymo");
+        SPAWNER_TO_ENTITY_ID.put("wymo", "pri_tozoon");
         SPAWNER_TO_ENTITY_ID.put("lodo", "buglin");
         SPAWNER_TO_ENTITY_ID.put("mudo", "rupter");
-        SPAWNER_TO_ENTITY_ID.put("nuuh", "nuuh");
-        SPAWNER_TO_ENTITY_ID.put("ata", "ata");
+        SPAWNER_TO_ENTITY_ID.put("nuuh", "mangler");
+        SPAWNER_TO_ENTITY_ID.put("ata", "gnat");
         SPAWNER_TO_ENTITY_ID.put("venkrol", "beckon_si");
         SPAWNER_TO_ENTITY_ID.put("venkrolsii", "beckon_sii");
         SPAWNER_TO_ENTITY_ID.put("venkrolsiii", "beckon_siii");
@@ -100,7 +100,7 @@ public class ItemMobSpawner extends ItemBase {
         SPAWNER_TO_ENTITY_ID.put("hulladapted", "ada_manducater");
         SPAWNER_TO_ENTITY_ID.put("canra", "pri_summoner");
         SPAWNER_TO_ENTITY_ID.put("canraadapted", "ada_summoner");
-        SPAWNER_TO_ENTITY_ID.put("buthol", "buthol");
+        SPAWNER_TO_ENTITY_ID.put("buthol", "carrier_flying");
         SPAWNER_TO_ENTITY_ID.put("alafha", "overseer");
         SPAWNER_TO_ENTITY_ID.put("nogla", "pri_reeker");
         SPAWNER_TO_ENTITY_ID.put("noglaadapted", "ada_reeker");
@@ -109,7 +109,7 @@ public class ItemMobSpawner extends ItemBase {
         SPAWNER_TO_ENTITY_ID.put("oronco", "anc_dreadnaut");
         SPAWNER_TO_ENTITY_ID.put("terla", "anc_overlord");
         SPAWNER_TO_ENTITY_ID.put("anged", "vigilante");
-        SPAWNER_TO_ENTITY_ID.put("lesh", "lesh");
+        SPAWNER_TO_ENTITY_ID.put("lesh", "movingflesh");
         SPAWNER_TO_ENTITY_ID.put("tonro", "kyphosis");
         SPAWNER_TO_ENTITY_ID.put("unvo", "sentry");
         SPAWNER_TO_ENTITY_ID.put("ganro", "warden");
@@ -132,7 +132,7 @@ public class ItemMobSpawner extends ItemBase {
         SPAWNER_TO_ENTITY_ID.put("ferwolf", "fer_wolf");
         SPAWNER_TO_ENTITY_ID.put("hiblaze", "hi_blaze");
         SPAWNER_TO_ENTITY_ID.put("hiskeleton", "hi_skeleton");
-        SPAWNER_TO_ENTITY_ID.put("kol", "kol");
+        SPAWNER_TO_ENTITY_ID.put("kol", "worker");
     }
 
     private final String spawnerName;

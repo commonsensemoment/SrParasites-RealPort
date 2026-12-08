@@ -176,13 +176,13 @@ public class SRPEntities {
     // --- Inborn Parasites ---
     public static final RegistryObject<EntityType<EntityLodo>> BUGLIN = registerMob("buglin", EntityLodo::new, 0.5F, 0.3F, 8);
     public static final RegistryObject<EntityType<EntityMudo>> RUPTER = registerMob("rupter", EntityMudo::new, 0.85F, 1.0F, 8);
-    public static final RegistryObject<EntityType<EntityAta>> ATA = registerMob("ata", EntityAta::new, 0.9F, 1.8F, 8);
-    public static final RegistryObject<EntityType<EntityButhol>> BUTHOL = registerMob("buthol", EntityButhol::new, 0.9F, 1.2F, 8);
-    public static final RegistryObject<EntityType<EntityGothol>> GOTHOL = registerMob("gothol", EntityGothol::new, 0.9F, 1.5F, 8);
-    public static final RegistryObject<EntityType<EntityKol>> KOL = registerMob("kol", EntityKol::new, 0.9F, 1.4F, 8);
+    public static final RegistryObject<EntityType<EntityAta>> ATA = registerMob("gnat", EntityAta::new, 0.9F, 1.8F, 8);
+    public static final RegistryObject<EntityType<EntityButhol>> BUTHOL = registerMob("carrier_flying", EntityButhol::new, 0.9F, 1.2F, 8);
+    public static final RegistryObject<EntityType<EntityGothol>> GOTHOL = registerMob("carrier_light", EntityGothol::new, 0.9F, 1.5F, 8);
+    public static final RegistryObject<EntityType<EntityKol>> KOL = registerMob("worker", EntityKol::new, 0.9F, 1.4F, 8);
     public static final RegistryObject<EntityType<EntityMor>> MOR = registerMob("mor", EntityMor::new, 0.9F, 1.5F, 8);
-    public static final RegistryObject<EntityType<EntityNuuh>> NUUH = registerMob("nuuh", EntityNuuh::new, 0.9F, 1.8F, 8);
-    public static final RegistryObject<EntityType<EntityRathol>> RATHOL = registerMob("rathol", EntityRathol::new, 0.9F, 1.5F, 8);
+    public static final RegistryObject<EntityType<EntityNuuh>> NUUH = registerMob("mangler", EntityNuuh::new, 0.9F, 1.8F, 8);
+    public static final RegistryObject<EntityType<EntityRathol>> RATHOL = registerMob("carrier_heavy", EntityRathol::new, 0.9F, 1.5F, 8);
 
     // --- Infected Parasites ---
     public static final RegistryObject<EntityType<EntityDorpa>> DORPA = registerMob("sim_bigspider", EntityDorpa::new, 1.4F, 0.9F, 8);
@@ -234,72 +234,72 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityHostII>> HOST_II = registerMob("hostii", EntityHostII::new, 1.2F, 2.2F, 8);
     public static final RegistryObject<EntityType<EntityInhooM>> INHOO_M = registerMob("incompleteform_medium", EntityInhooM::new, 0.8F, 1.5F, 8);
     public static final RegistryObject<EntityType<EntityInhooS>> INHOO_S = registerMob("incompleteform_small", EntityInhooS::new, 0.6F, 1.2F, 8);
-    public static final RegistryObject<EntityType<EntityLesh>> LESH = registerMob("lesh", EntityLesh::new, 0.9F, 1.8F, 8);
-    public static final RegistryObject<EntityType<EntityMes>> MES = registerMob("mes", EntityMes::new, 0.9F, 1.8F, 8);
+    public static final RegistryObject<EntityType<EntityLesh>> LESH = registerMob("movingflesh", EntityLesh::new, 0.9F, 1.8F, 8);
+    public static final RegistryObject<EntityType<EntityMes>> MES = registerMob("thrall", EntityMes::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHeblu>> HEBLU = registerMob("heblu", EntityHeblu::new, 1.2F, 2.0F, 8);
     public static final RegistryObject<EntityType<EntityKirin>> KIRIN = registerMob("kirin", EntityKirin::new, 1.2F, 2.0F, 8);
 
     // --- Primitive Parasites ---
-    public static final RegistryObject<EntityType<EntityBano>> BANO = registerMob("pri_longarms", EntityBano::new, 1.1F, 2.9F, 8);
+    public static final RegistryObject<EntityType<EntityBano>> BANO = registerMob("pri_bolster", EntityBano::new, 1.1F, 2.9F, 8);
     public static final RegistryObject<EntityType<EntityCanra>> CANRA = registerMob("pri_summoner", EntityCanra::new, 0.9F, 2.4F, 8);
     public static final RegistryObject<EntityType<EntityEmana>> EMANA = registerMob("pri_yelloweye", EntityEmana::new, 0.9F, 1.5F, 8);
-    public static final RegistryObject<EntityType<EntityHull>> HULL = registerMob("pri_bolster", EntityHull::new, 1.1F, 2.5F, 8);
+    public static final RegistryObject<EntityType<EntityHull>> HULL = registerMob("pri_manducater", EntityHull::new, 1.1F, 2.5F, 8);
     public static final RegistryObject<EntityType<EntityIki>> IKI = registerMob("pri_vermin", EntityIki::new, 0.8F, 0.8F, 8);
     public static final RegistryObject<EntityType<EntityLum>> LUM = registerMob("pri_devourer", EntityLum::new, 0.9F, 1.5F, 8);
     public static final RegistryObject<EntityType<EntityNogla>> NOGLA = registerMob("pri_reeker", EntityNogla::new, 1.0F, 2.4F, 8);
     public static final RegistryObject<EntityType<EntityRanrac>> RANRAC = registerMob("pri_arachnida", EntityRanrac::new, 1.6F, 1.4F, 8);
-    public static final RegistryObject<EntityType<EntityShyco>> SHYCO = registerMob("pri_manducater", EntityShyco::new, 0.9F, 1.9F, 8);
-    public static final RegistryObject<EntityType<EntityWymo>> WYMO = registerMob("wymo", EntityWymo::new, 1.0F, 1.8F, 8);
+    public static final RegistryObject<EntityType<EntityShyco>> SHYCO = registerMob("pri_longarms", EntityShyco::new, 0.9F, 1.9F, 8);
+    public static final RegistryObject<EntityType<EntityWymo>> WYMO = registerMob("pri_tozoon", EntityWymo::new, 1.0F, 1.8F, 8);
 
     // --- Adapted & Focused Parasites ---
-    public static final RegistryObject<EntityType<EntityBanoAdapted>> BANO_ADAPTED = registerMob("ada_longarms", EntityBanoAdapted::new, 1.4F, 3.8F, 8);
+    public static final RegistryObject<EntityType<EntityBanoAdapted>> BANO_ADAPTED = registerMob("ada_bolster", EntityBanoAdapted::new, 1.4F, 3.8F, 8);
     public static final RegistryObject<EntityType<EntityCanraAdapted>> CANRA_ADAPTED = registerMob("ada_summoner", EntityCanraAdapted::new, 1.2F, 3.2F, 8);
     public static final RegistryObject<EntityType<EntityEmanaAdapted>> EMANA_ADAPTED = registerMob("ada_yelloweye", EntityEmanaAdapted::new, 1.2F, 2.0F, 8);
-    public static final RegistryObject<EntityType<EntityHullAdapted>> HULL_ADAPTED = registerMob("ada_bolster", EntityHullAdapted::new, 1.4F, 3.2F, 8);
+    public static final RegistryObject<EntityType<EntityHullAdapted>> HULL_ADAPTED = registerMob("ada_manducater", EntityHullAdapted::new, 1.4F, 3.2F, 8);
     public static final RegistryObject<EntityType<EntityNoglaAdapted>> NOGLA_ADAPTED = registerMob("ada_reeker", EntityNoglaAdapted::new, 1.3F, 3.2F, 8);
     public static final RegistryObject<EntityType<EntityRanracAdapted>> RANRAC_ADAPTED = registerMob("ada_arachnida", EntityRanracAdapted::new, 2.2F, 1.8F, 8);
-    public static final RegistryObject<EntityType<EntityShycoAdapted>> SHYCO_ADAPTED = registerMob("ada_manducater", EntityShycoAdapted::new, 1.2F, 2.5F, 8);
+    public static final RegistryObject<EntityType<EntityShycoAdapted>> SHYCO_ADAPTED = registerMob("ada_longarms", EntityShycoAdapted::new, 1.2F, 2.5F, 8);
     public static final RegistryObject<EntityType<EntityShycoFocused>> SHYCO_FOCUSED = registerMob("foc_manducater", EntityShycoFocused::new, 1.2F, 2.5F, 8);
 
     // --- Pure & Preeminent Parasites ---
     public static final RegistryObject<EntityType<EntityAlafha>> ALAFHA = registerMob("overseer", EntityAlafha::new, 1.4F, 2.5F, 8);
     public static final RegistryObject<EntityType<EntityAnged>> ANGED = registerMob("vigilante", EntityAnged::new, 1.4F, 2.9F, 8);
-    public static final RegistryObject<EntityType<EntityEsor>> ESOR = registerMob("warden", EntityEsor::new, 1.6F, 3.8F, 8);
-    public static final RegistryObject<EntityType<EntityFlog>> FLOG = registerMob("bomber_light", EntityFlog::new, 1.4F, 2.0F, 8);
-    public static final RegistryObject<EntityType<EntityGanro>> GANRO = registerMob("marauder", EntityGanro::new, 1.6F, 3.5F, 8);
-    public static final RegistryObject<EntityType<EntityOmboo>> OMBOO = registerMob("grunt", EntityOmboo::new, 1.2F, 2.2F, 8);
+    public static final RegistryObject<EntityType<EntityEsor>> ESOR = registerMob("marauder", EntityEsor::new, 1.6F, 3.5F, 8);
+    public static final RegistryObject<EntityType<EntityFlog>> FLOG = registerMob("grunt", EntityFlog::new, 1.2F, 2.2F, 8);
+    public static final RegistryObject<EntityType<EntityGanro>> GANRO = registerMob("warden", EntityGanro::new, 1.6F, 3.8F, 8);
+    public static final RegistryObject<EntityType<EntityOmboo>> OMBOO = registerMob("bomber_light", EntityOmboo::new, 1.4F, 2.0F, 8);
     public static final RegistryObject<EntityType<EntityOrch>> ORCH = registerMob("monarch", EntityOrch::new, 1.8F, 4.0F, 8);
-    public static final RegistryObject<EntityType<EntityElvia>> ELVIA = registerMob("bogle", EntityElvia::new, 2.0F, 4.0F, 10);
-    public static final RegistryObject<EntityType<EntityFlam>> FLAM = registerMob("carrier_colony", EntityFlam::new, 2.4F, 3.5F, 10);
-    public static final RegistryObject<EntityType<EntityJinjo>> JINJO = registerMob("wraith", EntityJinjo::new, 2.0F, 4.2F, 10);
-    public static final RegistryObject<EntityType<EntityLencia>> LENCIA = registerMob("haunter", EntityLencia::new, 2.0F, 4.0F, 10);
-    public static final RegistryObject<EntityType<EntityPheon>> PHEON = registerMob("bomber_heavy", EntityPheon::new, 2.4F, 3.2F, 10);
-    public static final RegistryObject<EntityType<EntitySoo>> SOO = registerMob("soo", EntitySoo::new, 1.6F, 2.5F, 10);
-    public static final RegistryObject<EntityType<EntityTenn>> TENN = registerMob("tenn", EntityTenn::new, 1.6F, 2.5F, 10);
-    public static final RegistryObject<EntityType<EntityVesta>> VESTA = registerMob("succor", EntityVesta::new, 1.6F, 2.2F, 10);
+    public static final RegistryObject<EntityType<EntityElvia>> ELVIA = registerMob("wraith", EntityElvia::new, 2.0F, 4.2F, 10);
+    public static final RegistryObject<EntityType<EntityFlam>> FLAM = registerMob("succor", EntityFlam::new, 1.6F, 2.2F, 10);
+    public static final RegistryObject<EntityType<EntityJinjo>> JINJO = registerMob("bomber_heavy", EntityJinjo::new, 2.4F, 3.2F, 10);
+    public static final RegistryObject<EntityType<EntityLencia>> LENCIA = registerMob("bogle", EntityLencia::new, 2.0F, 4.0F, 10);
+    public static final RegistryObject<EntityType<EntityPheon>> PHEON = registerMob("haunter", EntityPheon::new, 2.0F, 4.0F, 10);
+    public static final RegistryObject<EntityType<EntitySoo>> SOO = registerMob("seeker", EntitySoo::new, 1.6F, 2.5F, 10);
+    public static final RegistryObject<EntityType<EntityTenn>> TENN = registerMob("architect", EntityTenn::new, 1.6F, 2.5F, 10);
+    public static final RegistryObject<EntityType<EntityVesta>> VESTA = registerMob("carrier_colony", EntityVesta::new, 2.4F, 3.5F, 10);
 
     // --- Ancient & Awakened Parasites ---
     public static final RegistryObject<EntityType<EntityDharma>> DHARMA = registerMob("anc_dharma", EntityDharma::new, 3.0F, 4.5F, 10);
-    public static final RegistryObject<EntityType<EntityOronco>> ORONCO = registerMob("anc_overlord", EntityOronco::new, 4.0F, 6.0F, 10);
+    public static final RegistryObject<EntityType<EntityOronco>> ORONCO = registerMob("anc_dreadnaut", EntityOronco::new, 4.5F, 5.5F, 10);
     public static final RegistryObject<EntityType<EntityOroncoAW>> ORONCO_AW = registerMob("anc_overlordaw", EntityOroncoAW::new, 3.0F, 4.5F, 10);
-    public static final RegistryObject<EntityType<EntityOroncoTen>> ORONCO_TEN = registerMob("anc_overlordten", EntityOroncoTen::new, 1.5F, 3.0F, 10);
-    public static final RegistryObject<EntityType<EntityTerla>> TERLA = registerMob("anc_dreadnaut", EntityTerla::new, 4.5F, 5.5F, 10);
+    public static final RegistryObject<EntityType<EntityOroncoTen>> ORONCO_TEN = registerMob("anc_dreadnaut_ten", EntityOroncoTen::new, 1.5F, 3.0F, 10);
+    public static final RegistryObject<EntityType<EntityTerla>> TERLA = registerMob("anc_overlord", EntityTerla::new, 4.0F, 6.0F, 10);
 
     // --- Deterrents & Nexus ---
     public static final RegistryObject<EntityType<EntityDod>> DOD = registerMob("dispatcher_si", EntityDod::new, 1.0F, 1.5F, 8);
-    public static final RegistryObject<EntityType<EntityDodT>> DODT = registerMob("dispatcher_sit", EntityDodT::new, 1.0F, 1.5F, 8);
+    public static final RegistryObject<EntityType<EntityDodT>> DODT = registerMob("dispatcherten", EntityDodT::new, 1.0F, 1.5F, 8);
     public static final RegistryObject<EntityType<EntityDodSII>> DODSII = registerMob("dispatcher_sii", EntityDodSII::new, 1.2F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityDodSIII>> DODSIII = registerMob("dispatcher_siii", EntityDodSIII::new, 1.4F, 2.2F, 8);
     public static final RegistryObject<EntityType<EntityDodSIV>> DODSIV = registerMob("dispatcher_siv", EntityDodSIV::new, 1.6F, 2.6F, 8);
     public static final RegistryObject<EntityType<EntityLeem>> LEEM = registerMob("seizer_si", EntityLeem::new, 1.2F, 2.0F, 8);
-    public static final RegistryObject<EntityType<EntityLeemB>> LEEMB = registerMob("seizer", EntityLeemB::new, 1.2F, 2.0F, 8);
+    public static final RegistryObject<EntityType<EntityLeemB>> LEEMB = registerMob("seizer_b", EntityLeemB::new, 1.2F, 2.0F, 8);
     public static final RegistryObject<EntityType<EntityLeemSII>> LEEMSII = registerMob("seizer_sii", EntityLeemSII::new, 1.4F, 2.2F, 8);
     public static final RegistryObject<EntityType<EntityLeemSIII>> LEEMSIII = registerMob("seizer_siii", EntityLeemSIII::new, 1.6F, 2.6F, 8);
     public static final RegistryObject<EntityType<EntityLeemSIV>> LEEMSIV = registerMob("seizer_siv", EntityLeemSIV::new, 1.8F, 3.0F, 8);
-    public static final RegistryObject<EntityType<EntityNak>> NAK = registerMob("kyphosis", EntityNak::new, 1.4F, 2.4F, 8);
-    public static final RegistryObject<EntityType<EntityRof>> ROF = registerMob("rof", EntityRof::new, 1.2F, 2.0F, 8);
-    public static final RegistryObject<EntityType<EntityTonro>> TONRO = registerMob("sentry", EntityTonro::new, 1.4F, 2.6F, 8);
-    public static final RegistryObject<EntityType<EntityUnvo>> UNVO = registerMob("unvo", EntityUnvo::new, 1.2F, 2.0F, 8);
+    public static final RegistryObject<EntityType<EntityNak>> NAK = registerMob("seizer", EntityNak::new, 1.2F, 2.0F, 8);
+    public static final RegistryObject<EntityType<EntityRof>> ROF = registerMob("worm", EntityRof::new, 1.2F, 2.0F, 8);
+    public static final RegistryObject<EntityType<EntityTonro>> TONRO = registerMob("kyphosis", EntityTonro::new, 1.4F, 2.4F, 8);
+    public static final RegistryObject<EntityType<EntityUnvo>> UNVO = registerMob("sentry", EntityUnvo::new, 1.4F, 2.6F, 8);
     public static final RegistryObject<EntityType<EntityVenkrol>> VENKROL = registerMob("beckon_si", EntityVenkrol::new, 1.0F, 1.5F, 8);
     public static final RegistryObject<EntityType<EntityVenkrolSII>> VENKROLSII = registerMob("beckon_sii", EntityVenkrolSII::new, 1.4F, 2.0F, 8);
     public static final RegistryObject<EntityType<EntityVenkrolSIII>> VENKROLSIII = registerMob("beckon_siii", EntityVenkrolSIII::new, 1.8F, 2.6F, 8);

@@ -1,9 +1,7 @@
 package com.example.scapeandrunparasites.network;
 
-import com.example.scapeandrunparasites.item.ItemNodeColonyCompass;
 import java.util.function.Supplier;
 import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.network.NetworkEvent;
@@ -19,6 +17,18 @@ public class SRPPacketCompass {
         this.posZ = z;
     }
 
+    public int getPosX() {
+        return this.posX;
+    }
+
+    public int getPosY() {
+        return this.posY;
+    }
+
+    public int getPosZ() {
+        return this.posZ;
+    }
+
     public static void encode(SRPPacketCompass msg, PacketBuffer buf) {
         buf.writeInt(msg.posX);
         buf.writeInt(msg.posY);
@@ -31,12 +41,8 @@ public class SRPPacketCompass {
 
     public static void handle(SRPPacketCompass msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg))
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SRPClientPackets.handleCompass(msg))
         );
         ctx.get().setPacketHandled(true);
-    }
-
-    private static void handleClient(SRPPacketCompass msg) {
-        ItemNodeColonyCompass.orig = new BlockPos(msg.posX, msg.posY, msg.posZ);
     }
 }

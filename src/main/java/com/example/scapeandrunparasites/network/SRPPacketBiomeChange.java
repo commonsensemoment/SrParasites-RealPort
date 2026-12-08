@@ -16,6 +16,14 @@ public class SRPPacketBiomeChange {
         this.convertToParasite = convert;
     }
 
+    public BlockPos getBlockPos() {
+        return this.blockPos;
+    }
+
+    public boolean isConvertToParasite() {
+        return this.convertToParasite;
+    }
+
     public static void encode(SRPPacketBiomeChange msg, PacketBuffer buf) {
         buf.writeInt(msg.blockPos.getX());
         buf.writeInt(msg.blockPos.getY());
@@ -32,23 +40,8 @@ public class SRPPacketBiomeChange {
 
     public static void handle(SRPPacketBiomeChange msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg))
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SRPClientPackets.handleBiomeChange(msg))
         );
         ctx.get().setPacketHandled(true);
-    }
-
-    private static void handleClient(SRPPacketBiomeChange msg) {
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level != null) {
-            if (msg.convertToParasite) {
-                com.example.scapeandrunparasites.util.ParasiteEventWorld.positionToParasiteBiome(mc.level, msg.blockPos);
-            } else {
-                com.example.scapeandrunparasites.util.ParasiteEventWorld.positionToBiome(mc.level, msg.blockPos);
-            }
-            mc.levelRenderer.setBlocksDirty(
-                    msg.blockPos.getX() - 8, 0, msg.blockPos.getZ() - 8,
-                    msg.blockPos.getX() + 8, 255, msg.blockPos.getZ() + 8
-            );
-        }
     }
 }

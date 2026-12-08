@@ -13,6 +13,10 @@ public class SRPPacketFog {
         this.targetId = target;
     }
 
+    public float getTargetId() {
+        return this.targetId;
+    }
+
     public static void encode(SRPPacketFog msg, PacketBuffer buf) {
         buf.writeFloat(msg.targetId);
     }
@@ -23,12 +27,8 @@ public class SRPPacketFog {
 
     public static void handle(SRPPacketFog msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg))
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SRPClientPackets.handleFog(msg))
         );
         ctx.get().setPacketHandled(true);
-    }
-
-    private static void handleClient(SRPPacketFog msg) {
-        com.example.scapeandrunparasites.util.handlers.SRPEventHandlerBus.fog = msg.targetId;
     }
 }

@@ -180,7 +180,7 @@ public class EntityNak extends EntityPStationary {
          return ActionResultType.SUCCESS;
       } else {
          Item wea = player.getItemBySlot(EquipmentSlotType.MAINHAND).getItem();
-         if (wea != SRPItems.ITEM_BASE.get()) {
+         if (wea != SRPItems.itembase.get()) {
          }
 
          if (this.father != null) {

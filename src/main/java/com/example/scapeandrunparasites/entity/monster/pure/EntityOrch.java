@@ -53,6 +53,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraft.util.math.vector.Vector3d;
 
 public class EntityOrch extends EntityPPure implements EntityCutomAttack, EntityCanShoot {
    private float attackTimer;
@@ -356,9 +357,9 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
                   Block block = iblockstate.getBlock();
                   float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
                   if (bHard <= this.getBlockH() && bHard > 0.0F
-                          && block != SRPBlocks.BIOME_HEART.get() && block != SRPBlocks.COLONY_HEART.get()
-                          && block != SRPBlocks.PARASITE_RUBBLE_DENSE.get()
-                          && block != SRPBlocks.PARASITE_CANISTER_ACTIVE.get()) {
+                          && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get()
+                          && block != SRPBlocks.ParasiteRubbleDense.get()
+                          && block != SRPBlocks.ParasiteCanisterActive.get()) {
                      String name = block.getRegistryName().toString();
                      if (!this.blockException(name) && block != Blocks.AIR
                            && block.canEntityDestroy(iblockstate, this.level, blockpos, this)

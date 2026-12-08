@@ -232,21 +232,21 @@ public class EntityInfEndermanHead extends EntityPInfected {
       double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * 64.0D;
       double d1 = this.getY() + (double) (this.random.nextInt(64) - 32);
       double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * 64.0D;
-      return this.teleportTo(d0, d1, d2);
+      return this.teleport(d0, d1, d2);
    }
    protected boolean teleportToEntity(Entity in, double dis) {
       double d1 = in.getX() + (this.random.nextDouble() - 0.5D) * dis;
       double d2 = in.getY() + (double) (this.random.nextInt(16) - 8) * dis;
       double d3 = in.getZ() + (this.random.nextDouble() - 0.5D) * dis;
-      return this.teleportTo(d1, d2, d3);
+      return this.teleport(d1, d2, d3);
    }
    protected boolean teleportToPos(double x, double y, double z, double dis) {
       double d1 = x + (this.random.nextDouble() - 0.5D) * dis;
       double d2 = y + (double) (this.random.nextInt(16) - 8) * dis;
       double d3 = z + (this.random.nextDouble() - 0.5D) * dis;
-      return this.teleportTo(d1, d2, d3);
+      return this.teleport(d1, d2, d3);
    }
-   private boolean teleportTo(double x, double y, double z) {
+   private boolean teleport(double x, double y, double z) {
       EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(this, x, y, z);
       if (MinecraftForge.EVENT_BUS.post(event)) {
          return false;
@@ -282,14 +282,14 @@ public class EntityInfEndermanHead extends EntityPInfected {
             }
          }
          if (flag1) {
-            this.teleportTo(x, targetY, z);
+            this.teleport(x, targetY, z);
             if (world.noCollision(this, this.getBoundingBox()) && !world.containsAnyLiquid(this.getBoundingBox())) {
                flag = true;
             }
          }
       }
       if (!flag) {
-         this.teleportTo(d0, d1, d2);
+         this.teleport(d0, d1, d2);
          return false;
       } else {
          for (int j = 0; 128 > j; ++j) {

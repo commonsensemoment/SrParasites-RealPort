@@ -173,7 +173,7 @@ public class EntityHullAdapted extends EntityPAdapted {
    }
 
    public boolean getSSS() {
-      return this.entityData.get(CAM);
+      return (Boolean) this.entityData.get(CAM);
    }
 
    public void setSSS(boolean in) {

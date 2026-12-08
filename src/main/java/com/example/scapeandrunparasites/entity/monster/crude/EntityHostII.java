@@ -269,7 +269,7 @@ public class EntityHostII extends EntityPMalleable implements IRangedAttackMob, 
                 this.blockI = 0;
                 BlockState block = this.level.getBlockState(this.blockPosition().below());
                 if (block.isSolidRender(this.level, this.blockPosition().below()) && this.level.getBlockState(this.blockPosition()).getBlock() == Blocks.AIR) {
-                    this.level.setBlockAndUpdate(this.blockPosition(), SRPBlocks.InfestRemain.get().defaultBlockState().setValue(BlockInfestedRemain.VARIANT, BlockInfestedRemain.EnumType.MEDIUM));
+                    this.level.setBlockAndUpdate(this.blockPosition(), SRPBlocks.InfestRemain.get().defaultBlockState());
                 }
             }
         }

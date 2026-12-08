@@ -105,7 +105,7 @@ public class EntitySoo extends EntityPPure {
       if (0 > this.scentCool && this.srpTicks == 10 && SRPConfigSystems.useScent && this.level instanceof ServerWorld) {
          ServerWorld serverWorld = (ServerWorld) this.level;
          List<? extends net.minecraft.entity.Entity> serverList = serverWorld
-               .getEntities(SRPEntities.PARASITIC_SCENT.get(), e -> true);
+               .getEntities(SRPEntities.ENTITY_SCENT.get(), e -> true);
          int count = serverList.size();
 
          if (count > SRPConfigSystems.scentCap) {

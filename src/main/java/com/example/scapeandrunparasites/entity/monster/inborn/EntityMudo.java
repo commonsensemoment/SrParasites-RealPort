@@ -2,6 +2,7 @@ package com.example.scapeandrunparasites.entity.monster.inborn;
 
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
@@ -63,6 +64,10 @@ public class EntityMudo extends EntityParasiteBase {
         this.type = 5;
         this.MiniDamage = SRPConfigMobs.mudoMinDamage;
         this.xpReward = SRPAttributes.XP_LiTTLE;
+    }
+
+    public EntityMudo(World worldIn) {
+        this(SRPEntities.RUPTER.get(), worldIn);
     }
 
     @Override

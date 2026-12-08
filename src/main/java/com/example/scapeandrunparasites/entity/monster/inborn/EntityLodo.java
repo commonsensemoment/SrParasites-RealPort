@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.entity.monster.inborn;
 
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
@@ -41,6 +42,10 @@ public class EntityLodo extends EntityParasiteBase {
         this.killcount = -10.0D;
         this.type = 1;
         this.buried = -1.0D;
+    }
+
+    public EntityLodo(World worldIn) {
+        this(SRPEntities.BUGLIN.get(), worldIn);
     }
 
     @Override

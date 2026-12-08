@@ -163,7 +163,7 @@ public class EntityRathol extends EntityParasiteBase {
                     BlockPos blockpos = new BlockPos(i3, i1, l);
                     blockpos = ParasiteEventEntity.getFloor(this.level, blockpos, 3);
                     if (blockpos != null && this.level.random.nextInt(2) == 0) {
-                        this.level.setBlockAndUpdate(blockpos, SRPBlocks.InfestRemain.get().defaultBlockState().setValue(BlockInfestRemain.VARIANT, BlockInfestRemain.EnumType.MEDIUM));
+                        this.level.setBlockAndUpdate(blockpos, SRPBlocks.InfestRemain.get().defaultBlockState());
                     }
                 }
             }

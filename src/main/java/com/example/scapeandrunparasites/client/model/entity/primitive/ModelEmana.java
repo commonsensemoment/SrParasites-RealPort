@@ -1,0 +1,167 @@
+package com.example.scapeandrunparasites.client.model.entity.primitive;
+
+import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityEmana;
+import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.IVertexBuilder;
+import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.util.math.MathHelper;
+
+public class ModelEmana extends ModelSRP<EntityEmana> {
+    public ModelRenderer mainbody;
+    public ModelRenderer shoulderL;
+    public ModelRenderer shoulderR;
+    public ModelRenderer shoulderB;
+    public ModelRenderer body1;
+    public ModelRenderer shoulderL_1;
+    public ModelRenderer Ltentacle3;
+    public ModelRenderer Ltentacle3_1;
+    public ModelRenderer shoulderR_1;
+    public ModelRenderer Rtentacle3;
+    public ModelRenderer Rtentacle3_1;
+    public ModelRenderer shoulderB_1;
+    public ModelRenderer Btentacle3;
+    public ModelRenderer Btentacle3_1;
+    public ModelRenderer body2;
+    public ModelRenderer tentacle1;
+    public ModelRenderer Rbtentacle3;
+    public ModelRenderer Lbtentacle3;
+    public ModelRenderer tentacle1_1;
+    public ModelRenderer tentacle2;
+    public ModelRenderer tentacle2_1;
+    public ModelRenderer tentacle3;
+    public ModelRenderer tentacle3_1;
+    public ModelRenderer Rbtentacle3_1;
+    public ModelRenderer Lbtentacle3_1;
+
+    public ModelEmana() {
+        this.texWidth = 64;
+        this.texHeight = 64;
+        this.Rbtentacle3 = new ModelRenderer(this, 43, 0);
+        this.Rbtentacle3.setPos(-3.2F, 0.3F, 0.0F);
+        this.Rbtentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.Rbtentacle3, -0.5061455F, -0.82030475F, 0.0F);
+        this.Rtentacle3 = new ModelRenderer(this, 4, 0);
+        this.Rtentacle3.setPos(-2.0F, -4.0F, 0.0F);
+        this.Rtentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.Rtentacle3, -0.2617994F, (-(float)Math.PI / 2F), 0.0F);
+        this.shoulderB_1 = new ModelRenderer(this, 51, 24);
+        this.shoulderB_1.setPos(0.0F, 0.5F, 0.0F);
+        this.shoulderB_1.addBox(-1.5F, -3.0F, -1.5F, 3, 3, 3, 0.0F);
+        this.setRotateAngle(this.shoulderB_1, -0.12217305F, 0.0F, 0.0F);
+        this.shoulderB = new ModelRenderer(this, 18, 20);
+        this.shoulderB.setPos(0.0F, -4.0F, 7.0F);
+        this.shoulderB.addBox(-3.0F, 0.0F, -3.0F, 6, 6, 6, 0.0F);
+        this.setRotateAngle(this.shoulderB, -0.5934119F, 0.0F, 0.0F);
+        this.tentacle2 = new ModelRenderer(this, 0, 3);
+        this.tentacle2.setPos(0.0F, 0.0F, 2.0F);
+        this.tentacle2.addBox(-1.0F, -1.5F, 0.0F, 2, 3, 1, 0.0F);
+        this.setRotateAngle(this.tentacle2, 0.06981317F, 0.0F, 0.0F);
+        this.tentacle1_1 = new ModelRenderer(this, 51, 30);
+        this.tentacle1_1.setPos(0.0F, 0.0F, 1.0F);
+        this.tentacle1_1.addBox(-1.5F, -2.0F, 0.0F, 3, 4, 3, 0.0F);
+        this.tentacle1 = new ModelRenderer(this, 49, 0);
+        this.tentacle1.setPos(0.0F, 3.0F, 0.0F);
+        this.tentacle1.addBox(-1.5F, -2.0F, 0.0F, 3, 4, 1, 0.0F);
+        this.setRotateAngle(this.tentacle1, -1.4486233F, 0.0F, 0.0F);
+        this.shoulderR_1 = new ModelRenderer(this, 18, 14);
+        this.shoulderR_1.setPos(0.0F, -5.5F, 0.0F);
+        this.shoulderR_1.addBox(-1.5F, -3.0F, -1.5F, 3, 3, 3, 0.0F);
+        this.setRotateAngle(this.shoulderR_1, -0.12217305F, 0.0F, 0.0F);
+        this.tentacle3_1 = new ModelRenderer(this, 53, 3);
+        this.tentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.tentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 4, 0.0F);
+        this.body2 = new ModelRenderer(this, 28, 37);
+        this.body2.setPos(0.0F, 4.0F, 0.0F);
+        this.body2.addBox(-4.0F, -2.0F, -4.0F, 8, 6, 8, 0.0F);
+        this.Rtentacle3_1 = new ModelRenderer(this, 42, 20);
+        this.Rtentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.Rtentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 5, 0.0F);
+        this.mainbody = new ModelRenderer(this, 0, 0);
+        this.mainbody.setPos(0.0F, 6.0F, 0.0F);
+        this.mainbody.addBox(-5.0F, 0.0F, -5.0F, 10, 4, 10, 0.0F);
+        this.Rbtentacle3_1 = new ModelRenderer(this, 12, 45);
+        this.Rbtentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.Rbtentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 5, 0.0F);
+        this.Lbtentacle3 = new ModelRenderer(this, 57, 0);
+        this.Lbtentacle3.setPos(3.2F, 0.3F, 0.0F);
+        this.Lbtentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.Lbtentacle3, -0.5061455F, 0.82030475F, 0.0F);
+        this.Ltentacle3 = new ModelRenderer(this, 0, 0);
+        this.Ltentacle3.setPos(2.0F, -4.0F, 0.0F);
+        this.Ltentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.Ltentacle3, -0.2617994F, ((float)Math.PI / 2F), 0.0F);
+        this.shoulderL = new ModelRenderer(this, 34, 8);
+        this.shoulderL.setPos(3.3F, 1.0F, -3.0F);
+        this.shoulderL.addBox(-3.0F, -6.0F, -3.0F, 6, 6, 6, 0.0F);
+        this.setRotateAngle(this.shoulderL, 0.0F, 0.0F, 0.5934119F);
+        this.shoulderL_1 = new ModelRenderer(this, 30, 0);
+        this.shoulderL_1.setPos(0.0F, -5.5F, 0.0F);
+        this.shoulderL_1.addBox(-1.5F, -3.0F, -1.5F, 3, 3, 3, 0.0F);
+        this.setRotateAngle(this.shoulderL_1, -0.12217305F, 0.0F, 0.0F);
+        this.Btentacle3 = new ModelRenderer(this, 39, 0);
+        this.Btentacle3.setPos(0.0F, 2.0F, 1.7F);
+        this.Btentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.Btentacle3, -0.4712389F, 0.0F, 0.0F);
+        this.Lbtentacle3_1 = new ModelRenderer(this, 19, 47);
+        this.Lbtentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.Lbtentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 5, 0.0F);
+        this.tentacle3 = new ModelRenderer(this, 6, 3);
+        this.tentacle3.setPos(0.0F, 0.0F, 3.0F);
+        this.tentacle3.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 1, 0.0F);
+        this.setRotateAngle(this.tentacle3, 0.05235988F, 0.0F, 0.0F);
+        this.body1 = new ModelRenderer(this, 0, 32);
+        this.body1.setPos(0.0F, 6.0F, 0.0F);
+        this.body1.addBox(-4.5F, -2.0F, -4.5F, 9, 4, 9, 0.0F);
+        this.shoulderR = new ModelRenderer(this, 0, 14);
+        this.shoulderR.setPos(-3.3F, 1.0F, -3.0F);
+        this.shoulderR.addBox(-3.0F, -6.0F, -3.0F, 6, 6, 6, 0.0F);
+        this.setRotateAngle(this.shoulderR, 0.0F, 0.0F, -0.5934119F);
+        this.tentacle2_1 = new ModelRenderer(this, 0, 45);
+        this.tentacle2_1.setPos(0.0F, 0.0F, 1.0F);
+        this.tentacle2_1.addBox(-1.0F, -1.5F, 0.0F, 2, 3, 4, 0.0F);
+        this.Ltentacle3_1 = new ModelRenderer(this, 42, 0);
+        this.Ltentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.Ltentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 5, 0.0F);
+        this.Btentacle3_1 = new ModelRenderer(this, 35, 27);
+        this.Btentacle3_1.setPos(0.0F, 0.0F, 1.0F);
+        this.Btentacle3_1.addBox(-0.5F, -1.0F, 0.0F, 1, 2, 7, 0.0F);
+        this.body2.addChild(this.Rbtentacle3);
+        this.shoulderR.addChild(this.Rtentacle3);
+        this.shoulderB.addChild(this.shoulderB_1);
+        this.mainbody.addChild(this.shoulderB);
+        this.tentacle1_1.addChild(this.tentacle2);
+        this.tentacle1.addChild(this.tentacle1_1);
+        this.body2.addChild(this.tentacle1);
+        this.shoulderR.addChild(this.shoulderR_1);
+        this.tentacle3.addChild(this.tentacle3_1);
+        this.body1.addChild(this.body2);
+        this.Rtentacle3.addChild(this.Rtentacle3_1);
+        this.Rbtentacle3.addChild(this.Rbtentacle3_1);
+        this.body2.addChild(this.Lbtentacle3);
+        this.shoulderL.addChild(this.Ltentacle3);
+        this.mainbody.addChild(this.shoulderL);
+        this.shoulderL.addChild(this.shoulderL_1);
+        this.shoulderB.addChild(this.Btentacle3);
+        this.Lbtentacle3.addChild(this.Lbtentacle3_1);
+        this.tentacle2_1.addChild(this.tentacle3);
+        this.mainbody.addChild(this.body1);
+        this.mainbody.addChild(this.shoulderR);
+        this.tentacle2.addChild(this.tentacle2_1);
+        this.Ltentacle3.addChild(this.Ltentacle3_1);
+        this.Btentacle3.addChild(this.Btentacle3_1);
+    }
+
+    @Override
+    public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+        this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+    }
+
+    @Override
+    public void setupAnim(EntityEmana entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float f3 = 0.6F * MathHelper.sin(ageInTicks / 10.0F);
+        this.Ltentacle3.xRot = f3 / 3.0F;
+        this.Rtentacle3.xRot = f3 / 3.0F;
+        this.Btentacle3.xRot = f3 / 3.0F;
+    }
+}

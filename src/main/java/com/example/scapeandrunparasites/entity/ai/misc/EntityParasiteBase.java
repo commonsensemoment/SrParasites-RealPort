@@ -1020,6 +1020,7 @@ public abstract class EntityParasiteBase extends MonsterEntity {
                 this.random.nextGaussian() * 0.02D,
                 this.random.nextGaussian() * 0.02D);
     }
+
     public void spawnParticles(SRPEnumParticle particle, int r, int g, int b) {
         if (this.level.isClientSide) {
             double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
@@ -1028,6 +1029,7 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             ParticleSpawner.spawnParticle(particle, d0, d1, d2, 0.0D, 0.0D, 0.0D, r, g, b);
         }
     }
+
     public void spawnParticlesGoreBox(SRPEnumParticle particle, int r, int g, int b, double speed, double yOffset) {
         if (this.level.isClientSide) {
             double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth();
@@ -1039,6 +1041,7 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             ParticleSpawner.spawnParticle(particle, d0, d1, d2, vx, vy, vz, r, g, b);
         }
     }
+
     public void spawnParticlesGore(SRPEnumParticle particle, int r, int g, int b) {
         if (this.level.isClientSide) {
             double d0 = this.getX() + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth();
@@ -1048,6 +1051,20 @@ public abstract class EntityParasiteBase extends MonsterEntity {
             double vy = this.random.nextGaussian() * 0.02D;
             double vz = this.random.nextGaussian() * 0.02D;
             ParticleSpawner.spawnParticle(particle, d0, d1, d2, vx, vy, vz, r, g, b);
+        }
+    }
+
+    public void spawnParticlesGore(SRPEnumParticle particle, int r, int g, int b, double speed, double yOffset) {
+        this.spawnParticlesGoreBox(particle, r, g, b, speed, yOffset);
+    }
+
+    public void spawnParticlesGoreMouth(SRPEnumParticle particle, int r, int g, int b, double speed, double yOffset) {
+        this.spawnParticlesGoreBox(particle, r, g, b, speed, yOffset);
+    }
+
+    public void spawnParticles(SRPEnumParticle particle, int r, int g, int b, double x, double y, double z, double vx, double vy, double vz) {
+        if (this.level.isClientSide) {
+            ParticleSpawner.spawnParticle(particle, x, y, z, vx, vy, vz, r, g, b);
         }
     }
     @OnlyIn(Dist.CLIENT)

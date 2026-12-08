@@ -43,6 +43,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.registries.ForgeRegistries;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import net.minecraft.world.IServerWorld;
 
 public class ParasiteEventEntity {
     public static boolean checkEntity(LivingEntity entity, String[] list, boolean inverted) {
@@ -556,9 +558,18 @@ public class ParasiteEventEntity {
         if (!worldIn.isClientSide && SRPConfigSystems.useScent && entityin.getCCDeathValue() > 0) {
             EntityParasiticScent scent = new EntityParasiticScent(worldIn);
             scent.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(), 0.0F, 0.0F);
-            scent.addPoints(entityin.getCCDeathValue());
+            scent.increaseDanger(entityin.getCCDeathValue(), true);
+            scent.increaseActivity(1, true);
             worldIn.addFreshEntity(scent);
         }
+    }
+
+    public static boolean spawnBiomassFromVomit(EntityParasiteBase parent, String[] mobList, @Nullable LivingEntity target) {
+        return SummonM(parent, mobList, 3, target);
+    }
+
+    public static boolean spawnBiomassFromProjectile(EntityParasiteBase parent, String[] mobList, @Nullable LivingEntity target) {
+        return SummonM(parent, mobList, 3, target);
     }
 
     public static void spawnBeckonNE(SRPWorldData data, double chance, World world, LivingEntity in) {

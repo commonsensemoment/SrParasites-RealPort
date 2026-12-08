@@ -182,7 +182,7 @@ public class EntityGore extends Entity {
                   break;
                }
                case 12: {
-                  BlockState state = SRPBlocks.InfestRemain.get().defaultBlockState().setValue(BlockInfestRemain.VARIANT, BlockInfestRemain.EnumType.MEDIUM);
+                  BlockState state = SRPBlocks.InfestRemain.get().defaultBlockState();
                   Block block22 = this.level.getBlockState(this.blockPosition()).getBlock();
                   if ((block22 == Blocks.AIR || block22 instanceof BushBlock) && block22 != SRPBlocks.Gore.get()) {
                      this.level.setBlockAndUpdate(this.blockPosition(), state);

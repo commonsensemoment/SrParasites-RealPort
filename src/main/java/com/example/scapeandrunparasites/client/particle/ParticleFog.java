@@ -1,10 +1,8 @@
 package com.example.scapeandrunparasites.client.particle;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleRenderType;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SpriteTexturedParticle;
-import net.minecraft.client.renderer.texture.AtlasTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -16,7 +14,7 @@ public class ParticleFog extends SpriteTexturedParticle {
 
     public ParticleFog(ClientWorld worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn, int r, int g, int b) {
         super(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
-        this.setSprite(Minecraft.getInstance().getTextureAtlas(AtlasTexture.LOCATION_PARTICLES).apply(PARTICLES_TEXTURE));
+        this.setSprite(ParticleSpawner.getParticleSprite(PARTICLES_TEXTURE));
         this.xd = xSpeedIn * 0.2D + (Math.random() * 2.0D - 1.0D) * 0.02D;
         this.yd = ySpeedIn * 0.2D + (Math.random() * 2.0D - 1.0D) * 0.02D;
         this.zd = zSpeedIn * 0.2D + (Math.random() * 2.0D - 1.0D) * 0.02D;
@@ -71,4 +69,3 @@ public class ParticleFog extends SpriteTexturedParticle {
         return IParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 }
-

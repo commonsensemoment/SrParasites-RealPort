@@ -1,9 +1,7 @@
 package com.example.scapeandrunparasites.client.particle;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleRenderType;
 import net.minecraft.client.particle.SpriteTexturedParticle;
-import net.minecraft.client.renderer.texture.AtlasTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,7 +27,7 @@ public class ParticleMultipleGore extends SpriteTexturedParticle {
         } else if (texture == 4) {
             tex = PARTICLES_TEXTUREVOMIT;
         }
-        this.setSprite(Minecraft.getInstance().getTextureAtlas(AtlasTexture.LOCATION_PARTICLES).apply(tex));
+        this.setSprite(ParticleSpawner.getParticleSprite(tex));
 
         this.xd = xSpeedIn;
         this.yd = ySpeedIn;
@@ -64,4 +62,3 @@ public class ParticleMultipleGore extends SpriteTexturedParticle {
         return IParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
 }
-

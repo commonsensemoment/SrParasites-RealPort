@@ -1,11 +1,9 @@
 package com.example.scapeandrunparasites.client.particle;
 
 import com.mojang.blaze3d.vertex.IVertexBuilder;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleRenderType;
 import net.minecraft.client.particle.SpriteTexturedParticle;
 import net.minecraft.client.renderer.ActiveRenderInfo;
-import net.minecraft.client.renderer.texture.AtlasTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.ResourceLocation;
@@ -21,7 +19,7 @@ public class ParticleRGBSmoke extends SpriteTexturedParticle {
 
     protected ParticleRGBSmoke(ClientWorld worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn, int r, int g, int b) {
         super(worldIn, xCoordIn, yCoordIn, zCoordIn, 0.0D, 0.0D, 0.0D);
-        this.setSprite(Minecraft.getInstance().getTextureAtlas(AtlasTexture.LOCATION_PARTICLES).apply(SMOKE_TEXTURE));
+        this.setSprite(ParticleSpawner.getParticleSprite(SMOKE_TEXTURE));
         this.xd *= 0.1D;
         this.yd *= 0.1D;
         this.zd *= 0.1D;
@@ -56,7 +54,7 @@ public class ParticleRGBSmoke extends SpriteTexturedParticle {
         }
 
         int spriteIdx = MathHelper.clamp(7 - this.age * 8 / this.lifetime, 0, 7);
-        this.setSprite(Minecraft.getInstance().getTextureAtlas(AtlasTexture.LOCATION_PARTICLES).apply(new ResourceLocation("minecraft", "particle/generic_" + spriteIdx)));
+        this.setSprite(ParticleSpawner.getParticleSprite(new ResourceLocation("minecraft", "particle/generic_" + spriteIdx)));
 
         this.move(this.xd, this.yd, this.zd);
         this.xd *= 0.96D;
@@ -83,4 +81,3 @@ public class ParticleRGBSmoke extends SpriteTexturedParticle {
         return IParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
 }
-

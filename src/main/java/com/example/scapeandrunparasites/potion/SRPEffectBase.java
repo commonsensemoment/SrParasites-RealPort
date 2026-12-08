@@ -356,7 +356,7 @@ public class SRPEffectBase extends Effect {
         }
     }
 
-    @Override
+    /*@Override
     @OnlyIn(Dist.CLIENT)
     public void renderInventoryEffect(EffectInstance effect, DisplayEffectsScreen<?> gui, MatrixStack mStack, int x, int y, float z) {
         Minecraft.getInstance().getTextureManager().bind(this.icon);
@@ -368,5 +368,5 @@ public class SRPEffectBase extends Effect {
     public void renderHUDEffect(EffectInstance effect, AbstractGui gui, MatrixStack mStack, int x, int y, float z, float alpha) {
         Minecraft.getInstance().getTextureManager().bind(this.icon);
         AbstractGui.blit(mStack, x + 3, y + 3, 0.0F, 0.0F, 18, 18, 18, 18);
-    }
+    }*/
 }

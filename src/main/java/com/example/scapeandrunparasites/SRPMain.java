@@ -84,7 +84,11 @@ public class SRPMain {
         modEventBus.addListener(SRPEntities::registerAttributes);
 
         modEventBus.addListener(this::commonSetup);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> modEventBus.addListener(SRPClientInit::clientSetup));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            modEventBus.addListener(SRPClientInit::clientSetup);
+            modEventBus.addListener(SRPEventHandlerBus::stitchEventPre);
+        });
+        // DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> modEventBus.addListener(SRPClientInit::clientSetup));
 
         MinecraftForge.EVENT_BUS.addListener(this::serverStarting);
         MinecraftForge.EVENT_BUS.addListener(this::registerCommands);

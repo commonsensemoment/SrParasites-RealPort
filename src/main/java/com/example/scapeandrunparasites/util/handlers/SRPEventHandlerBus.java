@@ -399,8 +399,8 @@ public class SRPEventHandlerBus {
         return false;
     }
     @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public void stitchEventPre(TextureStitchEvent.Pre event) {
+    // @SubscribeEvent
+    public static void stitchEventPre(TextureStitchEvent.Pre event) { // public void stitchEventPre(TextureStitchEvent.Pre event) {
         if (event.getMap().location().equals(net.minecraft.client.renderer.texture.AtlasTexture.LOCATION_PARTICLES)) {
             event.addSprite(com.example.scapeandrunparasites.client.particle.ParticleBiomass.PARTICLES_TEXTURE);
             event.addSprite(com.example.scapeandrunparasites.client.particle.ParticleFog.PARTICLES_TEXTURE);

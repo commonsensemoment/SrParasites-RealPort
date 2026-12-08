@@ -2,6 +2,11 @@ package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -43,19 +48,26 @@ public class BlockInfestedOre extends BlockBase {
     @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        // TODO: Hook up BiomeParasite & ParasiteEventWorld.spreadBiomeBlockStain / SpreadBiome once worldgen is ported
+        if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
+            ParasiteEventWorld.spreadBiomeBlockStain(worldIn, pos, rand);
+        } else {
+            int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
+            if (heart > 0) {
+                ParasiteEventWorld.SpreadBiome(worldIn, pos, heart);
+            }
+        }
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void animateTick(BlockState stateIn, World worldIn, BlockPos pos, Random rand) {
-        BlockState above = worldIn.getBlockState(pos.above());
-        if (above.isAir()) {
+        Block above = worldIn.getBlockState(pos.above()).getBlock();
+        if (above == net.minecraft.block.Blocks.AIR || above == SRPBlocks.ParasiteBush.get()) {
             if (rand.nextDouble() <= (double) SRPConfigSystems.rsBlockParticleS) {
                 double d0 = (double) pos.getX() + rand.nextDouble();
                 double d1 = (double) pos.getY() + 2.5D;
                 double d2 = (double) pos.getZ() + rand.nextDouble();
-                worldIn.addParticle(ParticleTypes.MYCELIUM, d0, d1, d2, 0.0D, 0.0D, 0.0D);
+                ParticleSpawner.spawnParticle(SRPEnumParticle.SPORE, d0, d1, d2, 0.0D, 0.0D, 0.0D, 0, 0, 0);
             }
         }
     }

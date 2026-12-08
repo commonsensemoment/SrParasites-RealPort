@@ -1,6 +1,11 @@
 package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.SRPMain;
+import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import com.example.scapeandrunparasites.network.SRPPacketParticle;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import net.minecraftforge.fml.network.PacketDistributor;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -41,14 +46,48 @@ public class BlockEvolutionLure extends BlockBase {
                 return ActionResultType.PASS;
             }
 
+            SRPSaveData data = SRPSaveData.get(worldIn);
+            int dim = SRPSaveData.getDimId(worldIn);
+            EnumType variant = state.getValue(VARIANT);
+
             if (this.checkBlocks(worldIn, pos)) {
-                worldIn.setBlock(pos.north(3).east(3), Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(pos.north(3).west(3), Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(pos.south(3).east(3), Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(pos.south(3).west(3), Blocks.AIR.defaultBlockState(), 3);
+                BlockPos p1 = pos.north(3).east(3);
+                BlockPos p2 = pos.north(3).west(3);
+                BlockPos p3 = pos.south(3).east(3);
+                BlockPos p4 = pos.south(3).west(3);
+                worldIn.setBlock(p1, Blocks.AIR.defaultBlockState(), 3);
+                worldIn.setBlock(p2, Blocks.AIR.defaultBlockState(), 3);
+                worldIn.setBlock(p3, Blocks.AIR.defaultBlockState(), 3);
+                worldIn.setBlock(p4, Blocks.AIR.defaultBlockState(), 3);
+
+                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p1.getX() + 0.5D, (double) pos.getY(), (double) p1.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
+                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p2.getX() + 0.5D, (double) pos.getY(), (double) p2.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
+                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p3.getX() + 0.5D, (double) pos.getY(), (double) p3.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
+                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p4.getX() + 0.5D, (double) pos.getY(), (double) p4.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
 
                 playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lurec"), true);
-                // TODO: Deduct evolution points from SRPSaveData & spawn EntityParasiticScent once ported
+                switch (variant) {
+                    case ONE: data.setTotalKills(dim, -SRPConfigSystems.luredValueOneCool, true, worldIn, true); break;
+                    case TWO: data.setTotalKills(dim, -SRPConfigSystems.luredValueTwoCool, true, worldIn, true); break;
+                    case THREE: data.setTotalKills(dim, -SRPConfigSystems.luredValueThreeCool, true, worldIn, true); break;
+                    case FOUR: data.setTotalKills(dim, -SRPConfigSystems.luredValueFourCool, true, worldIn, true); break;
+                    case FIVE: data.setTotalKills(dim, -SRPConfigSystems.luredValueFiveCool, true, worldIn, true); break;
+                    case SIX: data.setTotalKills(dim, -SRPConfigSystems.luredValueSixCool, true, worldIn, true); break;
+                    case SEVEN: data.setTotalKills(dim, -SRPConfigSystems.luredValueSevenCool, true, worldIn, true); break;
+                    case EIGHT: data.setTotalKills(dim, -SRPConfigSystems.luredValueEightCool, true, worldIn, true); break;
+                    case NINE: data.setTotalKills(dim, -SRPConfigSystems.luredValueNineCool, true, worldIn, true); break;
+                    case TEN: data.setTotalKills(dim, -SRPConfigSystems.luredValueTenCool, true, worldIn, true); break;
+                }
+
+                if (!playerIn.abilities.instabuild && SRPConfigSystems.useScent) {
+                    EntityParasiticScent sss = new EntityParasiticScent(worldIn);
+                    sss.setScentLevel(this.getLevelByPhase(variant));
+                    sss.copyPosition(playerIn);
+                    sss.setTargetToKill(playerIn, false);
+                    sss.setDieToE(true);
+                    sss.setCanFollow(true);
+                    worldIn.addFreshEntity(sss);
+                }
 
                 LightningBoltEntity bolt = EntityType.LIGHTNING_BOLT.create(worldIn);
                 if (bolt != null) {
@@ -57,14 +96,42 @@ public class BlockEvolutionLure extends BlockBase {
                     worldIn.addFreshEntity(bolt);
                 }
             } else {
-                // TODO: Check SRPSaveData phase > -1 and apply lure cooldown once SRPSaveData is ported
+                if (0 >= data.getEvolutionPhase(dim) + 1) {
+                    return ActionResultType.PASS;
+                }
+                int cooldown = getCooldownByVariant(variant);
+                if (variant == EnumType.NINE) cooldown = SRPConfigSystems.luredValueNine;
+                if (variant == EnumType.TEN) cooldown = SRPConfigSystems.luredValueTen;
+                data.setCooldown(cooldown, worldIn, dim);
                 playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb"), true);
             }
 
             worldIn.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            for (int i = 0; 3 >= i; ++i) {
+                SRPMain.NETWORK.send(
+                        PacketDistributor.ALL.noArg(),
+                        new SRPPacketParticle((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2)
+                );
+            }
             return ActionResultType.SUCCESS;
         }
         return ActionResultType.sidedSuccess(worldIn.isClientSide);
+    }
+
+    private int getLevelByPhase(EnumType variant) {
+        switch (variant) {
+            case ONE: return SRPConfigSystems.oneLevelDeploy;
+            case TWO: return SRPConfigSystems.twoLevelDeploy;
+            case THREE: return SRPConfigSystems.threeLevelDeploy;
+            case FOUR: return SRPConfigSystems.fourLevelDeploy;
+            case FIVE: return SRPConfigSystems.fiveLevelDeploy;
+            case SIX: return SRPConfigSystems.sixLevelDeploy;
+            case SEVEN: return SRPConfigSystems.sevenLevelDeploy;
+            case EIGHT: return SRPConfigSystems.eightLevelDeploy;
+            case NINE: return SRPConfigSystems.nineLevelDeploy;
+            case TEN: return SRPConfigSystems.tenLevelDeploy;
+            default: return 0;
+        }
     }
 
     @Override

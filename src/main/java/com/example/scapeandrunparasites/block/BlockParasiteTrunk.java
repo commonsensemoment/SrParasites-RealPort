@@ -1,5 +1,7 @@
 package com.example.scapeandrunparasites.block;
 
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -45,7 +47,9 @@ public class BlockParasiteTrunk extends RotatedPillarBlock {
     @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        // TODO: Hook up BiomeParasite & ParasiteEventWorld.spreadBiomeBlockTrunk once worldgen is ported
+        if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
+            ParasiteEventWorld.spreadBiomeBlockTrunk(worldIn, pos, rand);
+        }
     }
 
     public enum EnumType implements IStringSerializable {

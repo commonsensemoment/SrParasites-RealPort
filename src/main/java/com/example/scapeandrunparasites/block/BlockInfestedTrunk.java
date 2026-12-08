@@ -1,6 +1,10 @@
 package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
@@ -37,14 +41,35 @@ public class BlockInfestedTrunk extends RotatedPillarBlock {
     public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest, FluidState fluid) {
         boolean flag = super.removedByPlayer(state, world, pos, player, willHarvest, fluid);
         if (!world.isClientSide && SRPConfigSystems.useEvolution) {
-            // TODO: Deduct SRPConfigSystems.valueLossBlockTrunk via SRPSaveData once ported
+            SRPSaveData.get(world).setTotalKills(SRPSaveData.getDimId(world), -SRPConfigSystems.valueLossBlockTrunk, true, world, false);
         }
         return flag;
     }
 
     @Override
+    public void tick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
+        if (!worldIn.isAreaLoaded(pos, 3)) return;
+        if (0.5D > rand.nextDouble()) {
+            if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
+                worldIn.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
+            } else {
+                int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
+                if (heart > 0) {
+                    ParasiteEventWorld.SpreadBiome(worldIn, pos, heart);
+                }
+            }
+        } else if (0.05D >= rand.nextDouble()) {
+            if (!worldIn.getBlockTicks().hasScheduledTick(pos, state.getBlock())) {
+                this.randomTick(state, worldIn, pos, rand);
+            }
+        } else if (!worldIn.getBlockTicks().hasScheduledTick(pos, state.getBlock())) {
+            worldIn.getBlockTicks().scheduleTick(pos, state.getBlock(), ParasiteEventWorld.getTimer(2));
+        }
+    }
+
+    @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        // TODO: Call ParasiteEventWorld.canInfestBlock(worldIn, pos, rand, 2, true) once ported
+        ParasiteEventWorld.canInfestBlock(worldIn, pos, rand, 2, true);
     }
 }

@@ -185,7 +185,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityRathol>> RATHOL = registerMob("rathol", EntityRathol::new, 0.9F, 1.5F, 8);
 
     // --- Infected Parasites ---
-    public static final RegistryObject<EntityType<EntityDorpa>> DORPA = registerMob("sim_spider", EntityDorpa::new, 1.4F, 0.9F, 8);
+    public static final RegistryObject<EntityType<EntityDorpa>> DORPA = registerMob("sim_bigspider", EntityDorpa::new, 1.4F, 0.9F, 8);
     public static final RegistryObject<EntityType<EntityInfBear>> INF_BEAR = registerMob("sim_bear", EntityInfBear::new, 1.4F, 1.4F, 8);
     public static final RegistryObject<EntityType<EntityInfCow>> INF_COW = registerMob("sim_cow", EntityInfCow::new, 0.9F, 1.4F, 8);
     public static final RegistryObject<EntityType<EntityInfDragonE>> INF_DRAGONE = registerMob("sim_dragone", EntityInfDragonE::new, 3.0F, 3.0F, 10);
@@ -193,7 +193,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityInfHorse>> INF_HORSE = registerMob("sim_horse", EntityInfHorse::new, 1.3965F, 1.6F, 8);
     public static final RegistryObject<EntityType<EntityInfHuman>> INF_HUMAN = registerMob("sim_human", EntityInfHuman::new, 0.6F, 1.95F, 8);
     public static final RegistryObject<EntityType<EntityInfPig>> INF_PIG = registerMob("sim_pig", EntityInfPig::new, 0.9F, 0.9F, 8);
-    public static final RegistryObject<EntityType<EntityInfPlayer>> INF_PLAYER = registerMob("sim_player", EntityInfPlayer::new, 0.6F, 1.95F, 8);
+    public static final RegistryObject<EntityType<EntityInfPlayer>> INF_PLAYER = registerMob("sim_adventurer", EntityInfPlayer::new, 0.6F, 1.95F, 8);
     public static final RegistryObject<EntityType<EntityInfSheep>> INF_SHEEP = registerMob("sim_sheep", EntityInfSheep::new, 0.9F, 1.3F, 8);
     public static final RegistryObject<EntityType<EntityInfSquid>> INF_SQUID = registerMob("sim_squid", EntityInfSquid::new, 0.8F, 0.8F, 8);
     public static final RegistryObject<EntityType<EntityInfVillager>> INF_VILLAGER = registerMob("sim_villager", EntityInfVillager::new, 0.6F, 1.95F, 8);
@@ -206,7 +206,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityInfHorseHead>> INF_HORSE_HEAD = registerMob("sim_horsehead", EntityInfHorseHead::new, 0.6F, 0.6F, 8);
     public static final RegistryObject<EntityType<EntityInfHumanHead>> INF_HUMAN_HEAD = registerMob("sim_humanhead", EntityInfHumanHead::new, 0.6F, 0.6F, 8);
     public static final RegistryObject<EntityType<EntityInfPigHead>> INF_PIG_HEAD = registerMob("sim_pighead", EntityInfPigHead::new, 0.6F, 0.6F, 8);
-    public static final RegistryObject<EntityType<EntityInfPlayerHead>> INF_PLAYER_HEAD = registerMob("sim_playerhead", EntityInfPlayerHead::new, 0.6F, 0.6F, 8);
+    public static final RegistryObject<EntityType<EntityInfPlayerHead>> INF_PLAYER_HEAD = registerMob("sim_adventurerhead", EntityInfPlayerHead::new, 0.6F, 0.6F, 8);
     public static final RegistryObject<EntityType<EntityInfSheepHead>> INF_SHEEP_HEAD = registerMob("sim_sheephead", EntityInfSheepHead::new, 0.6F, 0.6F, 8);
     public static final RegistryObject<EntityType<EntityInfVillagerHead>> INF_VILLAGER_HEAD = registerMob("sim_villagerhead", EntityInfVillagerHead::new, 0.6F, 0.6F, 8);
     public static final RegistryObject<EntityType<EntityInfWolfHead>> INF_WOLF_HEAD = registerMob("sim_wolfhead", EntityInfWolfHead::new, 0.5F, 0.5F, 8);
@@ -232,8 +232,8 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityHeed>> HEED = registerMob("heed", EntityHeed::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHost>> HOST = registerMob("host", EntityHost::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHostII>> HOST_II = registerMob("hostii", EntityHostII::new, 1.2F, 2.2F, 8);
-    public static final RegistryObject<EntityType<EntityInhooM>> INHOO_M = registerMob("inhoom", EntityInhooM::new, 0.8F, 1.5F, 8);
-    public static final RegistryObject<EntityType<EntityInhooS>> INHOO_S = registerMob("inhoos", EntityInhooS::new, 0.6F, 1.2F, 8);
+    public static final RegistryObject<EntityType<EntityInhooM>> INHOO_M = registerMob("incompleteform_medium", EntityInhooM::new, 0.8F, 1.5F, 8);
+    public static final RegistryObject<EntityType<EntityInhooS>> INHOO_S = registerMob("incompleteform_small", EntityInhooS::new, 0.6F, 1.2F, 8);
     public static final RegistryObject<EntityType<EntityLesh>> LESH = registerMob("lesh", EntityLesh::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityMes>> MES = registerMob("mes", EntityMes::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHeblu>> HEBLU = registerMob("heblu", EntityHeblu::new, 1.2F, 2.0F, 8);
@@ -470,7 +470,5 @@ public class SRPEntities {
         event.put(VENKROLSIII.get(), EntityVenkrolSIII.createAttributes().build());
         event.put(VENKROLSIV.get(), EntityVenkrolSIV.createAttributes().build());
         event.put(VENKROLSV.get(), EntityVenkrolSV.createAttributes().build());
-
-        event.put(BIOMASS.get(), EntityBiomass.createAttributes().build());
     }
 }

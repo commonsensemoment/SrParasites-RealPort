@@ -7,6 +7,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class ModelSRP<T extends Entity> extends EntityModel<T> {
+    private final java.util.Map<ModelRenderer, Float> moveYBase = new java.util.IdentityHashMap<>();
+
     public void setRotateAngle(ModelRenderer modelRenderer, float x, float y, float z) {
         modelRenderer.xRot = x;
         modelRenderer.yRot = y;
@@ -53,7 +55,8 @@ public abstract class ModelSRP<T extends Entity> extends EntityModel<T> {
     }
 
     public void moveY(ModelRenderer modelRenderer, float speed, int invert, float f, float f1, float distance) {
-        modelRenderer.y = (float) invert * MathHelper.cos(f * speed) * f1 * distance * 16.0F;
+        float baseY = this.moveYBase.computeIfAbsent(modelRenderer, part -> part.y);
+        modelRenderer.y = baseY + (float) invert * MathHelper.cos(f * speed) * f1 * distance * 16.0F;
     }
 
     public void moveY(float baseY, ModelRenderer modelRenderer, float speed, int invert, float f, float f1, float distance) {

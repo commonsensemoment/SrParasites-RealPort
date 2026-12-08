@@ -6,6 +6,12 @@ import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
+import com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrol;
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
@@ -69,31 +75,61 @@ public class BlockInfestedRemain extends BushBlock {
         }
 
         if (0.5D > rand.nextDouble()) {
-            // TODO: Hook up BiomeParasite & ParasiteEventWorld.spreadBiomeBlockStain / SpreadBiome once worldgen is ported
+            if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
+                ParasiteEventWorld.spreadBiomeBlockStain(worldIn, pos, rand);
+                return;
+            }
+            int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
+            if (heart > 0) {
+                ParasiteEventWorld.SpreadBiome(worldIn, pos, heart);
+            }
         }
 
         if (!SRPConfig.allowMobs) return;
 
-        if (SRPConfigSystems.rsResidueY <= pos.getY() && !SRPConfigSystems.useEvolution) {
-            if (SRPConfigSystems.rsVenkrolChance <= 0) return;
+        if (SRPConfigSystems.rsResidueY <= pos.getY()) {
+            int chance = SRPConfigSystems.useEvolution
+                    ? this.getEvoResidue(SRPSaveData.get(worldIn).getEvolutionPhase(SRPSaveData.getDimId(worldIn)))
+                    : SRPConfigSystems.rsVenkrolChance;
+            if (0 >= chance) return;
 
-            if (rand.nextInt(SRPConfigSystems.rsVenkrolChance) == 0) {
+            if (rand.nextInt(chance) == 0) {
                 if (SRPConfigSystems.rsSkyResidue && !worldIn.canSeeSky(pos)) {
                     return;
                 }
-
-                EntityType<?> beckonType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(SRPMain.MOD_ID, "beckon_si"));
-                if (beckonType == null) return;
+                if (ParasiteEventEntity.entityChunkCount(worldIn, pos, EntityPStationaryArchitect.class) >= SRPConfigSystems.rsMaxVenkrolChunk) {
+                    return;
+                }
 
                 AxisAlignedBB box = new AxisAlignedBB(pos).inflate(SRPConfigMobs.venkrolsiiiRange - 1, SRPConfigMobs.venkrolsiiiRangeY, SRPConfigMobs.venkrolsiiiRange - 1);
-                List<Entity> nearbyBeckons = worldIn.getEntities((Entity) null, box, e -> e.getType() == beckonType);
-                if (nearbyBeckons.isEmpty()) {
-                    Entity spawned = beckonType.spawn(worldIn, null, null, pos.above(), SpawnReason.NATURAL, false, false);
-                    if (spawned != null && SRPConfigSystems.rsSounds) {
-                        worldIn.playSound(null, pos.above(), SRPSounds.VENKROLSI.get(), SoundCategory.HOSTILE, 4.0F, 1.0F);
+                List<EntityPStationaryArchitect> moblist = worldIn.getEntitiesOfClass(EntityPStationaryArchitect.class, box);
+                if (moblist.isEmpty() && (!SRPConfigSystems.useEvolution || ParasiteEventEntity.getRSchance(worldIn) > 0.0D)) {
+                    EntityVenkrol entityOut = new EntityVenkrol(worldIn);
+                    entityOut.moveTo((double) pos.getX() + 0.5D, (double) (pos.getY() + 1), (double) pos.getZ() + 0.5D, 0.0F, 0.0F);
+                    if (!worldIn.noCollision(entityOut)) {
+                        entityOut.remove();
+                        return;
+                    }
+                    worldIn.addFreshEntity(entityOut);
+                    if (SRPConfigSystems.rsSounds) {
+                        entityOut.playSound(SRPSounds.VENKROLSI.get(), 4.0F, 1.0F);
                     }
                 }
             }
+        }
+    }
+
+    private int getEvoResidue(byte in) {
+        switch (in) {
+            case 1: return SRPConfigSystems.phaseResidueOne;
+            case 2: return SRPConfigSystems.phaseResidueTwo;
+            case 3: return SRPConfigSystems.phaseResidueThree;
+            case 4: return SRPConfigSystems.phaseResidueFour;
+            case 5: return SRPConfigSystems.phaseResidueFive;
+            case 6: return SRPConfigSystems.phaseResidueSix;
+            case 7: return SRPConfigSystems.phaseResidueSeven;
+            case 8: return SRPConfigSystems.phaseResidueEight;
+            default: return -5;
         }
     }
 

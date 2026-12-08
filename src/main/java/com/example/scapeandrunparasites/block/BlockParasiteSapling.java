@@ -1,5 +1,11 @@
 package com.example.scapeandrunparasites.block;
 
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTallFlower;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTree;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeThin;
+import net.minecraft.block.Blocks;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.NoFeatureConfig;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -56,7 +62,22 @@ public class BlockParasiteSapling extends BushBlock implements IGrowable {
             worldIn.setBlock(pos, state.cycle(STAGE), 4);
         } else {
             if (!ForgeEventFactory.saplingGrowTree(worldIn, rand, pos)) return;
-            // TODO: Generate WorldGenParasiteTree / WorldGenParasiteTreeThin / WorldGenParasiteTallFlower based on VARIANT once worldgen features are ported
+            worldIn.setBlock(pos, Blocks.AIR.defaultBlockState(), 4);
+            boolean generated = false;
+            switch (state.getValue(VARIANT)) {
+                case TREE:
+                    generated = new WorldGenParasiteTree(true).generate(worldIn, rand, pos);
+                    break;
+                case TREETHIN:
+                    generated = new WorldGenParasiteTreeThin(true).generate(worldIn, rand, pos);
+                    break;
+                case FLOWERTALL:
+                    generated = new WorldGenParasiteTallFlower(true).generate(worldIn, rand, pos);
+                    break;
+            }
+            if (!generated) {
+                worldIn.setBlock(pos, state, 4);
+            }
         }
     }
 

@@ -351,14 +351,14 @@ public class EntityInfEnderman extends EntityPInfected {
                 }
             }
             if (flag1) {
-                this.teleport(x, targetY, z);
+                this.teleportTo(x, targetY, z);
                 if (world.noCollision(this, this.getBoundingBox()) && !world.containsAnyLiquid(this.getBoundingBox())) {
                     flag = true;
                 }
             }
         }
         if (!flag) {
-            this.teleport(d0, d1, d2);
+            this.teleportTo(d0, d1, d2);
             return false;
         } else {
             for (int j = 0; 128 > j; ++j) {

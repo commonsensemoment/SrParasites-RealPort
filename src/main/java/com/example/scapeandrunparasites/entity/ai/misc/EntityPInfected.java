@@ -246,10 +246,6 @@ public abstract class EntityPInfected extends EntityParasiteBase implements Enti
     public void killed(net.minecraft.world.server.ServerWorld world, LivingEntity entityLivingIn) {
         super.killed(world, entityLivingIn);
         this.particleStatus((byte) 5);
-        if (!this.level.isClientSide && this.killcount > SRPConfig.primitiveKills) {
-            this.goalSelector.addGoal(3, new EntityAIInfectedSearch(this, 1.1D, this.thisMelting));
-            this.killcount = 0.0D;
-        }
     }
     private void InfectNearby(LivingEntity entity, int range) {
         if (SRPConfigSystems.cothAura != 0) {

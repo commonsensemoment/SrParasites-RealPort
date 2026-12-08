@@ -1108,9 +1108,9 @@
         "category": "hostile",
         "subtitle": "subtitles.bogleliving",
         "sounds": [
-            "srparasites:elviaLiving1",
-            "srparasites:elviaLiving2",
-            "srparasites:elviaLiving3"
+            "srparasites:elvialiving1",
+            "srparasites:elvialiving2",
+            "srparasites:elvialiving3"
         ]
     },
     
@@ -1118,9 +1118,9 @@
         "category": "hostile",
         "subtitle": "subtitles.boglehurt",
         "sounds": [
-            "srparasites:elviaHurt1",
-            "srparasites:elviaHurt2",
-            "srparasites:elviaHurt3"
+            "srparasites:elviahurt1",
+            "srparasites:elviahurt2",
+            "srparasites:elviahurt3"
         ]
     },
     
@@ -1128,7 +1128,7 @@
         "category": "hostile",
          "subtitle": "subtitles.bogledeath",
         "sounds": [
-            "srparasites:lenciaDeath"
+            "srparasites:lenciadeath"
         ]
     },
     
@@ -1136,9 +1136,9 @@
         "category": "hostile",
         "subtitle": "subtitles.bogleliving",
         "sounds": [
-            "srparasites:lenciaLiving1",
-            "srparasites:lenciaLiving2",
-            "srparasites:lenciaLiving3"
+            "srparasites:lencialiving1",
+            "srparasites:lencialiving2",
+            "srparasites:lencialiving3"
         ]
     },
     
@@ -1146,9 +1146,9 @@
         "category": "hostile",
         "subtitle": "subtitles.boglehurt",
         "sounds": [
-            "srparasites:lenciaHurt1",
-            "srparasites:lenciaHurt2",
-            "srparasites:lenciaHurt3"
+            "srparasites:lenciahurt1",
+            "srparasites:lenciahurt2",
+            "srparasites:lenciahurt3"
         ]
     },
     

@@ -380,87 +380,99 @@ public class SRPSaveData extends WorldSavedData {
         switch (this.getEvolutionPhase(id)) {
             case -1:
                 if (in > 0 && this.setEvolutionPhase(id, (byte) 0, false, worldIn, canChangePhase)) {
-ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningZero, 0);
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningZero, 0);
                 }
                 break;
             case 0:
                 if (in > SRPConfigSystems.phaseKillsOne && this.setEvolutionPhase(id, (byte) 1, false, worldIn, canChangePhase)) {
-ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningOne, 1);
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningOne, 1);
                 }
                 break;
             case 1:
                 if (in > SRPConfigSystems.phaseKillsTwo && this.setEvolutionPhase(id, (byte) 2, false, worldIn, canChangePhase)) {
-ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningTwo, 2);
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningTwo, 2);
                 }
                 if (SRPConfigSystems.phaseKillsOne > in && this.setEvolutionPhase(id, (byte) 0, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 2:
                 if (in > SRPConfigSystems.phaseKillsThree && this.setEvolutionPhase(id, (byte) 3, false, worldIn, canChangePhase)) {
-ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningThree, 3);
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningThree, 3);
                 }
                 if (SRPConfigSystems.phaseKillsTwo > in && this.setEvolutionPhase(id, (byte) 1, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 3:
                 if (in > SRPConfigSystems.phaseKillsFour) {
-                    this.setEvolutionPhase(id, (byte) 4, false, worldIn, canChangePhase);
+                    if (this.setEvolutionPhase(id, (byte) 4, false, worldIn, canChangePhase)) {
+                        ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningFour, 4);
+                    }
                 } else if (SRPConfigSystems.phaseKillsThree > in && this.setEvolutionPhase(id, (byte) 2, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 4:
-                if (in > SRPConfigSystems.phaseKillsFive) {
-                    this.setEvolutionPhase(id, (byte) 5, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsFive && this.setEvolutionPhase(id, (byte) 5, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningFive, 5);
                 }
                 if (SRPConfigSystems.phaseKillsFour > in && this.setEvolutionPhase(id, (byte) 3, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 5:
-                if (in > SRPConfigSystems.phaseKillsSix) {
-                    this.setEvolutionPhase(id, (byte) 6, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsSix && this.setEvolutionPhase(id, (byte) 6, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningSix, 6);
                 }
                 if (SRPConfigSystems.phaseKillsFive > in && this.setEvolutionPhase(id, (byte) 4, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 6:
-                if (in > SRPConfigSystems.phaseKillsSeven) {
-                    this.setEvolutionPhase(id, (byte) 7, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsSeven && this.setEvolutionPhase(id, (byte) 7, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningSeven, 7);
                 }
                 if (SRPConfigSystems.phaseKillsSix > in && this.setEvolutionPhase(id, (byte) 5, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 7:
-                if (in > SRPConfigSystems.phaseKillsEight) {
-                    this.setEvolutionPhase(id, (byte) 8, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsEight && this.setEvolutionPhase(id, (byte) 8, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningEight, 8);
                 }
                 if (SRPConfigSystems.phaseKillsSeven > in && this.setEvolutionPhase(id, (byte) 6, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 8:
-                if (in > SRPConfigSystems.phaseKillsNine) {
-                    this.setEvolutionPhase(id, (byte) 9, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsNine && this.setEvolutionPhase(id, (byte) 9, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningNine, 9);
                 }
                 if (SRPConfigSystems.phaseKillsEight > in && this.setEvolutionPhase(id, (byte) 7, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 9:
-                if (in > SRPConfigSystems.phaseKillsTen) {
-                    this.setEvolutionPhase(id, (byte) 10, false, worldIn, canChangePhase);
+                if (in > SRPConfigSystems.phaseKillsTen && this.setEvolutionPhase(id, (byte) 10, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningTen, 10);
                 }
                 if (SRPConfigSystems.phaseKillsNine > in && this.setEvolutionPhase(id, (byte) 8, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;
             case 10:
                 if (SRPConfigSystems.phaseKillsTen > in && this.setEvolutionPhase(id, (byte) 9, false, worldIn, canChangePhase)) {
+                    ParasiteEventEntity.alertAllPlayerDim(worldIn, "Phase decreased", -7);
                     flag = true;
                 }
                 break;

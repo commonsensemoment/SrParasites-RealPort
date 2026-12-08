@@ -42,15 +42,12 @@ public class SRPPacketMovingSound {
         if (mc.player == null || mc.level == null) return;
 
         net.minecraft.util.SoundEvent sound = null;
+        float volume = msg.v;
         switch (msg.evPhase) {
             case -1:
-                mc.level.playLocalSound(
-                        mc.player.getX(), mc.player.getY(), mc.player.getZ(),
-                        com.example.scapeandrunparasites.init.SRPSounds.BHEART.get(),
-                        net.minecraft.util.SoundCategory.AMBIENT,
-                        msg.v * com.example.scapeandrunparasites.util.config.SRPConfigWorld.biomeHeartVol, 1.0F, false
-                );
-                return;
+                sound = SRPSounds.BHEART.get();
+                volume = msg.v * com.example.scapeandrunparasites.util.config.SRPConfigWorld.biomeHeartVol;
+                break;
             case 1: sound = SRPSounds.EVPHASE_1.get(); break;
             case 2: sound = SRPSounds.EVPHASE_2.get(); break;
             case 3: sound = SRPSounds.EVPHASE_3.get(); break;
@@ -67,11 +64,17 @@ public class SRPPacketMovingSound {
         }
 
         if (sound != null) {
-            mc.level.playLocalSound(
-                    mc.player.getX(), mc.player.getY(), mc.player.getZ(),
-                    sound, net.minecraft.util.SoundCategory.AMBIENT,
-                    msg.v, 1.0F, false
-            );
+            mc.getSoundManager().play(new net.minecraft.client.audio.SimpleSound(
+                    sound.getLocation(),
+                    net.minecraft.util.SoundCategory.AMBIENT,
+                    volume,
+                    1.0F,
+                    false,
+                    0,
+                    net.minecraft.client.audio.ISound.AttenuationType.NONE,
+                    0.0D, 0.0D, 0.0D,
+                    true
+            ));
         }
     }
 }

@@ -141,6 +141,7 @@ import com.example.scapeandrunparasites.entity.projectile.EntityProjectilePullba
 import com.example.scapeandrunparasites.entity.projectile.EntityProjectileSpineball;
 import com.example.scapeandrunparasites.entity.projectile.EntityProjectileWebball;
 import com.example.scapeandrunparasites.entity.projectile.EntityThrowableAntiInfestedBlock;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntityType;
@@ -341,6 +342,13 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityThrowableAntiInfestedBlock>> ANTI_INFESTED = registerMisc("antiinfested", EntityThrowableAntiInfestedBlock::new, 0.5F, 0.5F, 4, 10, false);
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(BIOMASS.get(), EntityBiomass.createAttributes().build());
+        event.put(WAVE.get(), EntityWave.createAttributes().build());
+        event.put(WAVE_SHOCK.get(), EntityWaveShock.createAttributes().build());
+        event.put(DROP_POD.get(), EntityDropPod.createAttributes().build());
+        event.put(HOMMING.get(), EntityProjectileHomming.createAttributes().build());
+        event.put(TENDRIL.get(), EntityParasiteBase.createDefaultParasiteAttributes().build());
+
         event.put(BUGLIN.get(), EntityLodo.createAttributes().build());
         event.put(RUPTER.get(), EntityMudo.createAttributes().build());
         event.put(ATA.get(), EntityAta.createAttributes().build());

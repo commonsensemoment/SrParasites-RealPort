@@ -116,9 +116,6 @@ public class ParasiteEventEntity {
                     BlockPos spawnPos = new BlockPos(x + randomX, y + (double) (entityin.getBbHeight() / 2.0F) + 0.5D, z + randomZ);
                     Entity spawned = type.spawn(serverWorld, null, null, spawnPos, SpawnReason.MOB_SUMMONED, false, false);
                     if (spawned instanceof MobEntity) {
-                        if (name != null && !name.isEmpty()) {
-                            spawned.setCustomName(new StringTextComponent(name));
-                        }
                         if (cannotDespawn && SRPConfig.convertedDespawn) {
                             ((MobEntity) spawned).setPersistenceRequired();
                         }
@@ -497,7 +494,7 @@ public class ParasiteEventEntity {
             if (entityPlayer instanceof ServerPlayerEntity) {
                 SRPMain.NETWORK.send(
                         net.minecraftforge.fml.network.PacketDistributor.PLAYER.with(() -> (ServerPlayerEntity) entityPlayer),
-                        new com.example.scapeandrunparasites.network.SRPPacketMovingSound(warning, 0)
+                        new com.example.scapeandrunparasites.network.SRPPacketMovingSound(warning)
                 );
             }
         }

@@ -161,18 +161,46 @@ public class ParasiteEventWorld {
     }
 
 
-    public static void positionToParasiteBiome(World worldIn, BlockPos pos) {
+    /*public static void positionToParasiteBiome(World worldIn, BlockPos pos) {
         Biome parasiteBiome = SRPBiomes.BIOME_PARASITE.get();
         for (int y = 0; 256 > y; y += 4) {
             setChunkBiomeAt(worldIn, new BlockPos(pos.getX(), y, pos.getZ()), parasiteBiome);
         }
+    }*/
+    public static void positionToParasiteBiome(World worldIn, BlockPos pos) {
+        Biome parasiteBiome = worldIn.registryAccess()
+                .registryOrThrow(Registry.BIOME_REGISTRY)
+                .get(SRPBiomes.BIOME_PARASITE_KEY);
+        if (parasiteBiome != null) {
+            for (int y = 0; 256 > y; y += 4) {
+                setChunkBiomeAt(worldIn, new BlockPos(pos.getX(), y, pos.getZ()), parasiteBiome);
+            }
+        }
     }
 
-    public static void killBiome(World worldIn, BlockPos pos, int range) {
+    /*public static void killBiome(World worldIn, BlockPos pos, int range) {
         for (int x = pos.getX() - range; pos.getX() + range >= x; ++x) {
             for (int z = pos.getZ() - range; pos.getZ() + range >= z; ++z) {
                 BlockPos convert = new BlockPos(x, pos.getY(), z);
                 if (worldIn.getBiome(convert) == SRPBiomes.BIOME_PARASITE.get()) {
+                    positionToBiome(worldIn, convert);
+                    if (!worldIn.isClientSide) {
+                        SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketBiomeChange(convert, false));
+                    }
+                }
+            }
+        }
+    }*/
+    public static void killBiome(World worldIn, BlockPos pos, int range) {
+        Biome parasiteBiome = worldIn.registryAccess()
+                .registryOrThrow(Registry.BIOME_REGISTRY)
+                .get(SRPBiomes.BIOME_PARASITE_KEY);
+        if (parasiteBiome == null) return;
+
+        for (int x = pos.getX() - range; pos.getX() + range >= x; ++x) {
+            for (int z = pos.getZ() - range; pos.getZ() + range >= z; ++z) {
+                BlockPos convert = new BlockPos(x, pos.getY(), z);
+                if (worldIn.getBiome(convert) == parasiteBiome) {
                     positionToBiome(worldIn, convert);
                     if (!worldIn.isClientSide) {
                         SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketBiomeChange(convert, false));

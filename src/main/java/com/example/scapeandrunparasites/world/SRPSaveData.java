@@ -2,6 +2,7 @@ package com.example.scapeandrunparasites.world;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import java.util.ArrayList;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.nbt.ListNBT;
@@ -379,17 +380,17 @@ public class SRPSaveData extends WorldSavedData {
         switch (this.getEvolutionPhase(id)) {
             case -1:
                 if (in > 0 && this.setEvolutionPhase(id, (byte) 0, false, worldIn, canChangePhase)) {
-// TODO: ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningZero, 0);
+ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningZero, 0);
                 }
                 break;
             case 0:
                 if (in > SRPConfigSystems.phaseKillsOne && this.setEvolutionPhase(id, (byte) 1, false, worldIn, canChangePhase)) {
-// TODO: ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningOne, 1);
+ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningOne, 1);
                 }
                 break;
             case 1:
                 if (in > SRPConfigSystems.phaseKillsTwo && this.setEvolutionPhase(id, (byte) 2, false, worldIn, canChangePhase)) {
-// TODO: ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningTwo, 2);
+ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningTwo, 2);
                 }
                 if (SRPConfigSystems.phaseKillsOne > in && this.setEvolutionPhase(id, (byte) 0, false, worldIn, canChangePhase)) {
                     flag = true;
@@ -397,7 +398,7 @@ public class SRPSaveData extends WorldSavedData {
                 break;
             case 2:
                 if (in > SRPConfigSystems.phaseKillsThree && this.setEvolutionPhase(id, (byte) 3, false, worldIn, canChangePhase)) {
-// TODO: ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningThree, 3);
+ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigSystems.phaseWarningThree, 3);
                 }
                 if (SRPConfigSystems.phaseKillsTwo > in && this.setEvolutionPhase(id, (byte) 1, false, worldIn, canChangePhase)) {
                     flag = true;
@@ -510,7 +511,7 @@ public class SRPSaveData extends WorldSavedData {
                     if (worldId == dim && Byte.parseByte(here[1]) == phase) {
                         int id = Integer.parseInt(here[2]);
                         if (this.unlockParasite(id)) {
-// TODO: ParasiteEventEntity.alertAllPlayerSer(SRPConfigSystems.evolutionParasiteLockMessage, w);
+ParasiteEventEntity.alertAllPlayerSer(SRPConfigSystems.evolutionParasiteLockMessage, w);
                         }
                     }
                 }

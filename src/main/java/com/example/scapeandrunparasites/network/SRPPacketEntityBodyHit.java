@@ -32,12 +32,13 @@ public class SRPPacketEntityBodyHit {
             ServerPlayerEntity thePlayer = ctx.get().getSender();
             if (thePlayer != null) {
                 Entity target = thePlayer.level.getEntity(msg.targetId);
-                if (target != null) {
+                if (target instanceof com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts) {
                     ModifiableAttributeInstance attr = thePlayer.getAttribute(Attributes.ATTACK_DAMAGE);
                     float dmg = attr != null ? (float) attr.getValue() : 1.0F;
                     float f3 = thePlayer.getAttackStrengthScale(0.0F) * dmg;
-                    // TODO: Check instanceof EntityBodyParts and call attackEntityBodyFrom(DamageSource.playerAttack(thePlayer), f3, msg.partId, true) once EntityBodyParts is ported
-                    DamageSource.playerAttack(thePlayer);
+                    ((com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts) target).attackEntityBodyFrom(
+                            DamageSource.playerAttack(thePlayer), f3, msg.partId, true
+                    );
                 }
             }
         });

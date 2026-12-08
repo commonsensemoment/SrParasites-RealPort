@@ -353,7 +353,10 @@ public class ParasiteEventEntity {
     }
 
     public static boolean convertEntityFeral(LivingEntity entityin, CompoundNBT tags, boolean ignoreKey, String[] list) {
-        // TODO: Hook up EntityPInfected#getFeral once EntityPInfected & EntityPFeral are ported
+        if (entityin instanceof com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected) {
+            ((com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected) entityin).getFeral();
+            return true;
+        }
         return false;
     }
 
@@ -491,7 +494,12 @@ public class ParasiteEventEntity {
     public static void alertAllPlayerDim(World worldIn, String message, int warning) {
         for (PlayerEntity entityPlayer : worldIn.players()) {
             entityPlayer.sendMessage(new StringTextComponent(message), entityPlayer.getUUID());
-            // TODO: Send SRPPacketMovingSound(warning) once networking packets are ported
+            if (entityPlayer instanceof ServerPlayerEntity) {
+                SRPMain.NETWORK.send(
+                        net.minecraftforge.fml.network.PacketDistributor.PLAYER.with(() -> (ServerPlayerEntity) entityPlayer),
+                        new com.example.scapeandrunparasites.network.SRPPacketMovingSound(warning, 0)
+                );
+            }
         }
         if (warning == -7 && "Phase decreased".equals(message) && worldIn instanceof ServerWorld) {
             for (Entity entity : ((ServerWorld) worldIn).getAllEntities()) {
@@ -795,8 +803,7 @@ public class ParasiteEventEntity {
                             (double) (pos.getX() + 1), (double) (pos.getY() + 1), (double) (pos.getZ() + 1)))
                             .inflate(1.0D);
 
-                    // TODO: Check EntityNak specifically once EntityNak is ported; currently checks any EntityPStationary
-                    List moblist = in.level.getEntitiesOfClass(com.example.scapeandrunparasites.entity.ai.misc.EntityPStationary.class, axisalignedbb);
+                    List moblist = in.level.getEntitiesOfClass(com.example.scapeandrunparasites.entity.monster.deterrent.EntityNak.class, axisalignedbb);
                     if (moblist.isEmpty()) {
                         in.moveTo((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, in.yRot, in.xRot);
                         return true;

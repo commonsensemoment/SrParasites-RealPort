@@ -38,6 +38,17 @@ public class SRPPacketBiomeChange {
     }
 
     private static void handleClient(SRPPacketBiomeChange msg) {
-        // TODO: Call client biome spread handler (msg.blockPos, msg.convertToParasite) once Parasite biome / client proxy logic is ported
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level != null) {
+            if (msg.convertToParasite) {
+                com.example.scapeandrunparasites.util.ParasiteEventWorld.positionToParasiteBiome(mc.level, msg.blockPos);
+            } else {
+                com.example.scapeandrunparasites.util.ParasiteEventWorld.positionToBiome(mc.level, msg.blockPos);
+            }
+            mc.levelRenderer.setBlocksDirty(
+                    msg.blockPos.getX() - 8, 0, msg.blockPos.getZ() - 8,
+                    msg.blockPos.getX() + 8, 255, msg.blockPos.getZ() + 8
+            );
+        }
     }
 }

@@ -1,6 +1,9 @@
 package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.SRPMain;
+import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityTenn;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
@@ -39,7 +42,7 @@ public class BlockColonyCore extends BlockBase {
     public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest, FluidState fluid) {
         boolean flag = super.removedByPlayer(state, world, pos, player, willHarvest, fluid);
         if (!world.isClientSide && state.getValue(ACTIVE) > 0) {
-            // TODO: Call ParasiteEventWorld.removeColonyInWorld(world, pos) once ported
+            ParasiteEventWorld.removeColonyInWorld(world, pos);
         }
         return flag;
     }
@@ -47,7 +50,7 @@ public class BlockColonyCore extends BlockBase {
     @Override
     public void onBlockExploded(BlockState state, World worldIn, BlockPos pos, Explosion explosionIn) {
         if (!worldIn.isClientSide) {
-            // TODO: Call ParasiteEventWorld.removeColonyInWorld(worldIn, pos) once ported
+            ParasiteEventWorld.removeColonyInWorld(worldIn, pos);
             super.onBlockExploded(state, worldIn, pos, explosionIn);
         }
     }
@@ -58,14 +61,11 @@ public class BlockColonyCore extends BlockBase {
 
         int meta = state.getValue(ACTIVE);
         if (meta > 0) {
-            EntityType<?> architectType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(SRPMain.MOD_ID, "architect"));
-            if (architectType == null) return;
-
             AxisAlignedBB box = new AxisAlignedBB(pos).inflate(20.0D, 5.0D, 20.0D);
-            List<Entity> architects = worldIn.getEntities((Entity) null, box, e -> e.getType() == architectType);
-            if (architects.isEmpty()) {
-                architectType.spawn(worldIn, null, null, pos.above(), SpawnReason.MOB_SUMMONED, false, false);
-                architectType.spawn(worldIn, null, null, pos.above(), SpawnReason.MOB_SUMMONED, false, false);
+            List<EntityTenn> moblist = worldIn.getEntitiesOfClass(EntityTenn.class, box);
+            if (moblist.isEmpty()) {
+                ParasiteEventEntity.spawnFromBlock(worldIn, new String[]{"srparasites:architect;1"}, 5, pos.above());
+                ParasiteEventEntity.spawnFromBlock(worldIn, new String[]{"srparasites:architect;1"}, 5, pos.above());
             }
         }
     }

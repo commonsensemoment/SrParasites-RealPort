@@ -193,7 +193,9 @@ public class EntityMudo extends EntityParasiteBase {
         ParasiteEventEntity.convertEntity(entityLivingIn, entityLivingIn.getPersistentData(), true, SRPConfigSystems.COTHVictimParasite);
         this.addEffect(new EffectInstance(Effects.REGENERATION, 80, 0, false, false));
         this.setWait(10);
-        // TODO: Evolve into EntityNuuh (Mangler) when killcount > SRPConfigMobs.mudoMangler once EntityNuuh is ported
+        if (!this.level.isClientSide && this.killcount > (double) SRPConfigMobs.mudoMangler && !this.dead && ParasiteEventEntity.canSpawnNext) {
+            ParasiteEventEntity.spawnNext(this, new EntityNuuh(this.level), true, false);
+        }
     }
 
     @Override
@@ -217,6 +219,9 @@ public class EntityMudo extends EntityParasiteBase {
         super.tick();
         if (!this.level.isClientSide) {
             this.setBesideClimbableBlock(this.horizontalCollision);
+            if (this.srpTicks == 10 && this.killcount > (double) SRPConfigMobs.mudoMangler && ParasiteEventEntity.canSpawnNext) {
+                ParasiteEventEntity.spawnNext(this, new EntityNuuh(this.level), true, true);
+            }
         }
     }
     @Override
@@ -268,7 +273,7 @@ public class EntityMudo extends EntityParasiteBase {
             } else if ((1 > ParasiteEventWorld.numberofColonies(this.level) || !SRPConfigMobs.lodoEnabled) && !this.canChangeVariant) {
                 super.die(cause);
             } else {
-// TODO: Revert into EntityLodo (Buglin) when colonies are active once spawnNext is wired
+                ParasiteEventEntity.spawnNext(this, new EntityLodo(this.level), true, false);
                 super.die(cause);
             }
         }

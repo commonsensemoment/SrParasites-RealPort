@@ -119,7 +119,7 @@ public class EntityLodo extends EntityParasiteBase {
     protected void growStage() {
         if (!this.level.isClientSide && ((this.actualGrowtime > this.totalGrowtime && ParasiteEventEntity.canSpawnNext) || this.killcount > 1000.0D)) {
             this.playSound(SRPSounds.LODO_MUDO.get(), 1.0F, 1.0F);
-            // TODO: Evolve into EntityMudo once EntityMudo & SRPEntities are registered
+            ParasiteEventEntity.spawnNext(this, new EntityMudo(this.level), true, false);
         }
     }
 

@@ -1083,9 +1083,7 @@ public class SRPEventHandlerBus {
             PlayerEntity player = (PlayerEntity) event.getEntity();
             if (player.hasEffect(SRPPotions.COTH_E.get()) && player.level instanceof ServerWorld) {
                 ServerWorld world = (ServerWorld) player.level;
-// TODO: Replace ForgeRegistries lookup with new EntityInfPlayer(world) once EntityInfPlayer is ported
-                EntityType<?> infPlayerType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("srparasites", "sim_adventurer"));
-                Entity created = infPlayerType != null ? infPlayerType.create(world) : null;
+                com.example.scapeandrunparasites.entity.monster.infected.EntityInfPlayer created = new com.example.scapeandrunparasites.entity.monster.infected.EntityInfPlayer(world);
                 if (created instanceof MobEntity) {
                     MobEntity out = (MobEntity) created;
                     ItemStack head = new ItemStack(player.getItemBySlot(EquipmentSlotType.HEAD).getItem());

@@ -2,7 +2,21 @@ package com.example.scapeandrunparasites.potion;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
+import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
+import com.example.scapeandrunparasites.network.SRPPacketParticle;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import net.minecraft.entity.Entity;
+import net.minecraft.world.server.ServerWorld;
+import net.minecraftforge.fml.network.PacketDistributor;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,11 +92,13 @@ public class SRPEffectBase extends Effect {
                     double d0 = entity.getRandom().nextGaussian() * 0.02D;
                     double d1 = entity.getRandom().nextGaussian() * 0.02D;
                     double d2 = entity.getRandom().nextGaussian() * 0.02D;
-                    entity.level.addParticle(ParticleTypes.SMOKE,
+                    ParticleSpawner.spawnParticle(
+                            SRPEnumParticle.GCLOUD,
                             entity.getRandomX(1.0D),
                             entity.getRandomY() + 0.5D,
                             entity.getRandomZ(1.0D),
-                            d0, d1, d2);
+                            d0, d1, d2, 0, 0, 0
+                    );
                 }
             }
         } else if (this == SRPPotions.PREY_E.get()) {
@@ -118,13 +134,14 @@ public class SRPEffectBase extends Effect {
         EffectInstance inst = entity.getEffect(SRPPotions.COTH_E.get());
         if (inst == null) return;
 
+        boolean particle = false;
         int dur = inst.getDuration();
         int amp = inst.getAmplifier();
         CompoundNBT tags = entity.getPersistentData();
 
         switch (amp) {
             case 0:
-                if (dur < 200 && tags.contains("srpcothimmunity")) {
+                if (200 > dur && tags.contains("srpcothimmunity")) {
                     if (tags.getInt("srpcothimmunity") != 0) {
                         entity.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 1, false, false));
                     } else {
@@ -137,20 +154,33 @@ public class SRPEffectBase extends Effect {
                 if (tickFlag) {
                     this.infectNearby(entity, SRPConfigSystems.cothAura);
                 }
+
                 if (entity.getMaxHealth() * SRPConfigSystems.cothUnhide > entity.getHealth() && entity.getHealth() > 0.0F) {
                     if (tags.contains("srpcothimmunity")) {
                         if (tags.getInt("srpcothimmunity") != 0 && tickFlag) {
-                            // TODO: Hook up ParasiteEventEntity.spawnInsider(entity, entity.level, tags) once ported
+                            ParasiteEventEntity.spawnInsider(entity, entity.level, tags);
+                        }
+                        if (tags.getInt("srpcothimmunity") > 1) {
+                            particle = true;
                         }
                     } else {
                         entity.removeEffect(SRPPotions.COTH_E.get());
                     }
                 }
-                if (dur < 200) {
+
+                if (200 > dur) {
                     if (tags.contains("srpcothimmunity")) {
                         if (tags.getInt("srpcothimmunity") != 0) {
                             entity.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 2, false, false));
-                            // TODO: Hook up SRPSaveData evolution kills & dehiding once SRPSaveData is ported
+                            if (SRPConfigSystems.useEvolution) {
+                                SRPSaveData data = SRPSaveData.get(entity.level);
+                                data.setTotalKills(SRPSaveData.getDimId(entity.level), SRPConfigSystems.valueCOTH, true, entity.level, true);
+                                if (data.getEvolutionPhase(SRPSaveData.getDimId(entity.level)) >= SRPConfigSystems.evolutionAssimilatedDehiding) {
+                                    int key = tags.getInt("srpcothimmunity");
+                                    ++key;
+                                    tags.putInt("srpcothimmunity", key);
+                                }
+                            }
                         } else {
                             entity.removeEffect(SRPPotions.COTH_E.get());
                         }
@@ -162,14 +192,28 @@ public class SRPEffectBase extends Effect {
                 if (tags.contains("srpcothimmunity")) {
                     if (tags.getInt("srpcothimmunity") > 1) {
                         if (defaultTick) {
-                            // TODO: Hook up ParasiteEventEntity.convertEntity once ported
+                            ParasiteEventEntity.convertEntity(entity, tags, false, SRPConfigSystems.COTHVictimParasite);
                         }
+                        particle = true;
                     } else {
                         if (defaultTick) {
                             this.infectNearby(entity, SRPConfigSystems.cothAura);
                         }
-                        if (dur < 200) {
+                        if (entity.getMaxHealth() * SRPConfigSystems.cothUnhide > entity.getHealth() && entity.getHealth() > 0.0F && defaultTick) {
+                            if (tags.getInt("srpcothimmunity") != 0) {
+                                ParasiteEventEntity.convertEntity(entity, tags, false, SRPConfigSystems.COTHVictimParasite);
+                            }
+                            if (tags.getInt("srpcothimmunity") > 1) {
+                                particle = true;
+                            }
+                        }
+                        if (200 > dur) {
                             entity.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 2, false, false));
+                            if (SRPConfigSystems.useEvolution && SRPSaveData.get(entity.level).getEvolutionPhase(SRPSaveData.getDimId(entity.level)) >= SRPConfigSystems.evolutionAssimilatedDehiding) {
+                                int key = tags.getInt("srpcothimmunity");
+                                ++key;
+                                tags.putInt("srpcothimmunity", key);
+                            }
                         }
                     }
                 } else {
@@ -177,14 +221,56 @@ public class SRPEffectBase extends Effect {
                 }
                 break;
         }
+
+        if (particle) {
+            SRPMain.NETWORK.send(
+                    PacketDistributor.ALL.noArg(),
+                    new SRPPacketParticle(entity.getX(), entity.getY(), entity.getZ(), entity.getBbWidth(), entity.getBbHeight(), (byte) 1)
+            );
+        }
     }
 
     private void effectPrey(LivingEntity entity) {
         if (entity instanceof PlayerEntity) {
-            PlayerEntity player = (PlayerEntity) entity;
-            if (player.isSpectator() || player.isCreative()) return;
+            PlayerEntity pa = (PlayerEntity) entity;
+            if (pa.isSpectator() || pa.isCreative()) {
+                return;
+            }
         }
-        // TODO: Spawn EntityParasiticScent every 40 ticks once EntityParasiticScent & SRPSaveData are ported
+
+        if (entity.tickCount % 40 == 0 && entity.level instanceof ServerWorld) {
+            ServerWorld serverWorld = (ServerWorld) entity.level;
+            int count = 0;
+            for (Entity e : serverWorld.getAllEntities()) {
+                if (e instanceof EntityParasiticScent) {
+                    ++count;
+                }
+            }
+
+            if (count > SRPConfigSystems.scentCap) {
+                return;
+            }
+
+            AxisAlignedBB axisalignedbb = new AxisAlignedBB(
+                    entity.getX(), entity.getY(), entity.getZ(),
+                    entity.getX() + 1.0D, entity.getY() + 1.0D, entity.getZ() + 1.0D
+            ).inflate(64.0D);
+
+            for (EntityParasiticScent mob : entity.level.getEntitiesOfClass(EntityParasiticScent.class, axisalignedbb)) {
+                if (mob.getTargetToKill() == entity && mob.getCanFollow()) {
+                    return;
+                }
+            }
+
+            byte phase = SRPSaveData.get(entity.level).getEvolutionPhase(SRPSaveData.getDimId(entity.level));
+            EntityParasiticScent nut = new EntityParasiticScent(entity.level, 1, entity);
+            nut.copyPosition(entity);
+            nut.setScentLife(SRPConfigSystems.scentLifeObserver * 20);
+            nut.increaseDanger(ParasiteEventEntity.getScentBonus(phase), true);
+            nut.setScentReaction(ParasiteEventEntity.getScentReactionBonus(phase), false);
+            nut.setCanFollow(true);
+            entity.level.addFreshEntity(nut);
+        }
     }
 
     private void effectCORRO(LivingEntity entity) {
@@ -265,7 +351,9 @@ public class SRPEffectBase extends Effect {
     }
 
     private void effectFoster(LivingEntity entity) {
-        // TODO: Hook up EntityPMalleable#increaseAllResistances once EntityPMalleable is ported
+        if (entity instanceof EntityPMalleable) {
+            ((EntityPMalleable) entity).increaseAllResistances();
+        }
     }
 
     @Override

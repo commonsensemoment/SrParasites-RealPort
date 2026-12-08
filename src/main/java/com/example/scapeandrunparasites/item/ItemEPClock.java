@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.item;
 
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
@@ -16,8 +17,8 @@ public class ItemEPClock extends ItemBase {
     @Override
     public ActionResult<ItemStack> use(World worldIn, PlayerEntity playerIn, Hand handIn) {
         if (!worldIn.isClientSide && SRPConfigSystems.useEvolution) {
-            // TODO: Replace 0 with SRPSaveData.get(worldIn).getEvolutionPhase(worldIn.dimension()) once SRPSaveData is ported
-            playerIn.displayClientMessage(new StringTextComponent("0"), true);
+            byte phase = SRPSaveData.get(worldIn).getEvolutionPhase(SRPSaveData.getDimId(worldIn));
+            playerIn.displayClientMessage(new StringTextComponent(String.valueOf(phase)), true);
         }
         return super.use(worldIn, playerIn, handIn);
     }

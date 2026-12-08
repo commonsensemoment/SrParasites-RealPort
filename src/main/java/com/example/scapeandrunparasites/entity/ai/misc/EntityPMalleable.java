@@ -72,6 +72,14 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
     }
 
     @Override
+    public void die(DamageSource cause) {
+        super.die(cause);
+        if (!this.level.isClientSide) {
+            ParasiteEventEntity.checkColony(this.level, cause, this);
+        }
+    }
+
+    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(HIT, (byte) 0);
@@ -540,7 +548,9 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
             if (this.tickCount % 20 == 0) {
                 ++this.borderOrb;
                 if (this.borderOrb == 1) {
-// TODO: Spawn EntityScaryOrb once EntityScaryOrb is ported
+                    com.example.scapeandrunparasites.entity.EntityScaryOrb ttt = new com.example.scapeandrunparasites.entity.EntityScaryOrb(this.level, this, this.fuseOrb, this.orbStartTimer);
+                    ttt.copyPosition(this);
+                    this.level.addFreshEntity(ttt);
                     this.playSound(SRPSounds.ORB_S.get(), 1.0F, 1.0F);
                 }
                 if (this.borderOrb > 3) {

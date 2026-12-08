@@ -1,12 +1,7 @@
 package com.example.scapeandrunparasites.util;
 
 import com.example.scapeandrunparasites.SRPMain;
-import com.example.scapeandrunparasites.block.BlockBase;
-import com.example.scapeandrunparasites.block.BlockInfestedRubble;
-import com.example.scapeandrunparasites.block.BlockInfestedStain;
-import com.example.scapeandrunparasites.block.BlockParasiteBush;
-import com.example.scapeandrunparasites.block.BlockParasiteRubble;
-import com.example.scapeandrunparasites.block.BlockParasiteStain;
+import com.example.scapeandrunparasites.block.*;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
@@ -14,6 +9,32 @@ import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import com.example.scapeandrunparasites.world.SRPWorldData;
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.network.SRPPacketBiomeChange;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBall;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBigBall;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBush;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteColonyCore;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteMouth;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteNodeCore;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteSpine;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTallFlower;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTenFlower;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTree;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeThin;
+import com.example.scapeandrunparasites.block.BlockInfestedBush;
+import com.example.scapeandrunparasites.block.BlockParasiteSapling;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeAbstract;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.registry.Registry;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeContainer;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.IChunk;
+import net.minecraftforge.fml.network.PacketDistributor;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
@@ -83,21 +104,91 @@ public class ParasiteEventWorld {
                 : -1;
     }
 
-    public static void SpreadBiome(World worldIn, BlockPos pos, int age) {
-        if (!SRPConfigWorld.nodesActivated || !SRPConfigWorld.biomeRegster) return;
-        // TODO: Convert chunk biomes to SRPBiomes.biomeInfested once SRPBiomes is ported
+    private static Field biomesArrayField;
+
+    private static void setChunkBiomeAt(World worldIn, BlockPos pos, Biome targetBiome) {
+        if (worldIn == null || targetBiome == null) return;
+        IChunk ichunk = worldIn.getChunk(pos);
+        if (!(ichunk instanceof Chunk)) return;
+        BiomeContainer container = ((Chunk) ichunk).getBiomes();
+        if (container == null) return;
+
+        try {
+            if (biomesArrayField == null) {
+                try {
+                    biomesArrayField = ObfuscationReflectionHelper.findField(BiomeContainer.class, "field_227054_f_");
+                } catch (Throwable t) {
+                    for (Field f : BiomeContainer.class.getDeclaredFields()) {
+                        if (Biome[].class.isAssignableFrom(f.getType())) {
+                            f.setAccessible(true);
+                            biomesArrayField = f;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (biomesArrayField != null) {
+                Biome[] biomes = (Biome[]) biomesArrayField.get(container);
+                if (biomes != null) {
+                    int idx = ((pos.getY() >> 2) & 63) << 4 | ((pos.getZ() >> 2) & 3) << 2 | ((pos.getX() >> 2) & 3);
+                    if (idx >= 0 && biomes.length > idx) {
+                        biomes[idx] = targetBiome;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
+    public static void SpreadBiome(World worldIn, BlockPos pos, int age) {
+        if (!SRPConfigWorld.nodesActivated || !SRPConfigWorld.biomeRegster) return;
+        SRPWorldData data = SRPWorldData.get(worldIn);
+        int distance = data.getDistanceSpreadByAge(age, false);
+
+        for (int x = pos.getX() - 4; pos.getX() + 4 >= x; ++x) {
+            for (int z = pos.getZ() - 4; pos.getZ() + 4 >= z; ++z) {
+                BlockPos convert = new BlockPos(x, pos.getY(), z);
+                ResourceLocation biomeName = worldIn.getBiome(convert).getRegistryName();
+                if (data.isInRangeOfHeart(convert, (double) distance) != -1
+                        && (biomeName == null || !ParasiteEventEntity.checkName(biomeName.toString(), SRPConfigWorld.biomeBlackList, SRPConfigWorld.biomeBlackListInverted))) {
+                    positionToParasiteBiome(worldIn, convert);
+                    if (!worldIn.isClientSide) {
+                        SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketBiomeChange(convert, true));
+                    }
+                }
+            }
+        }
+    }
+
+
     public static void positionToParasiteBiome(World worldIn, BlockPos pos) {
-        // TODO: Set chunk biome array entry to SRPBiomes.biomeInfested once SRPBiomes is ported
+        Biome parasiteBiome = SRPBiomes.BIOME_PARASITE.get();
+        for (int y = 0; 256 > y; y += 4) {
+            setChunkBiomeAt(worldIn, new BlockPos(pos.getX(), y, pos.getZ()), parasiteBiome);
+        }
     }
 
     public static void killBiome(World worldIn, BlockPos pos, int range) {
-        // TODO: Revert BiomeParasite chunks back to plains once SRPBiomes is ported
+        for (int x = pos.getX() - range; pos.getX() + range >= x; ++x) {
+            for (int z = pos.getZ() - range; pos.getZ() + range >= z; ++z) {
+                BlockPos convert = new BlockPos(x, pos.getY(), z);
+                if (worldIn.getBiome(convert) == SRPBiomes.BIOME_PARASITE.get()) {
+                    positionToBiome(worldIn, convert);
+                    if (!worldIn.isClientSide) {
+                        SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketBiomeChange(convert, false));
+                    }
+                }
+            }
+        }
     }
 
     public static void positionToBiome(World worldIn, BlockPos pos) {
-        // TODO: Revert chunk biome array entry to Biomes.PLAINS once SRPBiomes is ported
+        Biome plains = worldIn.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).get(Biomes.PLAINS);
+        if (plains != null) {
+            for (int y = 0; 256 > y; y += 4) {
+                setChunkBiomeAt(worldIn, new BlockPos(pos.getX(), y, pos.getZ()), plains);
+            }
+        }
     }
 
     public static int placeHeartInWorld(World worldIn, BlockPos pos) {
@@ -125,7 +216,7 @@ public class ParasiteEventWorld {
 
         int key = data.setNode(pos.getX(), pos.getY(), pos.getZ());
         if (key == 1) {
-            // TODO: Generate WorldGenParasiteNodeCore(false, 1) at pos once worldgen features are ported
+            new WorldGenParasiteNodeCore(false, 1).generate(worldIn, worldIn.random, pos);
             worldIn.setBlock(pos, SRPBlocks.BiomeHeart.get().defaultBlockState(), 3);
             SpreadBiome(worldIn, pos, 1);
             ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.nodeWarning, 100);
@@ -359,23 +450,124 @@ public class ParasiteEventWorld {
         }
     }
     public static void spawnGenFeatureParasite(World worldIn, BlockPos pos, Random rand) {
-// TODO: Hook up WorldGenParasite* biome vegetation features once worldgen is ported
+        double bonus = 0.0D;
+        BlockState stateAt = worldIn.getBlockState(pos);
+        if (!stateAt.isAir() && stateAt.getMaterial() == Material.WATER) {
+            pos = ParasiteEventEntity.getFloor(worldIn, pos, 10);
+            bonus = 3.0E-5D;
+            if (pos == null) {
+                return;
+            }
+        }
+
+        if (SRPConfigWorld.biomeTree > rand.nextDouble()) {
+            if (0.2D > rand.nextDouble()) {
+                WorldGenParasiteTreeAbstract gen = new WorldGenParasiteTreeThin(false);
+                if (!gen.generate(worldIn, rand, pos) && worldIn.getBlockState(pos).isAir()) {
+                    worldIn.setBlock(pos, SRPBlocks.ParasiteSapling.get().defaultBlockState().setValue(BlockParasiteSapling.VARIANT, BlockParasiteSapling.EnumType.TREE), 3);
+                }
+            } else {
+                WorldGenParasiteTreeAbstract gen = new WorldGenParasiteTree(false);
+                if (!gen.generate(worldIn, rand, pos) && worldIn.getBlockState(pos).isAir()) {
+                    worldIn.setBlock(pos, SRPBlocks.ParasiteSapling.get().defaultBlockState().setValue(BlockParasiteSapling.VARIANT, BlockParasiteSapling.EnumType.TREETHIN), 3);
+                }
+            }
+        } else if (SRPConfigWorld.biomeFlower > rand.nextDouble()) {
+            WorldGenParasiteTallFlower gen = new WorldGenParasiteTallFlower(false);
+            if (!gen.generate(worldIn, rand, pos) && worldIn.getBlockState(pos).isAir()) {
+                worldIn.setBlock(pos, SRPBlocks.ParasiteSapling.get().defaultBlockState().setValue(BlockParasiteSapling.VARIANT, BlockParasiteSapling.EnumType.FLOWERTALL), 3);
+            }
+        } else if (SRPConfigWorld.biomeSpine > rand.nextDouble()) {
+            new WorldGenParasiteSpine(false).generate(worldIn, rand, pos);
+        } else if (SRPConfigWorld.biomeTenflower > rand.nextDouble()) {
+            new WorldGenParasiteTenFlower(false).generate(worldIn, rand, pos);
+        } else if (SRPConfigWorld.biomeBall + bonus > rand.nextDouble()) {
+            new WorldGenParasiteBall(false).generate(worldIn, rand, pos);
+        } else if (SRPConfigWorld.biomeBigBall + bonus > rand.nextDouble()) {
+            new WorldGenParasiteBigBall(false).generate(worldIn, rand, pos);
+        } else {
+            if (rand.nextInt(500) == 0) {
+                new WorldGenParasiteBush(false, BlockParasiteBush.EnumType.TENDRIL, 4).generate(worldIn, rand, pos);
+            }
+
+            if (rand.nextInt(250) == 0) {
+                switch (rand.nextInt(3)) {
+                    case 0:
+                        new WorldGenParasiteBush(false, BlockParasiteBush.EnumType.POP, 1).generate(worldIn, rand, pos);
+                        break;
+                    case 1:
+                        new WorldGenParasiteBush(false, BlockParasiteBush.EnumType.EYE, 2).generate(worldIn, rand, pos);
+                        break;
+                    case 2:
+                        new WorldGenParasiteBush(false, BlockParasiteBush.EnumType.TOOH, 3).generate(worldIn, rand, pos);
+                        break;
+                }
+            }
+
+            if (SRPConfigWorld.biomeMouth > rand.nextDouble()) {
+                new WorldGenParasiteMouth(false).generate(worldIn, rand, pos);
+            }
+        }
     }
+
     public static void spawnGenRoofParasite(World worldIn, BlockPos pos, Random rand) {
         if (worldIn.getBlockState(pos).isAir()) {
             worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState().setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
             pos = pos.below();
             if (worldIn.getBlockState(pos).isAir()) {
                 worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState().setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
+                pos = pos.below();
+                if (rand.nextInt(2) == 0 && worldIn.getBlockState(pos).isAir()) {
+                    worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState().setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
+                    pos = pos.below();
+                    if (rand.nextInt(2) == 0 && worldIn.getBlockState(pos).isAir()) {
+                        worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState().setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
+                        pos = pos.below();
+                        if (rand.nextInt(2) == 0 && worldIn.getBlockState(pos).isAir()) {
+                            worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState().setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
+                        }
+                    }
+                }
             }
         }
     }
+
     public static void spawnGenFeatureInfested(World worldIn, BlockPos pos, Random rand) {
-// TODO: Hook up WorldGenParasiteBush infested flora once worldgen is ported
+        BlockState stateAt = worldIn.getBlockState(pos);
+        if (!stateAt.isAir() && stateAt.getMaterial() == Material.WATER) {
+            pos = ParasiteEventEntity.getFloor(worldIn, pos, 10);
+            if (pos == null) {
+                return;
+            }
+        }
+
+        if (rand.nextInt(20) == 0) {
+            new WorldGenParasiteBush(false, BlockInfestedBush.EnumType.SPINE, 4).generate(worldIn, rand, pos);
+        }
+
+        if (rand.nextInt(20) == 0) {
+            if (rand.nextInt(2) == 0) {
+                new WorldGenParasiteBush(false, BlockInfestedBush.EnumType.ARC, 2).generate(worldIn, rand, pos);
+            } else {
+                new WorldGenParasiteBush(false, BlockInfestedBush.EnumType.GRASS1, 1).generate(worldIn, rand, pos);
+            }
+        }
     }
+
     public static void spawnGenRoofInfested(World worldIn, BlockPos pos, Random rand) {
-// TODO: Hook up infested ceiling vines once worldgen is ported
+        if (worldIn.getBlockState(pos).isAir() && rand.nextInt(5) == 0) {
+            worldIn.setBlock(pos, SRPBlocks.InfestedBush.get().defaultBlockState().setValue(BlockInfestedBush.VARIANT, BlockInfestedBush.EnumType.VINE), 3);
+            pos = pos.below();
+            if (rand.nextInt(4) == 0 && worldIn.getBlockState(pos).isAir()) {
+                worldIn.setBlock(pos, SRPBlocks.InfestedBush.get().defaultBlockState().setValue(BlockInfestedBush.VARIANT, BlockInfestedBush.EnumType.VINE), 3);
+                pos = pos.below();
+                if (rand.nextInt(3) == 0 && worldIn.getBlockState(pos).isAir()) {
+                    worldIn.setBlock(pos, SRPBlocks.InfestedBush.get().defaultBlockState().setValue(BlockInfestedBush.VARIANT, BlockInfestedBush.EnumType.VINE), 3);
+                }
+            }
+        }
     }
+
     public static void checkNodeStatus(World worldIn) {
         SRPWorldData.get(worldIn).checkHeartExistance(worldIn);
     }
@@ -396,7 +588,7 @@ public class ParasiteEventWorld {
         if (newPos == null) return 5;
         int key = data.setColony(newPos.getX(), newPos.getY(), newPos.getZ());
         if (key == 1) {
-// TODO: Generate WorldGenParasiteColonyCore at newPos once worldgen features are ported
+            new WorldGenParasiteColonyCore(false).generate(worldIn, worldIn.random, newPos);
             worldIn.setBlock(newPos, SRPBlocks.ColonyHeart.get().defaultBlockState(), 3);
             ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.colonyWarning, 101);
             return 1;

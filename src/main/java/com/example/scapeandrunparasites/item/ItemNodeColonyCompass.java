@@ -2,11 +2,14 @@ package com.example.scapeandrunparasites.item;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.init.SRPItems;
+import com.example.scapeandrunparasites.network.SRPPacketCompass;
+import com.example.scapeandrunparasites.world.SRPWorldData;
 import javax.annotation.Nullable;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.item.ItemFrameEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.IItemPropertyGetter;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemModelsProperties;
@@ -17,6 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.network.PacketDistributor;
 
 public class ItemNodeColonyCompass extends Item {
     public static BlockPos orig;
@@ -29,8 +33,13 @@ public class ItemNodeColonyCompass extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        if (!worldIn.isClientSide && entityIn.tickCount % 20 == 0) {
-            // TODO: Query SRPWorldData#nearestHeartAgePosition and send SRPPacketCompass once world data & packets are ported
+        if (!worldIn.isClientSide && entityIn.tickCount % 20 == 0 && entityIn instanceof ServerPlayerEntity) {
+            BlockPos nearest = SRPWorldData.get(worldIn).nearestHeartAgePosition(entityIn.blockPosition(), 0);
+            BlockPos target = nearest != null ? nearest : BlockPos.ZERO;
+            SRPMain.NETWORK.send(
+                    PacketDistributor.PLAYER.with(() -> (ServerPlayerEntity) entityIn),
+                    new SRPPacketCompass(target.getX(), target.getY(), target.getZ())
+            );
         }
     }
 

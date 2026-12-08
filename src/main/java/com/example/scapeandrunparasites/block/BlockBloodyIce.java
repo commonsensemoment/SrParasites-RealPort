@@ -1,5 +1,7 @@
 package com.example.scapeandrunparasites.block;
 
+import com.example.scapeandrunparasites.init.SRPBiomes;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SoundType;
@@ -29,7 +31,14 @@ public class BlockBloodyIce extends BlockBase {
     @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        // TODO: Hook up BiomeParasite check & ParasiteEventWorld.spreadBiomeBlockStain / SpreadBiome once worldgen is ported
+        if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
+            ParasiteEventWorld.spreadBiomeBlockStain(worldIn, pos, rand);
+        } else {
+            int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
+            if (heart > 0) {
+                ParasiteEventWorld.SpreadBiome(worldIn, pos, heart);
+            }
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.item;
 
 import com.example.scapeandrunparasites.SRPMain;
+import com.example.scapeandrunparasites.entity.projectile.EntityThrowableAntiInfestedBlock;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
@@ -38,7 +39,9 @@ public class ItemThrowable extends Item {
                 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
 
         if (!worldIn.isClientSide) {
-            // TODO: Spawn EntityThrowableAntiInfestedBlock once entity projectiles are ported
+            EntityThrowableAntiInfestedBlock projectile = new EntityThrowableAntiInfestedBlock(worldIn, playerIn);
+            projectile.shootFromRotation(playerIn, playerIn.xRot, playerIn.yRot, 0.0F, 1.5F, 1.0F);
+            worldIn.addFreshEntity(projectile);
             playerIn.getCooldowns().addCooldown(this, 20);
         }
 

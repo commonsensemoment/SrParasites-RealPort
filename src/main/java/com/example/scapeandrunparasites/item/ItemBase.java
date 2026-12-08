@@ -2,6 +2,8 @@ package com.example.scapeandrunparasites.item;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.init.SRPItems;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
@@ -35,7 +37,8 @@ public class ItemBase extends Item {
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (this == SRPItems.itemAssimilate.get()) {
-            // TODO: Hook up ParasiteEventEntity.convertEntity(target, target.getPersistentData(), true, SRPConfigSystems.COTHVictimParasite) once ported
+            target.getPersistentData().putInt("srpcothimmunity", 3);
+            ParasiteEventEntity.convertEntity(target, target.getPersistentData(), true, SRPConfigSystems.COTHVictimParasite);
         }
         return super.hurtEnemy(stack, target, attacker);
     }

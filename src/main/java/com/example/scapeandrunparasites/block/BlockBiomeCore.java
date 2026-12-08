@@ -1,5 +1,7 @@
 package com.example.scapeandrunparasites.block;
 
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteNodeCore;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -31,7 +33,7 @@ public class BlockBiomeCore extends BlockBase {
     public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest, FluidState fluid) {
         boolean flag = super.removedByPlayer(state, world, pos, player, willHarvest, fluid);
         if (!world.isClientSide && state.getValue(ACTIVE) > 0) {
-            // TODO: Call ParasiteEventWorld.removeHeartInWorld(world, pos) once ported
+            ParasiteEventWorld.removeHeartInWorld(world, pos);
         }
         return flag;
     }
@@ -39,7 +41,7 @@ public class BlockBiomeCore extends BlockBase {
     @Override
     public void onBlockExploded(BlockState state, World worldIn, BlockPos pos, Explosion explosionIn) {
         if (!worldIn.isClientSide) {
-            // TODO: Call ParasiteEventWorld.removeHeartInWorld(worldIn, pos) once ported
+            ParasiteEventWorld.removeHeartInWorld(worldIn, pos);
             super.onBlockExploded(state, worldIn, pos, explosionIn);
         }
     }
@@ -50,7 +52,18 @@ public class BlockBiomeCore extends BlockBase {
 
         int meta = state.getValue(ACTIVE);
         if (meta > 0) {
-            // TODO: Query ParasiteEventWorld.getHeartAgePostion(worldIn, pos) & grow WorldGenParasiteNodeCore once ported
+            int age = ParasiteEventWorld.getHeartAgePostion(worldIn, pos);
+            if (age > meta) {
+                worldIn.setBlock(pos, this.defaultBlockState().setValue(ACTIVE, age & 3), 3);
+                switch (age) {
+                    case 2:
+                        new WorldGenParasiteNodeCore(false, 2).generate(worldIn, new Random(), pos.above());
+                        break;
+                    case 3:
+                        new WorldGenParasiteNodeCore(false, 3).generate(worldIn, new Random(), pos.above());
+                        break;
+                }
+            }
         }
     }
 

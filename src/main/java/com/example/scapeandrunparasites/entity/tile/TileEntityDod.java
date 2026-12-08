@@ -78,18 +78,16 @@ public class TileEntityDod extends TileEntity implements ITickableTileEntity {
                         (double) (this.worldPosition.getX() + 1), (double) (this.worldPosition.getY() + 1), (double) (this.worldPosition.getZ() + 1)))
                         .inflate(SRPConfig.turretFollow);
 
-                // TODO: Replace registry name checks with instanceof EntityDod / EntityDodSII / EntityDodSIII / EntityDodSIV / EntityPStationaryArchitect once ported
                 int chunkArchitectCount = 0;
                 for (EntityParasiteBase mob : this.level.getEntitiesOfClass(EntityParasiteBase.class, axisalignedbb)) {
-                    ResourceLocation regName = mob.getType().getRegistryName();
-                    if (regName != null) {
-                        String path = regName.getPath();
-                        if (path.equals("dod") || path.equals("dodsii") || path.equals("dodsiii") || path.equals("dodsiv")) {
-                            ++ccc;
-                        }
-                        if (path.startsWith("dod") || path.startsWith("beckon") || path.startsWith("dispatcher") || path.startsWith("venkrol")) {
-                            ++chunkArchitectCount;
-                        }
+                    if (mob instanceof com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDod
+                            || mob instanceof com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSII
+                            || mob instanceof com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSIII
+                            || mob instanceof com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSIV) {
+                        ++ccc;
+                    }
+                    if (mob instanceof com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect) {
+                        ++chunkArchitectCount;
                     }
                 }
 
@@ -104,9 +102,7 @@ public class TileEntityDod extends TileEntity implements ITickableTileEntity {
                             }
                         }
 
-                        // TODO: Replace ForgeRegistries lookup with new EntityDod(this.level) once EntityDod is ported
-                        EntityType<?> dodType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("srparasites", "dod"));
-                        Entity dod = dodType != null ? dodType.create(this.level) : null;
+                        com.example.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDod dod = com.example.scapeandrunparasites.init.SRPEntities.DOD.get().create(this.level);
                         if (dod != null) {
                             dod.setPos((double) this.worldPosition.getX() + 0.5D, (double) (this.worldPosition.getY() + 1), (double) this.worldPosition.getZ() + 0.5D);
                             if (!dod.level.noCollision(dod, dod.getBoundingBox())) {

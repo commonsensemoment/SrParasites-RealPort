@@ -37,8 +37,8 @@ public class SRPPacketEntityBodyDead {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
             Entity target = mc.level.getEntity(msg.targetId);
-            if (target != null) {
-                // TODO: Cast target to EntityBodyParts and call setBodyPartDead(msg.partId) once EntityBodyParts is ported
+            if (target instanceof com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts) {
+                ((com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts) target).setBodyPartDead(msg.partId);
             }
         }
     }

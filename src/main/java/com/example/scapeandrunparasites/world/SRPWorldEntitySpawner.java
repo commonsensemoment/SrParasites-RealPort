@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySpawnPlacementRegistry;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.player.PlayerEntity;
@@ -99,7 +100,7 @@ public class SRPWorldEntitySpawner {
                                     }
                                 }
 
-                                if (canCreatureTypeSpawnAtLocation(EntitySpawnPlacementRegistry.getPlacementType(biome$spawnlistentry.type), worldServerIn, blockpos$mutableblockpos)) {
+                                if (canCreatureTypeSpawnAtLocation(EntitySpawnPlacementRegistry.getPlacementType(biome$spawnlistentry.type), worldServerIn, blockpos$mutableblockpos, biome$spawnlistentry.type)) {
                                     EntityParasiteBase entityliving;
                                     try {
                                         Entity created = biome$spawnlistentry.type.create(worldServerIn);
@@ -159,7 +160,7 @@ public class SRPWorldEntitySpawner {
         return list != null && !list.isEmpty() ? WeightedRandom.getRandomItem(new Random(), list) : null;
     }
 
-    public static boolean canCreatureTypeSpawnAtLocation(EntitySpawnPlacementRegistry.PlacementType spawnPlacementTypeIn, World worldIn, BlockPos pos) {
-        return !worldIn.getWorldBorder().isWithinBounds(pos) ? false : spawnPlacementTypeIn.canSpawnAt(worldIn, pos, null);
+    public static boolean canCreatureTypeSpawnAtLocation(EntitySpawnPlacementRegistry.PlacementType spawnPlacementTypeIn, World worldIn, BlockPos pos, @Nullable EntityType<?> entityType) {
+        return !worldIn.getWorldBorder().isWithinBounds(pos) ? false : spawnPlacementTypeIn.canSpawnAt(worldIn, pos, entityType);
     }
 }

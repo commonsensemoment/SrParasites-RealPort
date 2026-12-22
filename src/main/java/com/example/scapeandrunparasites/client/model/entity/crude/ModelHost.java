@@ -1,10 +1,11 @@
 package com.example.scapeandrunparasites.client.model.entity.crude;
 
-import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.monster.crude.EntityHost;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityHost;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelHost extends ModelSRP<EntityHost> {
@@ -1254,280 +1255,280 @@ public class ModelHost extends ModelSRP<EntityHost> {
         this.bodym0.addChild(this.JD);
     }
 
-    @Override
-    public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
-        this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-    }
+     @Override
+     public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+          this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+     }
 
-    @Override
-    public void setupAnim(EntityHost parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float ft6 = parasite.getBurrowTimer();
-        boolean g6 = parasite.getBurrowed();
-        boolean open = parasite.getOpen();
-        if ((double)ft6 >= 4.8 && !g6) {
-            this.mainbody.visible = false;
-        } else {
-            this.mainbody.visible = true;
-        }
+     @Override
+     public void setupAnim(EntityHost parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+         float ft6 = parasite.getBurrowTimer();
+         boolean g6 = parasite.getBurrowed();
+         boolean open = parasite.getOpen();
+         if (ft6 >= 4.8F && !g6) {
+             this.mainbody.visible = false;
+         } else {
+             this.mainbody.visible = true;
+         }
 
-        if (!open) {
-            if (!parasite.getStillAni()) {
-            }
+         if (!open) {
+             if (!parasite.getStillAni()) {
+             }
 
-            float f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.05F;
-            float f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.07F;
-            float f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.06F;
-            float f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.05F;
-            float f5 = MathHelper.sin(ageInTicks * 0.111F) * 0.1F;
-            float f6 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
-            float f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
-            float f8 = MathHelper.sin(ageInTicks * 0.09F) * 0.125F;
-            float f9 = MathHelper.sin(ageInTicks * 0.08F) * 0.12F;
-            this.jointB1.xRot = f1;
-            this.jointB2.zRot = f1;
-            this.jointB3.xRot = f2;
-            this.jointB4.zRot = f3;
-            this.jointB5.xRot = f4;
-            this.jointB6.zRot = f3;
-            this.taclejoint00.xRot = -1.0F * f5;
-            this.taclejoint01.xRot = -0.5F + -1.0F * f6;
-            this.taclejoint02.xRot = -1.0F * f8;
-            this.taclejoint03.xRot = -1.0F * f7;
-            this.taclejoint10.xRot = 0.5F + f8;
-            this.taclejoint11.xRot = f5;
-            this.taclejoint12.xRot = f6;
-            this.taclejoint13.xRot = f7;
-            this.taclejoint20.xRot = f7;
-            this.taclejoint21.xRot = -0.8F + f5;
-            this.taclejoint22.xRot = f6;
-            this.taclejoint23.xRot = f8;
-            this.taclejoint30.xRot = f6;
-            this.taclejoint31.xRot = -0.5F + f8;
-            this.taclejoint32.xRot = f5;
-            this.taclejoint33.xRot = f7;
-            f1 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
-            f2 = MathHelper.sin(ageInTicks * 0.16F) * 0.17F;
-            f3 = MathHelper.sin(ageInTicks * 0.15F) * 0.16F;
-            f4 = MathHelper.sin(ageInTicks * 0.14F) * 0.15F;
-            f5 = MathHelper.sin(ageInTicks * 0.211F) * 0.1F;
-            f6 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
-            f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
-            f8 = MathHelper.sin(ageInTicks * 0.19F) * 0.125F;
-            this.jointRA.xRot = f1;
-            this.jointRA_1.xRot = f3;
-            this.jointRA_2.xRot = f8;
-            this.jointRA_3.xRot = f3;
-            this.jointRA_4.xRot = f6;
-            this.jointRA_5.xRot = f4;
-            this.jointBBH.yRot = f5;
-            this.jointBBLA.xRot = f2;
-            this.jointLBH.yRot = f7;
-            this.jointLBM.xRot = f1;
-            this.jointLBLA.xRot = f3;
-            this.jointLBRA.xRot = f2;
-            this.jointLBLR.yRot = f5;
-            this.jointLBRR.yRot = -1.0F * f5;
-            this.jointMBH.yRot = -1.0F * f2;
-            this.jointMBM.xRot = f3;
-            this.jointMBRA.xRot = f5;
-            this.jointMBLR.yRot = f8;
-            this.jointMBRR.yRot = -1.0F * f7;
-            this.jointUBH.yRot = f1;
-            this.jointUBM.xRot = f7;
-            this.jointUBLA.xRot = f2;
-            this.jointUBRA.xRot = f3;
-            this.JOINTUBLR.yRot = f6;
-            this.jointUBRR.yRot = -1.0F * f4;
-            f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
-            f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.17F;
-            f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.16F;
-            f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.15F;
-            f5 = -1.0F * MathHelper.sin(ageInTicks * 0.07F) * 0.1F;
-            this.jointHRDL.xRot = f2;
-            this.hair_jointDL1.xRot = f2;
-            this.hair_jointDL2.xRot = f2;
-            this.hair_jointDL3.xRot = f2;
-            this.hair_jointDL4.xRot = f2;
-            this.jointHRDR.xRot = f1;
-            this.hair_jointDR1.xRot = f1;
-            this.hair_jointDR2.xRot = f1;
-            this.hair_jointDR3.xRot = f1;
-            this.hair_jointDR4.xRot = f1;
-            this.jointHRF.xRot = f3;
-            this.hair_jointF1.xRot = f3;
-            this.hair_jointF2.xRot = f3;
-            this.hair_jointF3.xRot = f3;
-            this.hair_jointF4.xRot = f3;
-            this.jointHRM.xRot = f4;
-            this.hair_jointM1.xRot = f4;
-            this.hair_jointM2.xRot = f4;
-            this.hair_jointM3.xRot = f4;
-            this.hair_jointM4.xRot = f4;
-            this.jointHRUU.xRot = f5;
-            this.hair_jointUU1.xRot = f5;
-            this.hair_jointUU2.xRot = f5;
-            this.hair_jointUU3.xRot = f5;
-            this.hair_jointUU4.xRot = f5;
-            this.jointUM.xRot = f3 * 2.0F;
-        } else {
-            if (!parasite.getStillAni()) {
-            }
+             float f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.05F;
+             float f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.07F;
+             float f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.06F;
+             float f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.05F;
+             float f5 = MathHelper.sin(ageInTicks * 0.111F) * 0.1F;
+             float f6 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
+             float f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
+             float f8 = MathHelper.sin(ageInTicks * 0.09F) * 0.125F;
+             float f9 = MathHelper.sin(ageInTicks * 0.08F) * 0.12F;
+             this.jointB1.xRot = f1;
+             this.jointB2.zRot = f1;
+             this.jointB3.xRot = f2;
+             this.jointB4.zRot = f3;
+             this.jointB5.xRot = f4;
+             this.jointB6.zRot = f3;
+             this.taclejoint00.xRot = -1.0F * f5;
+             this.taclejoint01.xRot = -0.5F + -1.0F * f6;
+             this.taclejoint02.xRot = -1.0F * f8;
+             this.taclejoint03.xRot = -1.0F * f7;
+             this.taclejoint10.xRot = 0.5F + f8;
+             this.taclejoint11.xRot = f5;
+             this.taclejoint12.xRot = f6;
+             this.taclejoint13.xRot = f7;
+             this.taclejoint20.xRot = f7;
+             this.taclejoint21.xRot = -0.8F + f5;
+             this.taclejoint22.xRot = f6;
+             this.taclejoint23.xRot = f8;
+             this.taclejoint30.xRot = f6;
+             this.taclejoint31.xRot = -0.5F + f8;
+             this.taclejoint32.xRot = f5;
+             this.taclejoint33.xRot = f7;
+             f1 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
+             f2 = MathHelper.sin(ageInTicks * 0.16F) * 0.17F;
+             f3 = MathHelper.sin(ageInTicks * 0.15F) * 0.16F;
+             f4 = MathHelper.sin(ageInTicks * 0.14F) * 0.15F;
+             f5 = MathHelper.sin(ageInTicks * 0.211F) * 0.1F;
+             f6 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
+             f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
+             f8 = MathHelper.sin(ageInTicks * 0.19F) * 0.125F;
+             this.jointRA.xRot = f1;
+             this.jointRA_1.xRot = f3;
+             this.jointRA_2.xRot = f8;
+             this.jointRA_3.xRot = f3;
+             this.jointRA_4.xRot = f6;
+             this.jointRA_5.xRot = f4;
+             this.jointBBH.yRot = f5;
+             this.jointBBLA.xRot = f2;
+             this.jointLBH.yRot = f7;
+             this.jointLBM.xRot = f1;
+             this.jointLBLA.xRot = f3;
+             this.jointLBRA.xRot = f2;
+             this.jointLBLR.yRot = f5;
+             this.jointLBRR.yRot = -1.0F * f5;
+             this.jointMBH.yRot = -1.0F * f2;
+             this.jointMBM.xRot = f3;
+             this.jointMBRA.xRot = f5;
+             this.jointMBLR.yRot = f8;
+             this.jointMBRR.yRot = -1.0F * f7;
+             this.jointUBH.yRot = f1;
+             this.jointUBM.xRot = f7;
+             this.jointUBLA.xRot = f2;
+             this.jointUBRA.xRot = f3;
+             this.JOINTUBLR.yRot = f6;
+             this.jointUBRR.yRot = -1.0F * f4;
+             f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
+             f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.17F;
+             f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.16F;
+             f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.15F;
+             f5 = -1.0F * MathHelper.sin(ageInTicks * 0.07F) * 0.1F;
+             this.jointHRDL.xRot = f2;
+             this.hair_jointDL1.xRot = f2;
+             this.hair_jointDL2.xRot = f2;
+             this.hair_jointDL3.xRot = f2;
+             this.hair_jointDL4.xRot = f2;
+             this.jointHRDR.xRot = f1;
+             this.hair_jointDR1.xRot = f1;
+             this.hair_jointDR2.xRot = f1;
+             this.hair_jointDR3.xRot = f1;
+             this.hair_jointDR4.xRot = f1;
+             this.jointHRF.xRot = f3;
+             this.hair_jointF1.xRot = f3;
+             this.hair_jointF2.xRot = f3;
+             this.hair_jointF3.xRot = f3;
+             this.hair_jointF4.xRot = f3;
+             this.jointHRM.xRot = f4;
+             this.hair_jointM1.xRot = f4;
+             this.hair_jointM2.xRot = f4;
+             this.hair_jointM3.xRot = f4;
+             this.hair_jointM4.xRot = f4;
+             this.jointHRUU.xRot = f5;
+             this.hair_jointUU1.xRot = f5;
+             this.hair_jointUU2.xRot = f5;
+             this.hair_jointUU3.xRot = f5;
+             this.hair_jointUU4.xRot = f5;
+             this.jointUM.xRot = f3 * 2.0F;
+         } else {
+             if (!parasite.getStillAni()) {
+             }
 
-            float f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.05F;
-            float f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.07F;
-            float f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.06F;
-            float f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.05F;
-            float f5 = MathHelper.sin(ageInTicks * 0.111F) * 0.1F;
-            float f6 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
-            float f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
-            float f8 = MathHelper.sin(ageInTicks * 0.09F) * 0.125F;
-            float f9 = MathHelper.sin(ageInTicks * 0.08F) * 0.12F;
-            this.jointB1.xRot = f1;
-            this.jointB2.zRot = f1;
-            this.jointB3.xRot = f2;
-            this.jointB4.zRot = f3;
-            this.jointB5.xRot = f4;
-            this.jointB6.zRot = f3;
-            this.taclejoint00.xRot = -1.0F * f5;
-            this.taclejoint01.xRot = -1.0F * f6;
-            this.taclejoint02.xRot = -1.0F * f8;
-            this.taclejoint03.xRot = -1.0F * f7;
-            this.taclejoint10.xRot = f8;
-            this.taclejoint11.xRot = f5;
-            this.taclejoint12.xRot = f6;
-            this.taclejoint13.xRot = f7;
-            this.taclejoint20.xRot = f7;
-            this.taclejoint21.xRot = f5;
-            this.taclejoint22.xRot = f6;
-            this.taclejoint23.xRot = f8;
-            this.taclejoint30.xRot = f6;
-            this.taclejoint31.xRot = f8;
-            this.taclejoint32.xRot = f5;
-            this.taclejoint33.xRot = f7;
-            f1 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
-            f2 = MathHelper.sin(ageInTicks * 0.16F) * 0.17F;
-            f3 = MathHelper.sin(ageInTicks * 0.15F) * 0.16F;
-            f4 = MathHelper.sin(ageInTicks * 0.14F) * 0.15F;
-            f5 = MathHelper.sin(ageInTicks * 0.211F) * 0.1F;
-            f6 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
-            f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
-            f8 = MathHelper.sin(ageInTicks * 0.19F) * 0.125F;
-            this.jointRA.xRot = f1;
-            this.jointRA_1.xRot = f3;
-            this.jointRA_2.xRot = f8;
-            this.jointRA_3.xRot = f3;
-            this.jointRA_4.xRot = f6;
-            this.jointRA_5.xRot = f4;
-            this.jointBBH.yRot = f5;
-            this.jointBBLA.xRot = f2;
-            this.jointLBH.yRot = f7;
-            this.jointLBM.xRot = f1;
-            this.jointLBLA.xRot = f3;
-            this.jointLBRA.xRot = f2;
-            this.jointLBLR.yRot = f5;
-            this.jointLBRR.yRot = -1.0F * f5;
-            this.jointMBH.yRot = -1.0F * f2;
-            this.jointMBM.xRot = f3;
-            this.jointMBRA.xRot = f5;
-            this.jointMBLR.yRot = f8;
-            this.jointMBRR.yRot = -1.0F * f7;
-            this.jointUBH.yRot = f1;
-            this.jointUBM.xRot = f7;
-            this.jointUBLA.xRot = f2;
-            this.jointUBRA.xRot = f3;
-            this.JOINTUBLR.yRot = f6;
-            this.jointUBRR.yRot = -1.0F * f4;
-            f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
-            f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.17F;
-            f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.16F;
-            f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.15F;
-            f5 = -1.0F * MathHelper.sin(ageInTicks * 0.07F) * 0.1F;
-            this.jointHRDL.xRot = f2;
-            this.hair_jointDL1.xRot = f2;
-            this.hair_jointDL2.xRot = f2;
-            this.hair_jointDL3.xRot = f2;
-            this.hair_jointDL4.xRot = f2;
-            this.jointHRDR.xRot = f1;
-            this.hair_jointDR1.xRot = f1;
-            this.hair_jointDR2.xRot = f1;
-            this.hair_jointDR3.xRot = f1;
-            this.hair_jointDR4.xRot = f1;
-            this.jointHRF.xRot = f3;
-            this.hair_jointF1.xRot = f3;
-            this.hair_jointF2.xRot = f3;
-            this.hair_jointF3.xRot = f3;
-            this.hair_jointF4.xRot = f3;
-            this.jointHRM.xRot = f4;
-            this.hair_jointM1.xRot = f4;
-            this.hair_jointM2.xRot = f4;
-            this.hair_jointM3.xRot = f4;
-            this.hair_jointM4.xRot = f4;
-            this.jointHRUU.xRot = f5;
-            this.hair_jointUU1.xRot = f5;
-            this.hair_jointUU2.xRot = f5;
-            this.hair_jointUU3.xRot = f5;
-            this.hair_jointUU4.xRot = f5;
-            this.jointUM.xRot = f3 * 2.0F;
-        }
+             float f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.05F;
+             float f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.07F;
+             float f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.06F;
+             float f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.05F;
+             float f5 = MathHelper.sin(ageInTicks * 0.111F) * 0.1F;
+             float f6 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
+             float f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
+             float f8 = MathHelper.sin(ageInTicks * 0.09F) * 0.125F;
+             float f9 = MathHelper.sin(ageInTicks * 0.08F) * 0.12F;
+             this.jointB1.xRot = f1;
+             this.jointB2.zRot = f1;
+             this.jointB3.xRot = f2;
+             this.jointB4.zRot = f3;
+             this.jointB5.xRot = f4;
+             this.jointB6.zRot = f3;
+             this.taclejoint00.xRot = -1.0F * f5;
+             this.taclejoint01.xRot = -1.0F * f6;
+             this.taclejoint02.xRot = -1.0F * f8;
+             this.taclejoint03.xRot = -1.0F * f7;
+             this.taclejoint10.xRot = f8;
+             this.taclejoint11.xRot = f5;
+             this.taclejoint12.xRot = f6;
+             this.taclejoint13.xRot = f7;
+             this.taclejoint20.xRot = f7;
+             this.taclejoint21.xRot = f5;
+             this.taclejoint22.xRot = f6;
+             this.taclejoint23.xRot = f8;
+             this.taclejoint30.xRot = f6;
+             this.taclejoint31.xRot = f8;
+             this.taclejoint32.xRot = f5;
+             this.taclejoint33.xRot = f7;
+             f1 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
+             f2 = MathHelper.sin(ageInTicks * 0.16F) * 0.17F;
+             f3 = MathHelper.sin(ageInTicks * 0.15F) * 0.16F;
+             f4 = MathHelper.sin(ageInTicks * 0.14F) * 0.15F;
+             f5 = MathHelper.sin(ageInTicks * 0.211F) * 0.1F;
+             f6 = MathHelper.sin(ageInTicks * 0.17F) * 0.15F;
+             f7 = MathHelper.sin(ageInTicks * 0.15F) * 0.133F;
+             f8 = MathHelper.sin(ageInTicks * 0.19F) * 0.125F;
+             this.jointRA.xRot = f1;
+             this.jointRA_1.xRot = f3;
+             this.jointRA_2.xRot = f8;
+             this.jointRA_3.xRot = f3;
+             this.jointRA_4.xRot = f6;
+             this.jointRA_5.xRot = f4;
+             this.jointBBH.yRot = f5;
+             this.jointBBLA.xRot = f2;
+             this.jointLBH.yRot = f7;
+             this.jointLBM.xRot = f1;
+             this.jointLBLA.xRot = f3;
+             this.jointLBRA.xRot = f2;
+             this.jointLBLR.yRot = f5;
+             this.jointLBRR.yRot = -1.0F * f5;
+             this.jointMBH.yRot = -1.0F * f2;
+             this.jointMBM.xRot = f3;
+             this.jointMBRA.xRot = f5;
+             this.jointMBLR.yRot = f8;
+             this.jointMBRR.yRot = -1.0F * f7;
+             this.jointUBH.yRot = f1;
+             this.jointUBM.xRot = f7;
+             this.jointUBLA.xRot = f2;
+             this.jointUBRA.xRot = f3;
+             this.JOINTUBLR.yRot = f6;
+             this.jointUBRR.yRot = -1.0F * f4;
+             f1 = MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
+             f2 = MathHelper.sin(ageInTicks * 0.06F) * 0.17F;
+             f3 = MathHelper.sin(ageInTicks * 0.05F) * 0.16F;
+             f4 = MathHelper.sin(ageInTicks * 0.04F) * 0.15F;
+             f5 = -1.0F * MathHelper.sin(ageInTicks * 0.07F) * 0.1F;
+             this.jointHRDL.xRot = f2;
+             this.hair_jointDL1.xRot = f2;
+             this.hair_jointDL2.xRot = f2;
+             this.hair_jointDL3.xRot = f2;
+             this.hair_jointDL4.xRot = f2;
+             this.jointHRDR.xRot = f1;
+             this.hair_jointDR1.xRot = f1;
+             this.hair_jointDR2.xRot = f1;
+             this.hair_jointDR3.xRot = f1;
+             this.hair_jointDR4.xRot = f1;
+             this.jointHRF.xRot = f3;
+             this.hair_jointF1.xRot = f3;
+             this.hair_jointF2.xRot = f3;
+             this.hair_jointF3.xRot = f3;
+             this.hair_jointF4.xRot = f3;
+             this.jointHRM.xRot = f4;
+             this.hair_jointM1.xRot = f4;
+             this.hair_jointM2.xRot = f4;
+             this.hair_jointM3.xRot = f4;
+             this.hair_jointM4.xRot = f4;
+             this.jointHRUU.xRot = f5;
+             this.hair_jointUU1.xRot = f5;
+             this.hair_jointUU2.xRot = f5;
+             this.hair_jointUU3.xRot = f5;
+             this.hair_jointUU4.xRot = f5;
+             this.jointUM.xRot = f3 * 2.0F;
+         }
 
-        float id = parasite.getAttackTimer();
-        if (id > 0.0F) {
-            ModelRenderer var10000 = this.taclejoint00;
-            var10000.xRot += Math.min(0.6F, id);
-            var10000 = this.taclejoint01;
-            var10000.xRot += Math.min(0.5F, id);
-            var10000 = this.taclejoint02;
-            var10000.xRot += Math.min(0.3F, id);
-            var10000 = this.taclejoint03;
-            var10000.xRot += Math.min(0.2F, id);
-            var10000 = this.taclejoint10;
-            var10000.xRot -= Math.min(0.6F, id);
-            var10000 = this.taclejoint11;
-            var10000.xRot += Math.min(0.8F, id);
-            var10000 = this.taclejoint12;
-            var10000.xRot += Math.min(0.6F, id);
-            var10000 = this.taclejoint13;
-            var10000.xRot += Math.min(0.2F, id);
-            var10000 = this.taclejoint20;
-            var10000.xRot += Math.min(0.9F, id);
-            var10000 = this.taclejoint21;
-            var10000.xRot += Math.min(0.7F, id);
-            var10000 = this.taclejoint22;
-            var10000.xRot += Math.min(0.4F, id);
-            var10000 = this.taclejoint23;
-            var10000.xRot += Math.min(0.2F, id);
-            var10000 = this.taclejoint30;
-            var10000.xRot += Math.min(0.6F, id);
-            var10000 = this.taclejoint31;
-            var10000.xRot += Math.min(0.9F, id);
-            var10000 = this.taclejoint32;
-            var10000.xRot += Math.min(0.3F, id);
-            var10000 = this.taclejoint33;
-            var10000.xRot += Math.min(0.2F, id);
-        }
+         float id = parasite.getAttackTimer();
+         if (id > 0.0F) {
+             ModelRenderer var10000 = this.taclejoint00;
+             var10000.xRot += Math.min(0.6F, id);
+             var10000 = this.taclejoint01;
+             var10000.xRot += Math.min(0.5F, id);
+             var10000 = this.taclejoint02;
+             var10000.xRot += Math.min(0.3F, id);
+             var10000 = this.taclejoint03;
+             var10000.xRot += Math.min(0.2F, id);
+             var10000 = this.taclejoint10;
+             var10000.xRot -= Math.min(0.6F, id);
+             var10000 = this.taclejoint11;
+             var10000.xRot += Math.min(0.8F, id);
+             var10000 = this.taclejoint12;
+             var10000.xRot += Math.min(0.6F, id);
+             var10000 = this.taclejoint13;
+             var10000.xRot += Math.min(0.2F, id);
+             var10000 = this.taclejoint20;
+             var10000.xRot += Math.min(0.9F, id);
+             var10000 = this.taclejoint21;
+             var10000.xRot += Math.min(0.7F, id);
+             var10000 = this.taclejoint22;
+             var10000.xRot += Math.min(0.4F, id);
+             var10000 = this.taclejoint23;
+             var10000.xRot += Math.min(0.2F, id);
+             var10000 = this.taclejoint30;
+             var10000.xRot += Math.min(0.6F, id);
+             var10000 = this.taclejoint31;
+             var10000.xRot += Math.min(0.9F, id);
+             var10000 = this.taclejoint32;
+             var10000.xRot += Math.min(0.3F, id);
+             var10000 = this.taclejoint33;
+             var10000.xRot += Math.min(0.2F, id);
+         }
 
-    }
+     }
 
-    @Override
-    public void prepareMobModel(EntityHost parasite, float limbSwing, float limbSwingAmount, float partialTickTime) {
-        float f6 = parasite.getBurrowTimer();
-        boolean g6 = parasite.getBurrowed();
-        this.mainbody.y = 23.5F + f6 * 16.0F;
-        if (g6) {
-            if (f6 > 0.0F) {
-                this.mainbody.x = (partialTickTime * 0.191F) * 16.0F;
-                this.mainbody.z = (partialTickTime * 0.192F) * 16.0F;
-            } else {
-                this.mainbody.x = 0.0F;
-                this.mainbody.z = 0.0F;
-            }
-        } else if (f6 < 4.8F) {
-            this.mainbody.x = (partialTickTime * 0.191F) * 16.0F;
-            this.mainbody.z = (partialTickTime * 0.192F) * 16.0F;
-        } else {
-            this.mainbody.x = 0.0F;
-            this.mainbody.z = 0.0F;
-        }
+     @Override
+     public void prepareMobModel(EntityHost parasite, float limbSwing, float limbSwingAmount, float partialTickTime) {
+         float f6 = parasite.getBurrowTimer();
+         boolean g6 = parasite.getBurrowed();
+         this.mainbody.y = 23.5F + f6 * 16.0F;
+         if (g6) {
+             if (f6 > 0.0F) {
+                 this.mainbody.x = (partialTickTime * 0.191F) * 16.0F;
+                 this.mainbody.z = (partialTickTime * 0.192F) * 16.0F;
+             } else {
+                 this.mainbody.x = 0.0F;
+                 this.mainbody.z = 0.0F;
+             }
+         } else if (f6 < 4.8F) {
+             this.mainbody.x = (partialTickTime * 0.191F) * 16.0F;
+             this.mainbody.z = (partialTickTime * 0.192F) * 16.0F;
+         } else {
+             this.mainbody.x = 0.0F;
+             this.mainbody.z = 0.0F;
+         }
 
-    }
+     }
 }

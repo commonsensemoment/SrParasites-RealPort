@@ -15,7 +15,9 @@ import com.example.scapeandrunparasites.util.PathNavigateClimberStatus;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -52,7 +54,7 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
       this.borderOrb = -1;
       this.totalP = 0;
       this.adaptationCap = 0.95F;
-      this.foodSteal = (float)((double)this.foodSteal * 0.3D);
+      this.foodSteal *= 0.3F;
    }
 
    public EntityFlog(World worldIn) {
@@ -85,21 +87,21 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
               .add(Attributes.FOLLOW_RANGE, SRPConfig.pureFollow);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (this.up) {
-         this.attackTimer = (float)((double)this.attackTimer + 0.2D);
-         if ((double)this.attackTimer > 1.5D) {
+         this.attackTimer += 0.2F;
+         if ((double)this.attackTimer > (double)1.5F) {
             this.up = false;
          }
       } else {
-         this.attackTimer = (float)((double)this.attackTimer - 0.1D);
+         this.attackTimer -= 0.1F;
       }
 
       if (!this.level.isClientSide) {
          this.setBesideClimbableBlock(this.horizontalCollision);
       }
+
    }
 
    @Override
@@ -135,8 +137,7 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
       return flag;
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
          switch (this.getSkin()) {
@@ -145,7 +146,6 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
                break;
             case 6:
                SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 40, 0);
-               break;
          }
       }
 
@@ -163,13 +163,8 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
    }
 
    public void setBesideClimbableBlock(boolean climbing) {
-      byte b0 = this.entityData.get(CLIMBING);
-      if (climbing) {
-         b0 = (byte)(b0 | 1);
-      } else {
-         b0 = (byte)(b0 & -2);
-      }
-
+      byte b0 = (Byte)this.entityData.get(CLIMBING);
+      b0 = climbing ? (byte)(b0 | 1) : (byte)(b0 & -2);
       this.entityData.set(CLIMBING, b0);
    }
 
@@ -178,8 +173,8 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
       return this.isBesideClimbableBlock();
    }
 
-   @Override
-   protected PathNavigator createNavigation(World worldIn) {
+   @Nonnull
+   protected PathNavigator createNavigation(@Nonnull World worldIn) {
       return new PathNavigateClimberStatus(this, worldIn);
    }
 
@@ -192,8 +187,7 @@ public class EntityFlog extends EntityPPure implements EntityCutomAttack {
       return SoundEvents.ZOMBIE_STEP;
    }
 
-   @Override
-   protected void playStepSound(BlockPos pos, BlockState blockIn) {
+   protected void playStepSound(@Nonnull BlockPos pos, @Nonnull Block blockIn) {
       this.playSound(this.getStepSound(), 0.15F, 1.0F);
    }
 

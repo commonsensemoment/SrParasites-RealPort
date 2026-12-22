@@ -2,10 +2,12 @@ package com.example.scapeandrunparasites.entity.monster.infected;
 
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeNotGround;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanSwim;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPFeral;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected;
 import com.example.scapeandrunparasites.init.SRPEntities;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
@@ -33,17 +35,19 @@ import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.pathfinding.PathNavigator;
 import net.minecraft.pathfinding.SwimmerPathNavigator;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.IWorldReader;
 import net.minecraft.world.World;
 
-public class EntityInfSquid extends EntityPInfected implements EntityCanFly, EntityCutomAttack {
+public class EntityInfSquid extends EntityPInfected implements EntityCanSwim, EntityCutomAttack {
     protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityInfSquid.class, DataSerializers.BYTE);
 
     public EntityInfSquid(EntityType<? extends EntityInfSquid> type, World worldIn) {
@@ -72,7 +76,7 @@ public class EntityInfSquid extends EntityPInfected implements EntityCanFly, Ent
     @Override
     protected void registerGoals() {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(2, new EntityAIAttackMeleeNotGround(this, 4.0D, SRPConfig.primitiveFollow, 0.05D, false, 0));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeNotGround(this, (double)3.0F, SRPConfig.primitiveFollow, 0.05, false, 0, 1));
         this.goalSelector.addGoal(6, new AIMoveRandom());
     }
 
@@ -91,25 +95,31 @@ public class EntityInfSquid extends EntityPInfected implements EntityCanFly, Ent
         return new SwimmerPathNavigator(this, worldIn);
     }
 
-    @Override
-    public void aiStep() {
-        if (!this.isNoAi()) {
-            this.liquidLeap = 0;
-            super.aiStep();
-            this.setNoGravity(this.wasEyeInWater);
-            this.liquidLeap = 0;
-        }
-    }
+   public void aiStep() {
+      if (!this.isNoAi()) {
+         this.liquidLeap = 0;
+         super.aiStep();
+         this.setNoGravity(this.field_70171_ac);
+         this.liquidLeap = 0;
+      }
+   }
 
     @Override
     protected float getStandingEyeHeight(Pose poseIn, net.minecraft.entity.EntitySize sizeIn) {
         return this.getBbHeight() * 0.8F;
     }
 
-    @Override
-    public EntityPFeral getFeral() {
-        return null;
-    }
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.INFECTEDSQUID_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return SRPSounds.INFECTEDSQUID_HURT.get();
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.INFECTEDSQUID_DEATH.get();
+   }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
@@ -128,7 +138,7 @@ public class EntityInfSquid extends EntityPInfected implements EntityCanFly, Ent
 
     @Override
     public boolean checkSpawnRules(IWorld worldIn, SpawnReason spawnReasonIn) {
-        return true;
+      return this.level.getDifficulty() != Difficulty.PEACEFUL && SRPConfig.spawnDays <= (int)this.level.getGameTime();
     }
 
     @Override

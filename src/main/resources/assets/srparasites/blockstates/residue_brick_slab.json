@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/residue_brick_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/residue_brick_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/residue_brick_slab_double"
+    }
+  }
+}

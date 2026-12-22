@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " 2 ",
+    "1 1",
+    "111"
+  ],
+  "key": {
+    "1": {
+      "tag": "srparasites:block_glass"
+    },
+    "2": [
+      {
+        "tag": "srparasites:plank_wood"
+      },
+      {
+        "item": "srparasites:parasiteplank"
+      }
+    ]
+  },
+  "result": {
+    "item": "srparasites:parasitebush",
+    "count": 1
+  }
+}

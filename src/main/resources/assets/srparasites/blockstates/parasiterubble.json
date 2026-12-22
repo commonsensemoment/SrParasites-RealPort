@@ -152,6 +152,60 @@
         "model": "srparasites:block/parasiterubble_stonedebris",
         "y": 270
       }
+    ],
+    "variant=weathb": [
+      {
+        "model": "srparasites:block/parasiterubble_weathb"
+      }
+    ],
+    "variant=weathbs": [
+      {
+        "model": "srparasites:block/parasiterubble_weathbs"
+      }
+    ],
+    "variant=weathbc": [
+      {
+        "model": "srparasites:block/parasiterubble_weathbc"
+      }
+    ],
+    "variant=weathbcs": [
+      {
+        "model": "srparasites:block/parasiterubble_weathbcs"
+      }
+    ],
+    "variant=weathfs": [
+      {
+        "model": "srparasites:block/parasiterubble_weathfs"
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfs",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfs",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfs",
+        "y": 270
+      }
+    ],
+    "variant=weathfss": [
+      {
+        "model": "srparasites:block/parasiterubble_weathfss"
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfss",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfss",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/parasiterubble_weathfss",
+        "y": 270
+      }
     ]
   }
 }

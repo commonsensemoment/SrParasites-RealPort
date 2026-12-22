@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "srparasites:block/consumed_plank_slab_double"
+    },
+    "half=bottom,variant=default": {
+      "model": "srparasites:block/consumed_plank_slab_double"
+    },
+    "half=top,variant=default": {
+      "model": "srparasites:block/consumed_plank_slab_double"
+    }
+  }
+}

@@ -1,5 +1,8 @@
 package com.example.scapeandrunparasites.entity;
 
+import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPCosmical;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
@@ -30,11 +33,14 @@ import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.network.NetworkHooks;
 
 public class EntityToxicCloud extends Entity {
@@ -51,7 +57,8 @@ public class EntityToxicCloud extends Entity {
     private int reapplicationDelay = 20;
     private float radiusOnUse;
     private float radiusPerTick;
-    private LivingEntity owner;
+   private EntityParasiteBase owner;
+   public int effectParticles;
     private UUID ownerUUID;
 
     public EntityToxicCloud(EntityType<? extends EntityToxicCloud> type, World worldIn) {
@@ -182,7 +189,18 @@ public class EntityToxicCloud extends Entity {
                             int i2 = l1 >> 16 & 255;
                             int j2 = l1 >> 8 & 255;
                             int j1 = l1 & 255;
-                            this.level.addAlwaysVisibleParticle(iparticledata, this.getX() + (double) f8 * 2.0D, this.getY() + (double) (this.random.nextFloat() * this.getBbHeight()), this.getZ() + (double) f9 * 2.0D, (double) ((float) i2 / 255.0F), (double) ((float) j2 / 255.0F), (double) ((float) j1 / 255.0F));
+                     double d11 = this.getX() + (double)f8 * (double)1.0F;
+                     double d22 = this.getY() + (double)(this.random.nextFloat() * this.height);
+                     double d33 = this.getZ() + (double)f9 * (double)1.0F;
+                     double d44 = (double)((float)i2 / 255.0F);
+                     double d55 = (double)((float)j2 / 255.0F);
+                     double d66 = (double)((float)j1 / 255.0F);
+                     if (this.effectParticles == 1) {
+                        this.level.addAlwaysVisibleParticle(ParticleTypes.FLAME.func_179348_c(), d11, d22, d33, d44, d55, d66, new int[0]);
+                        this.spawnParticles(SRPEnumParticle.GCLOUD, 0, 0, 0, d11, d22 + (double)0.5F, d33, d44, d55, d66);
+                     } else {
+                        this.level.addAlwaysVisibleParticle(ParticleTypes.SPELL_MOB.func_179348_c(), d11, d22, d33, d44, d55, d66, new int[0]);
+                     }
                         } else {
                             this.level.addAlwaysVisibleParticle(iparticledata, this.getX() + (double) f8, this.getY() + (double) (this.random.nextFloat() * this.getBbHeight()), this.getZ() + (double) f9, (0.5D - this.random.nextDouble()) * 0.15D, 0.01D, (0.5D - this.random.nextDouble()) * 0.15D);
                         }
@@ -229,7 +247,18 @@ public class EntityToxicCloud extends Entity {
                     List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                     if (!list.isEmpty()) {
                         for (LivingEntity entitylivingbase : list) {
-                            if (!(entitylivingbase instanceof EntityParasiteBase) && !this.victims.containsKey(entitylivingbase) && entitylivingbase.isAffectedByPotions()) {
+                     boolean pb = entitylivingbase instanceof EntityParasiteBase;
+                     if (this.owner != null) {
+                        if (!pb) {
+                           this.owner.attackEntityAsMobMinimum(entitylivingbase, this.owner.getMiniDamage() / 2.0F);
+                        }
+
+                        if (!(entitylivingbase instanceof EntityPCosmical)) {
+                           entitylivingbase.hurt(DamageSource.field_188407_q, 10.0F);
+                        }
+                     }
+
+                     if (!pb && !this.reapplicationDelayMap.containsKey(entitylivingbase) && entitylivingbase.isAffectedByPotions()) {
                                 double d0 = entitylivingbase.getX() - this.getX();
                                 double d1 = entitylivingbase.getZ() - this.getZ();
                                 double d2 = d0 * d0 + d1 * d1;
@@ -267,20 +296,36 @@ public class EntityToxicCloud extends Entity {
     public void setWaitTime(int waitTimeIn) {
         this.waitTime = waitTimeIn;
     }
+
+   public void setOwner(@Nullable EntityParasiteBase ownerIn) {
+      this.owner = ownerIn;
+      this.ownerUniqueId = ownerIn == null ? null : ownerIn.getUUID();
+   }
     public void setOwner(@Nullable LivingEntity ownerIn) {
         this.owner = ownerIn;
         this.ownerUUID = ownerIn == null ? null : ownerIn.getUUID();
     }
-    @Nullable
-    public LivingEntity getOwner() {
-        if (this.owner == null && this.ownerUUID != null && this.level instanceof ServerWorld) {
-            Entity entity = ((ServerWorld) this.level).getEntity(this.ownerUUID);
-            if (entity instanceof LivingEntity) {
-                this.owner = (LivingEntity) entity;
-            }
-        }
-        return this.owner;
-    }
+
+   @Nullable
+   public EntityParasiteBase getOwner() {
+      if (this.owner == null && this.ownerUniqueId != null && this.level instanceof ServerWorld) {
+         Entity entity = ((ServerWorld)this.level).getEntity(this.ownerUniqueId);
+         if (entity instanceof EntityParasiteBase) {
+            this.owner = (EntityParasiteBase)entity;
+         }
+      }
+
+      return this.owner;
+   }
+
+   public void handleEntityEvent(byte id) {
+      if (id == 77) {
+         this.effectParticles = 1;
+      } else {
+         super.handleEntityEvent(id);
+      }
+
+   }
     @Override
     protected void readAdditionalSaveData(CompoundNBT compound) {
         this.tickCount = compound.getInt("Age");
@@ -344,6 +389,11 @@ public class EntityToxicCloud extends Entity {
             compound.put("Effects", listnbt);
         }
     }
+
+   @OnlyIn(Dist.CLIENT)
+   public void spawnParticles(SRPEnumParticle particleType, int r, int g, int b, double d0, double d1, double d2, double d3, double d4, double d5) {
+      ParticleSpawner.spawnParticle(particleType, d0, d1, d2, d3, d4, d5, r, g, b);
+   }
     @Override
     public void onSyncedDataUpdated(DataParameter<?> key) {
         if (DATA_RADIUS.equals(key) || DATA_HEIGHT.equals(key)) {

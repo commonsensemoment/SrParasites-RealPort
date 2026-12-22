@@ -11,7 +11,9 @@ import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import javax.annotation.Nonnull;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Pose;
@@ -51,15 +53,14 @@ public class EntityFerPig extends EntityPFeral {
         return SRPConfigMobs.infpigCanSpawnAssimilatedNat;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08D));
-        this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.5D, false, 0.0D, 13));
-        this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-        this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
-    }
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, (double)1.5F, false, (double)0.0F));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+      this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
+   }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return EntityParasiteBase.createDefaultParasiteAttributes()
@@ -70,6 +71,14 @@ public class EntityFerPig extends EntityPFeral {
                 .add(Attributes.ATTACK_DAMAGE, SRPAttributes.FERPIG_ATTACK_DAMAGE)
                 .add(Attributes.FOLLOW_RANGE, SRPConfig.feralFollow);
     }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag) {
+      }
+
+      return flag;
+   }
 
     @Override
     protected float getStandingEyeHeight(Pose poseIn, EntitySize sizeIn) {

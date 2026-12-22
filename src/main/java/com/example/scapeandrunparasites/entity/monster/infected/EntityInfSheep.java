@@ -16,21 +16,30 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.Hand;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -38,6 +47,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
     private static final DataParameter<Float> HEIGH = EntityDataManager.defineId(EntityInfSheep.class, DataSerializers.FLOAT);
     private static final DataParameter<Boolean> MELTING = EntityDataManager.defineId(EntityInfSheep.class, DataSerializers.BOOLEAN);
+   private static final DataParameter<Integer> TEX_VARIANT;
     private float aSize;
     private int sound;
 
@@ -83,12 +93,40 @@ public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
                 .add(Attributes.FOLLOW_RANGE, SRPConfig.infectedFollow);
     }
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HEIGH, 0.0F);
-        this.entityData.define(MELTING, false);
-    }
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(HEIGH, 0.0F);
+      this.entityData.define(MELTING, false);
+      this.entityData.define(TEX_VARIANT, 0);
+   }
+
+   public int getTextureVariant() {
+      return (Integer)this.entityData.get(TEX_VARIANT);
+   }
+
+   public void setTextureVariant(int v) {
+      if (v < 0) {
+         v = 0;
+      }
+
+      if (v > 2) {
+         v = 2;
+      }
+
+      this.entityData.set(TEX_VARIANT, v);
+   }
+
+   private void rollTextureVariantWeighted() {
+      float r = this.random.nextFloat();
+      if (r < 0.1F) {
+         this.setTextureVariant(2);
+      } else if (r < 0.4F) {
+         this.setTextureVariant(1);
+      } else {
+         this.setTextureVariant(0);
+      }
+
+   }
 
     @Override
     public EntitySize getDimensions(Pose poseIn) {
@@ -102,6 +140,16 @@ public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
         this.melting();
     }
 
+   @Nullable
+   public ILivingEntityData finalizeSpawn(DifficultyInstance difficulty, @Nullable ILivingEntityData livingdata) {
+      livingdata = super.finalizeSpawn(difficulty, livingdata);
+      if (!this.level.isClientSide) {
+         this.rollTextureVariantWeighted();
+      }
+
+      return livingdata;
+   }
+
     @Override
     protected void tickDeath() {
         super.tickDeath();
@@ -110,9 +158,22 @@ public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
         }
 
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFSHEEP_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_sheephead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_sheephead;1;1"}, 0, false, this.getCustomName());
         }
     }
+
+   public void addAdditionalSaveData(CompoundNBT compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putInt("TextureVariant", this.getTextureVariant());
+   }
+
+   public void readAdditionalSaveData(CompoundNBT compound) {
+      super.readAdditionalSaveData(compound);
+      if (compound.contains("TextureVariant", 3)) {
+         this.setTextureVariant(compound.getInt("TextureVariant"));
+      }
+
+   }
 
     @Override
     public void melt() {
@@ -189,7 +250,7 @@ public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.infsheepmob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.infsheepmob}, 0, false, this.getCustomName());
     }
 
     @Override
@@ -212,13 +273,64 @@ public class EntityInfSheep extends EntityPInfected implements EntityCanMelt {
         return SRPSounds.INFECTEDSHEEP_DEATH.get();
     }
 
-    @Override
-    public EntityPFeral getFeral() {
-        return new EntityFerSheep(this.level);
-    }
+   public EntityPFeral getFeral(World in) {
+      return new EntityFerSheep(in);
+   }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(SoundEvents.SHEEP_STEP, 0.15F, 1.0F);
     }
+
+   private void cycleTextureVariant() {
+      int v = this.getTextureVariant();
+      v = (v + 1) % 3;
+      this.setTextureVariant(v);
+   }
+
+   public boolean mobInteract(PlayerEntity player, Hand hand) {
+      ItemStack stack = player.getItemInHand(hand);
+      if (super.mobInteract(player, hand)) {
+         return true;
+      } else if (stack.isEmpty()) {
+         return false;
+      } else if (stack.getItem() != Items.BONE_MEAL) {
+         return false;
+      } else {
+         int desired = this.variantFromDyeMeta(stack.getDamageValue());
+         if (desired < 0) {
+            return false;
+         } else {
+            if (!this.level.isClientSide) {
+               int before = this.getTextureVariant();
+               if (before != desired) {
+                  this.setTextureVariant(desired);
+                  if (!player.abilities.instabuild) {
+                     stack.shrink(1);
+                  }
+               }
+            }
+
+            return true;
+         }
+      }
+   }
+
+   private int variantFromDyeMeta(int meta) {
+      if (meta == DyeColor.WHITE.func_176767_b()) {
+         return 0;
+      } else if (meta == DyeColor.GRAY.func_176767_b()) {
+         return 1;
+      } else if (meta == DyeColor.SILVER.func_176767_b()) {
+         return 1;
+      } else {
+         return meta == DyeColor.BLACK.func_176767_b() ? 2 : -1;
+      }
+   }
+
+   static {
+      HEIGH = EntityDataManager.defineId(EntityInfSheep.class, DataSerializers.FLOAT);
+      MELTING = EntityDataManager.defineId(EntityInfSheep.class, DataSerializers.BOOLEAN);
+      TEX_VARIANT = EntityDataManager.defineId(EntityInfSheep.class, DataSerializers.INT);
+   }
 }

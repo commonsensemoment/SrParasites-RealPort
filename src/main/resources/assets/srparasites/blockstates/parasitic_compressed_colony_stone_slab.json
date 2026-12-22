@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/parasitic_compressed_colony_stone_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/parasitic_compressed_colony_stone_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/parasitic_compressed_colony_stone_slab_double"
+    }
+  }
+}

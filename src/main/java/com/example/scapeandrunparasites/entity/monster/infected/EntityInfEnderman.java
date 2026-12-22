@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.infected;
 
+import com.example.scapeandrunparasites.entity.EntityHitbox;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
 import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanMelt;
@@ -16,9 +17,11 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FlowingFluidBlock;
@@ -41,6 +44,8 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.particles.ParticleTypes;
+import net.minecraft.potion.EffectInstance;
+import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IndirectEntityDamageSource;
 import net.minecraft.util.SoundEvent;
@@ -58,6 +63,8 @@ public class EntityInfEnderman extends EntityPInfected {
     private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.15D, AttributeModifier.Operation.ADDITION);
     private static final DataParameter<Boolean> SCREAMING = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> CRAWLING = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.BOOLEAN);
+   private static final DataParameter<Integer> TEXTURE_VARIANT;
+   private static final DataParameter<Boolean> ARIRAL;
     private int lastCreepySound;
     private int targetChangeTime;
     private double targetX;
@@ -68,17 +75,21 @@ public class EntityInfEnderman extends EntityPInfected {
     private int toTeleCool;
     private int spotCool;
     private String tpPlayerName;
+   private EntityHitbox head;
+   private int waterHurtCooldown = 0;
 
-    public EntityInfEnderman(EntityType<? extends EntityInfEnderman> type, World worldIn) {
-        super(type, worldIn);
-        this.canModRender = 0;
-        this.type = 14;
-        this.goalSelector.removeGoal(this.folow);
-        this.killcount = -10.0D;
-        this.maxUpStep = 1.0F;
-        this.ally = 0;
-        this.tpPlayerName = null;
-    }
+   public EntityInfEnderman(EntityType<? extends EntityInfEnderman> type, World worldIn) {
+      super(type, worldIn);
+      this.canModRender = 0;
+      this.type = 14;
+      this.goalSelector.removeGoal(this.folow);
+      this.killcount = (double)-10.0F;
+      this.maxUpStep = 1.0F;
+      this.ally = 0;
+      this.tpPlayerName = null;
+      this.head = new EntityHitbox(this, 0.0F, 0.0F, 2.3F, 0.6F, 0.6F, 1.25F);
+      this.hitboxes = new EntityHitbox[]{this.head};
+   }
 
     public EntityInfEnderman(World worldIn) {
         this(SRPEntities.INF_ENDERMAN.get(), worldIn);
@@ -117,45 +128,56 @@ public class EntityInfEnderman extends EntityPInfected {
         return this.isCrawling() ? EntitySize.scalable(0.95F, 1.25F) : EntitySize.scalable(0.6F, 2.9F);
     }
 
-    @Override
-    public void setTarget(@Nullable LivingEntity entitylivingbaseIn) {
-        boolean flag = this.getTarget() == null;
-        super.setTarget(entitylivingbaseIn);
-        ModifiableAttributeInstance iattributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (entitylivingbaseIn == null) {
-            this.targetChangeTime = 0;
-            this.entityData.set(SCREAMING, false);
-            if (iattributeinstance != null) {
-                iattributeinstance.removeModifier(ATTACKING_SPEED_BOOST);
+   public void setTarget(@Nullable LivingEntity entitylivingbaseIn) {
+      boolean flag = this.getTarget() == null;
+      super.setTarget(entitylivingbaseIn);
+      ModifiableAttributeInstance iattributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
+      if (entitylivingbaseIn == null) {
+         this.targetChangeTime = 0;
+         this.entityData.set(SCREAMING, false);
+         iattributeinstance.removeModifier(ATTACKING_SPEED_BOOST);
+      } else {
+         this.targetChangeTime = this.tickCount;
+         this.entityData.set(SCREAMING, true);
+         if (flag) {
+            this.spotCool = SRPConfigMobs.infendermansaw;
+            if (entitylivingbaseIn instanceof PlayerEntity) {
+               if (this.tpPlayerName != null) {
+                  if (!this.tpPlayerName.equals(entitylivingbaseIn.getString())) {
+                     this.tpPlayerName = entitylivingbaseIn.getString();
+                     this.level.playSound((PlayerEntity)null, entitylivingbaseIn.xo, entitylivingbaseIn.yo, entitylivingbaseIn.zo, SRPSounds.INFECTEDENDERMAN_PORTAL.get(), this.getSoundSource(), 0.3F, 1.0F);
+                  }
+               } else {
+                  this.tpPlayerName = entitylivingbaseIn.getString();
+                  this.level.playSound((PlayerEntity)null, entitylivingbaseIn.xo, entitylivingbaseIn.yo, entitylivingbaseIn.zo, SRPSounds.INFECTEDENDERMAN_PORTAL.get(), this.getSoundSource(), 0.3F, 1.0F);
+               }
+            } else {
+               this.tpPlayerName = null;
             }
-        } else {
-            this.targetChangeTime = this.tickCount;
-            this.entityData.set(SCREAMING, true);
-            if (flag) {
-                this.spotCool = SRPConfigMobs.infendermansaw;
-                if (entitylivingbaseIn instanceof PlayerEntity) {
-                    String pname = entitylivingbaseIn.getName().getString();
-                    if (this.tpPlayerName == null || !this.tpPlayerName.equals(pname)) {
-                        this.tpPlayerName = pname;
-                        this.level.playSound((PlayerEntity) null, entitylivingbaseIn.xo, entitylivingbaseIn.yo, entitylivingbaseIn.zo, SRPSounds.INFECTEDENDERMAN_PORTAL.get(), this.getSoundSource(), 0.3F, 1.0F);
-                    }
-                } else {
-                    this.tpPlayerName = null;
-                }
-            }
+         }
 
-            if (iattributeinstance != null && !iattributeinstance.hasModifier(ATTACKING_SPEED_BOOST)) {
-                iattributeinstance.addTransientModifier(ATTACKING_SPEED_BOOST);
-            }
-        }
-    }
+         if (!iattributeinstance.hasModifier(ATTACKING_SPEED_BOOST)) {
+            iattributeinstance.addTransientModifier(ATTACKING_SPEED_BOOST);
+         }
+      }
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SCREAMING, false);
-        this.entityData.define(CRAWLING, false);
-    }
+   }
+
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(TEXTURE_VARIANT, 0);
+      this.entityData.define(SCREAMING, false);
+      this.entityData.define(CRAWLING, false);
+      this.entityData.define(ARIRAL, false);
+   }
+
+   public int getTextureVariant() {
+      return (Integer)this.entityData.get(TEXTURE_VARIANT);
+   }
+
+   public void setTextureVariant(int variant) {
+      this.entityData.set(TEXTURE_VARIANT, variant);
+   }
 
     public void playEndermanSound() {
         if (this.tickCount >= this.lastCreepySound + 400) {
@@ -181,8 +203,20 @@ public class EntityInfEnderman extends EntityPInfected {
             for (int i = 0; 2 > i; ++i) {
                 this.level.addParticle(ParticleTypes.PORTAL, this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), this.getY() + this.random.nextDouble() * (double) this.getBbHeight() - 0.25D, this.getZ() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), (this.random.nextDouble() - 0.5D) * 2.0D, -this.random.nextDouble(), (this.random.nextDouble() - 0.5D) * 2.0D);
             }
-        } else if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > 4.0D && this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
+      } else {
+         if (SRPConfigMobs.infendermanWaterDamageEnabled && this.isInWater()) {
+            if (this.waterHurtCooldown-- <= 0) {
+               this.hurt(DamageSource.DROWN, 2.0F);
+               this.waterHurtCooldown = 20;
+               this.addEffect(new EffectInstance(Effects.WEAKNESS, 20, 1, false, true));
+            }
+         } else {
+            this.waterHurtCooldown = 0;
+         }
+
+         if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > Math.pow(SRPAttributes.INFENDERMAN_TP_DIST / (double)2.0F, (double)2.0F) && this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
             this.teleportRandomly();
+         }
         }
 
         if (!this.level.isClientSide) {
@@ -207,6 +241,17 @@ public class EntityInfEnderman extends EntityPInfected {
 
         this.jumping = false;
     }
+
+   public void updateHitboxes() {
+      super.updateHitboxes();
+      if (this.head != null) {
+         boolean isCrawling = this.isCrawling();
+         this.head.setRadius(isCrawling ? 0.9F : 0.0F);
+         this.head.setAngle(isCrawling ? 1.6F : 0.0F);
+         this.head.setPos(this.head.getX(), this.head.getY() - (double)(isCrawling ? 1.625F : 0.0F), this.head.getZ());
+      }
+
+   }
 
     protected boolean teleportAllies() {
         if (0 >= this.ally && SRPConfigMobs.infendermanteleally && 0 >= this.toTeleCool && 0 >= this.spotCool) {
@@ -287,16 +332,17 @@ public class EntityInfEnderman extends EntityPInfected {
             this.toTeleCool = SRPConfigMobs.infendermanallyCool;
         }
     }
-    protected boolean teleportRandomly() {
-        if (this.spotCool > 0) {
-            return false;
-        } else {
-            double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * 64.0D;
-            double d1 = this.getY() + (double) (this.random.nextInt(64) - 32);
-            double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * 64.0D;
-            return this.getTarget() != null && 100.0D > this.getTarget().distanceToSqr(d0, d1, d2) ? false : this.teleport(d0, d1, d2);
-        }
-    }
+
+   protected boolean teleportRandomly() {
+      if (this.spotCool > 0) {
+         return false;
+      } else {
+         double d0 = this.getX() + (this.random.nextDouble() - (double)0.5F) * (double)64.0F;
+         double d1 = this.getY() + (double)(this.random.nextInt(64) - 32);
+         double d2 = this.getZ() + (this.random.nextDouble() - (double)0.5F) * (double)64.0F;
+         return this.getTarget() != null && this.getTarget().distanceToSqr(d0, d1, d2) < Math.pow(SRPAttributes.INFENDERMAN_TP_DIST, (double)2.0F) ? false : this.teleportTo(d0, d1, d2);
+      }
+   }
     protected boolean teleportToEntity(Entity in, double dis) {
         double d1 = in.getX() + (this.random.nextDouble() - 0.5D) * dis;
         double d2 = in.getY() + (double) (this.random.nextInt(16) - 8) * dis;
@@ -397,42 +443,59 @@ public class EntityInfEnderman extends EntityPInfected {
     protected void tickDeath() {
         super.tickDeath();
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFENDERMAN_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_endermanhead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_endermanhead;1;1"}, 0, false, this.getCustomName());
         }
     }
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        this.spotCool = 0;
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        } else if (source instanceof IndirectEntityDamageSource) {
-            for (int i = 0; 64 > i; ++i) {
-                if (this.teleportRandomly()) {
-                    return true;
-                }
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      this.spotCool = 0;
+      if (this.isInvulnerableTo(source)) {
+         return false;
+      } else if (source instanceof IndirectEntityDamageSource) {
+         for(int i = 0; i < 64; ++i) {
+            if (this.teleportRandomly()) {
+               return true;
             }
-            return false;
-        } else {
-            boolean flag = super.hurt(source, amount);
-            if (source.isBypassArmor() && this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
-                this.teleportRandomly();
-            }
-            return flag;
-        }
-    }
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag) {
-            if ((double) SRPConfig.infectedBleedingChance > this.random.nextDouble() && entityIn instanceof LivingEntity) {
-                SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
-            }
-            if (this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
-                this.teleportRandomly();
-            }
-        }
-        return flag;
-    }
+         }
+
+         return false;
+      } else {
+         boolean flag = super.hurt(source, amount);
+         if (source.isBypassArmor() && this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
+            this.teleportRandomly();
+         }
+
+         return flag;
+      }
+   }
+
+   public void cycleManualVariant() {
+      if (this.isAriral()) {
+         this.setAriral(false);
+         this.setTextureVariant(0);
+      } else if (this.getTextureVariant() == 0) {
+         this.setTextureVariant(1);
+         this.setAriral(false);
+      } else {
+         this.setTextureVariant(0);
+         this.setAriral(true);
+      }
+   }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag) {
+         if (this.random.nextDouble() < (double)SRPConfig.infectedBleedingChance && entityIn instanceof LivingEntity) {
+            SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
+         }
+
+         if (this.random.nextInt(SRPConfigMobs.infendermantelefreq) == 0 && !this.teleportAllies()) {
+            this.teleportRandomly();
+         }
+      }
+
+      return flag;
+   }
     @Override
     public void killed(net.minecraft.world.server.ServerWorld world, LivingEntity entityLivingIn) {
         super.killed(world, entityLivingIn);
@@ -467,22 +530,31 @@ public class EntityInfEnderman extends EntityPInfected {
     protected SoundEvent getStepSound() {
         return SoundEvents.ZOMBIE_VILLAGER_STEP;
     }
-    @Override
-    public EntityPFeral getFeral() {
-        return new EntityFerEnderman(this.level);
-    }
+
+   public EntityPFeral getFeral(World in) {
+      return new EntityFerEnderman(in);
+   }
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
     }
-    @Override
-    public void addAdditionalSaveData(CompoundNBT compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("thiscancrawl", this.isCrawling());
-    }
+
+   public void addAdditionalSaveData(CompoundNBT compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putInt("SRPTextureVariant", this.getTextureVariant());
+      compound.putBoolean("thiscancrawl", this.isCrawling());
+      compound.putBoolean("SRPAriral", this.isAriral());
+   }
     @Override
     public void readAdditionalSaveData(CompoundNBT compound) {
         super.readAdditionalSaveData(compound);
+      if (compound.contains("SRPAriral")) {
+         this.setAriral(compound.getBoolean("SRPAriral"));
+      }
+
+      if (compound.contains("SRPTextureVariant")) {
+         this.setTextureVariant(compound.getInt("SRPTextureVariant"));
+      }
         if (compound.contains("thiscancrawl", 99)) {
             this.setCrawling(compound.getBoolean("thiscancrawl"));
         }
@@ -490,10 +562,27 @@ public class EntityInfEnderman extends EntityPInfected {
     @Nullable
     @Override
     public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficulty, SpawnReason reason, @Nullable ILivingEntityData livingdata, @Nullable CompoundNBT dataTag) {
-        ILivingEntityData floo = super.finalizeSpawn(worldIn, difficulty, reason, livingdata, dataTag);
+      livingdata = super.finalizeSpawn(difficulty, livingdata);
+      this.setTextureVariant(this.random.nextBoolean() ? 1 : 0);
         if (SRPConfig.variantChance > this.random.nextDouble() || this.phaseCreated >= SRPConfigSystems.evolutionParasiteAlwaysVariant) {
             this.setCrawling(true);
         }
-        return floo;
+      return livingdata;
     }
+
+   public boolean isAriral() {
+      return (Boolean)this.entityData.get(ARIRAL);
+   }
+
+   public void setAriral(boolean value) {
+      this.entityData.set(ARIRAL, value);
+   }
+
+   static {
+      ATTACKING_SPEED_BOOST = (new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", (double)0.15F, 0)).func_111168_a(false);
+      SCREAMING = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.BOOLEAN);
+      CRAWLING = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.BOOLEAN);
+      TEXTURE_VARIANT = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.INT);
+      ARIRAL = EntityDataManager.defineId(EntityInfEnderman.class, DataSerializers.BOOLEAN);
+   }
 }

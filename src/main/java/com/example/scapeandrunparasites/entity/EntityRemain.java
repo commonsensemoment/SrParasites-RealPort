@@ -1,21 +1,30 @@
 package com.example.scapeandrunparasites.entity;
 
+import com.example.scapeandrunparasites.block.BlockGore;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.IPacket;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
@@ -45,13 +54,38 @@ public class EntityRemain extends Entity {
     public void tick() {
         super.tick();
         if (!this.level.isClientSide) {
-            if (this.tickCount % 20 == 0 && (this.level.getBlockState(this.blockPosition()).getBlock() != SRPBlocks.Gore.get() || this.parasite == null)) {
+         if (this.tickCount % 20 == 0) {
+            if (!(this.level.getBlockState(this.blockPosition()).getBlock() instanceof BlockGore) || this.parasite == null) {
                 this.remove();
+            }
+
+            if (!this.getActive() && SRPConfigSystems.disloGiveBodies && SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 20) >= 1) {
+               this.setPlus(SRPConfigMobs.canraadaptedremainplus);
+               this.setHealth(SRPConfigMobs.canraadaptedremainhealth);
+            }
             }
 
             if (this.active) {
                 this.count += this.plus;
                 if (this.count > this.goal) {
+               List<Entity> serverList = this.level.field_72996_f;
+               int count = 0;
+
+               for(int x = 0; x < serverList.size(); ++x) {
+                  if (serverList.get(x) instanceof EntityParasiteBase) {
+                     ++count;
+                  }
+
+                  if (count > SRPConfig.worldMobCap) {
+                     this.count = 0;
+                     return;
+                  }
+               }
+                  return;
+               }
+
+               if (!out.level.noCollision(out, out.getBoundingBox()).isEmpty()) {
+                  out.remove();
                     EntityType<?> paraType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(this.parasite));
                     Entity created = paraType != null ? paraType.create(this.level) : null;
                     if (!(created instanceof EntityParasiteBase)) {
@@ -65,6 +99,7 @@ public class EntityRemain extends Entity {
                     }
                     out.setSkin(this.skin);
                     out.setHealth(out.getMaxHealth() * this.health);
+               this.level.playSound((PlayerEntity)null, this.blockPosition(), SRPSounds.RESURRECT.get(), SoundCategory.HOSTILE, 1.0F, 1.0F);
                     this.level.addFreshEntity(out);
                     out.particleStatus((byte) 7);
                     out.addEffect(new EffectInstance(SRPPotions.DEBAR_E.get(), 400, 0, false, false));

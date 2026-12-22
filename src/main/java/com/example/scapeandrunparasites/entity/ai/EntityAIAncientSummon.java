@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.entity.ai;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 
@@ -40,43 +41,43 @@ public class EntityAIAncientSummon extends Goal {
         this.limit = 0;
     }
 
-    @Override
-    public void tick() {
-        if (this.attacking >= 1) {
-            ++this.attacking;
-            if (this.attacking == 2) {
-                this.parentEntity.playSound(SRPSounds.ANCIENT_POD.get(), 5.0F, 1.0F);
-            }
+   public void tick() {
+      if (this.attacking >= 1) {
+         ++this.attacking;
+         if (this.attacking == 2) {
+            this.parentEntity.playSound(SRPSounds.ANCIENT_POD.get(), 5.0F, 1.0F);
+         }
 
-            if (this.attacking % 20 == 0 && this.attacking >= 40 && ParasiteEventEntity.SummonM(this.parentEntity, this.sMobs, 10, this.targetX, this.targetY, this.targetZ, this.parentEntity.getTarget(), true)) {
-                ++this.limit;
-            }
+         if (this.attacking % 20 == 0 && this.attacking >= 40 && ParasiteSummon.SummonM(this.parentEntity, this.sMobs, 10, this.targetX, this.targetY, this.targetZ, this.parentEntity.getTarget(), true)) {
+            ++this.limit;
+         }
 
-            if (this.limit >= this.sLimit) {
-                this.attacking = 0;
-                this.attackTimer = 0;
-                this.limit = 0;
-            }
-        } else if (this.parentEntity.getTarget() == null) {
+         if (this.limit >= this.sLimit) {
+            this.attacking = 0;
             this.attackTimer = 0;
-        } else if (!this.parentEntity.getTarget().isAlive()) {
-            this.attackTimer = 0;
-        } else {
-            LivingEntity entitylivingbase = this.parentEntity.getTarget();
-            if (this.parentEntity.canSee(entitylivingbase) && 2500.0D > this.parentEntity.distanceToSqr(entitylivingbase)) {
-                if (entitylivingbase.isOnGround() || this.parentEntity.level.random.nextBoolean()) {
-                    ++this.attackTimer;
-                }
-
-                if (this.attackTimer >= this.sCooldown && this.attacking == 0) {
-                    ++this.attacking;
-                    this.targetX = entitylivingbase.getX();
-                    this.targetY = this.parentEntity.getY() + 25.0D;
-                    this.targetZ = entitylivingbase.getZ();
-                }
-            } else {
-                this.attackTimer = 0;
+            this.limit = 0;
+         }
+      } else if (this.parentEntity.getTarget() == null) {
+         this.attackTimer = 0;
+      } else if (this.parentEntity.getTarget().removed) {
+         this.attackTimer = 0;
+      } else {
+         LivingEntity entitylivingbase = this.parentEntity.getTarget();
+         if (this.parentEntity.canSee(entitylivingbase) && this.parentEntity.distanceToSqr(entitylivingbase) < (double)2500.0F) {
+            if (entitylivingbase.onGround || this.parentEntity.level.random.nextBoolean()) {
+               ++this.attackTimer;
             }
-        }
-    }
+
+            if (this.attackTimer >= this.sCooldown && this.attacking == 0) {
+               ++this.attacking;
+               this.targetX = entitylivingbase.getX();
+               this.targetY = this.parentEntity.getY() + (double)25.0F;
+               this.targetZ = entitylivingbase.getZ();
+            }
+         } else {
+            this.attackTimer = 0;
+         }
+      }
+
+   }
 }

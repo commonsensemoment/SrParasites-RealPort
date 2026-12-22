@@ -1,7 +1,9 @@
 package com.example.scapeandrunparasites.entity.projectile;
 
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanPullMobs;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.adapted.EntityRanracAdapted;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityLeer;
 import com.example.scapeandrunparasites.entity.monster.primitive.EntityRanrac;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
@@ -19,7 +21,6 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 
 public class EntityProjectilePullball extends EntitySRPProjectile {
-    private byte type;
 
     public EntityProjectilePullball(EntityType<? extends EntityProjectilePullball> type, World worldIn) {
         super(type, worldIn);
@@ -28,6 +29,12 @@ public class EntityProjectilePullball extends EntitySRPProjectile {
     public EntityProjectilePullball(World worldIn) {
         this(SRPEntities.PULLING_BALL.get(), worldIn);
     }
+
+   public EntityProjectilePullball(World worldIn, EntityParasiteBase shooter, double accelX, double accelY, double accelZ) {
+      super(worldIn, shooter, accelX, accelY, accelZ);
+      this.refreshDimensions(0.3F, 0.3F);
+      this.spider = (EntityCanPullMobs)shooter;
+   }
 
     public EntityProjectilePullball(World worldIn, LivingEntity shooter, double accelX, double accelY, double accelZ, byte t) {
         super(SRPEntities.PULLING_BALL.get(), worldIn, shooter, accelX, accelY, accelZ);
@@ -49,33 +56,38 @@ public class EntityProjectilePullball extends EntitySRPProjectile {
         }
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.tickCount == 5) {
-            switch (this.type) {
-                case 1:
-                    this.xPower *= 2.0D;
-                    this.zPower *= 2.0D;
-                    break;
-                case 2:
-                    this.xPower *= 4.0D;
-                    this.zPower *= 4.0D;
-                    break;
-            }
-        }
+   public void tick() {
+      super.tick();
+      if (!this.level.isClientSide) {
+         if (this.tickCount == 5) {
+            this.xPower *= (double)this.spider.getAcceleration();
+            this.zPower *= (double)this.spider.getAcceleration();
+         }
 
-        if (!this.level.isClientSide) {
-            switch (this.type) {
-                case 1:
-                    this.pRanrac();
-                    break;
-                case 2:
-                    this.aRanrac();
-                    break;
+         if (this.field_70235_a == null) {
+            this.remove();
+            return;
+         }
+
+         if (this.spider.hasTargetedEntity() && !(this.field_70235_a instanceof EntityLeer)) {
+            this.remove();
+            return;
+         }
+
+         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)2.0F);
+
+         for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+            if (!(mob instanceof EntityParasiteBase) && this.field_70235_a.canSee(mob) && this.spider.checkAttackTarget(mob) && mob.isAlive()) {
+               this.spider.setPStatus(3);
+               this.spider.setPullingMobEffects(mob);
+               this.spider.setTargetedEntity(mob.getId());
+               this.spider.resetPullSkill();
+               this.remove();
             }
-        }
-    }
+         }
+      }
+
+   }
 
     private void pRanrac() {
         Entity owner = this.getOwner();
@@ -149,5 +161,6 @@ public class EntityProjectilePullball extends EntitySRPProjectile {
             }
         }
     }
+   private EntityCanPullMobs spider;
 }
 

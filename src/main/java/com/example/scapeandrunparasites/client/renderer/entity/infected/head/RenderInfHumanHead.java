@@ -1,13 +1,14 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected.head;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.head.ModelInfHumanHead;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.head.EntityInfHumanHead;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
-public class RenderInfHumanHead extends MobRenderer<EntityInfHumanHead, ModelInfHumanHead> {
+public class RenderInfHumanHead extends RenderSRP<EntityInfHumanHead> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/humanh.png");
     public static final ResourceLocation TEXTURE1 = new ResourceLocation("srparasites:textures/entity/monster/humanh1.png");
     public static final ResourceLocation TEXTURE2 = new ResourceLocation("srparasites:textures/entity/monster/humanh2.png");

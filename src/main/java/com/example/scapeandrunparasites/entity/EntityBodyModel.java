@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.entity;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import net.minecraft.entity.EntityType;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
@@ -58,11 +59,24 @@ public class EntityBodyModel extends EntityBody {
     }
 
     public byte getSkin() {
-        return this.parent != null ? (byte) this.parent.getSkin() : this.entityData.get(SKIN);
+      return (Byte)this.entityData.get(SKIN);
     }
 
     public void setSkin(int texture) {
         this.entityData.set(SKIN, (byte) texture);
     }
+
+   public void addAdditionalSaveData(CompoundNBT compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putInt("entityboduskin", this.getSkin());
+   }
+
+   public void readAdditionalSaveData(CompoundNBT compound) {
+      super.readAdditionalSaveData(compound);
+      if (compound.contains("entityboduskin", 99)) {
+         this.setSkin(compound.getInt("beckonlifeleft"));
+      }
+
+   }
 }
 

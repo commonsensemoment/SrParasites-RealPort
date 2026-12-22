@@ -6,6 +6,7 @@ import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanSummon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
@@ -50,7 +51,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 
-public class EntityAlafha extends EntityPPure implements EntityBodyParts, EntityCutomAttack, EntityCanShoot {
+public class EntityAlafha extends EntityPPure implements EntityBodyParts, EntityCutomAttack, EntityCanShoot, EntityCanFly {
    private EntityBody head;
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityAlafha.class, DataSerializers.BYTE);
 

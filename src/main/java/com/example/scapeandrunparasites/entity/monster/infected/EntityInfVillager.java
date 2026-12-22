@@ -20,6 +20,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -160,7 +161,7 @@ public class EntityInfVillager extends EntityPInfected implements EntityCanMelt 
     }
 
     @Override
-    public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
         boolean flag = super.doHurtTarget(entityIn);
         if (flag && (double) SRPConfig.infectedBleedingChance > this.random.nextDouble() && entityIn instanceof LivingEntity) {
             SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
@@ -261,10 +262,10 @@ public class EntityInfVillager extends EntityPInfected implements EntityCanMelt 
     protected SoundEvent getStepSound() {
         return SoundEvents.ZOMBIE_VILLAGER_STEP;
     }
-    @Override
-    public EntityPFeral getFeral() {
-        return new EntityFerVillager(this.level);
-    }
+
+   public EntityPFeral getFeral(World in) {
+      return new EntityFerVillager(in);
+   }
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);

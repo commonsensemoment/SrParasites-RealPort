@@ -1,29 +1,24 @@
 package com.example.scapeandrunparasites.potion;
 
 import com.example.scapeandrunparasites.SRPMain;
-import com.example.scapeandrunparasites.init.SRPPotions;
-import com.example.scapeandrunparasites.entity.EntityParasiticScent;
-import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
-import com.example.scapeandrunparasites.util.ParasiteEventEntity;
-import com.example.scapeandrunparasites.world.SRPSaveData;
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.EntityParasiticScent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
+import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.network.SRPPacketParticle;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
-import net.minecraft.entity.Entity;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.fml.network.PacketDistributor;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractGui;
 import net.minecraft.client.gui.DisplayEffectsScreen;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -40,12 +35,21 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Explosion;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.network.PacketDistributor;
 
 public class SRPEffectBase extends Effect {
     private final ResourceLocation icon;
+   private static final boolean SHOW_RAGE_PARTICLES_SELF = true;
+   private static final boolean SHOW_BLOOD_PARTICLES_SELF = true;
+    public SRPEffectBase(String name, boolean isBad, int color, int iconX, int iconY) {
+        this(name, isBad ? EffectType.HARMFUL : EffectType.BENEFICIAL, color);
+    }
+
 
     public SRPEffectBase(String name, EffectType typeIn, int liquidColorIn) {
         super(typeIn, liquidColorIn);
@@ -57,61 +61,126 @@ public class SRPEffectBase extends Effect {
         return new ArrayList<>();
     }
 
-    @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-        if (this != SRPPotions.BLEED_E.get()
-                && this != SRPPotions.EPEL_E.get()
-                && this != SRPPotions.DLER_E.get()
-                && this != SRPPotions.CORRO_E.get()
-                && this != SRPPotions.FOSTER_E.get()) {
+   public boolean isDurationEffectTick(int duration, int amplifier) {
+      if (this != SRPPotions.BLEED_E.get() && this != SRPPotions.EPEL_E.get() && this != SRPPotions.DLER_E.get() && this != SRPPotions.CORRO_E.get() && this != SRPPotions.FOSTER_E.get() && this != SRPPotions.CONTA_E) {
+         return true;
+      } else {
+         int j = 25 >> amplifier;
+         if (j > 0) {
+            return duration % j == 0;
+         } else {
             return true;
-        }
-        int j = 25 >> amplifier;
-        return j <= 0 || duration % j == 0;
-    }
+         }
+      }
+   }
 
-    @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (this == SRPPotions.BLEED_E.get()) {
-            if (entity.level.isClientSide) return;
-            float damage = entity.getMaxHealth() * SRPConfigSystems.bleedingDamage;
-            if (entity.getX() != entity.xo || entity.getZ() != entity.zo) {
-                damage *= (float) (amplifier + 1);
+   public void applyEffectTick(LivingEntity entity, int amplifier) {
+      if (!entity.level.isClientSide) {
+         if (this == SRPPotions.RAGE_E.get()) {
+            for(int i = 0; i <= 3; ++i) {
+               if (entity.level.random.nextFloat() < 0.1F) {
+                  this.sendParticle(entity, (byte)12, true);
+               }
             }
-            damage = Math.min(damage, SRPConfigSystems.bleedingDamageCap);
-            entity.hurt(DamageSource.MAGIC, damage);
-        } else if (this == SRPPotions.CORRO_E.get()) {
-            if (entity.level.isClientSide) return;
-            this.effectCORRO(entity);
-        } else if (this == SRPPotions.COTH_E.get()) {
-            if (entity.level.isClientSide) return;
-            this.effectCOTH(entity);
-        } else if (this == SRPPotions.RAGE_E.get()) {
-            if (entity.level.isClientSide) {
-                for (int i = 0; i <= 3; ++i) {
-                    double d0 = entity.getRandom().nextGaussian() * 0.02D;
-                    double d1 = entity.getRandom().nextGaussian() * 0.02D;
-                    double d2 = entity.getRandom().nextGaussian() * 0.02D;
-                    ParticleSpawner.spawnParticle(
-                            SRPEnumParticle.GCLOUD,
-                            entity.getRandomX(1.0D),
-                            entity.getRandomY() + 0.5D,
-                            entity.getRandomZ(1.0D),
-                            d0, d1, d2, 0, 0, 0
-                    );
-                }
+
+            if (entity.level.random.nextFloat() < 0.8F) {
+               this.sendParticle(entity, (byte)2, true);
             }
-        } else if (this == SRPPotions.PREY_E.get()) {
-            if (entity.level.isClientSide) return;
-            this.effectPrey(entity);
-        } else if (this == SRPPotions.DLER_E.get()) {
-            if (entity.level.isClientSide) return;
-            this.effectNeedler(entity, amplifier);
-        } else if (this == SRPPotions.FOSTER_E.get()) {
-            if (entity.level.isClientSide) return;
-            this.effectFoster(entity);
-        }
-    }
+         }
+
+         if (this == SRPPotions.BLEED_E.get()) {
+            for(int i = 0; i <= 3; ++i) {
+               if (entity.level.random.nextFloat() < 0.8F) {
+                  this.sendParticle(entity, (byte)13, true);
+               }
+            }
+         }
+
+         if (this == SRPPotions.INDEAF_E) {
+            entity.xd = (double)0.0F;
+            entity.zd = (double)0.0F;
+            if (entity instanceof PlayerEntity) {
+               PlayerEntity player = (PlayerEntity)entity;
+               player.field_191988_bg = 0.0F;
+               player.xxa = 0.0F;
+            }
+         } else if (this == SRPPotions.EFFECTPOS_E) {
+            this.effectEffectPos(entity, amplifier);
+         } else if (this == SRPPotions.EFFECTNEG_E) {
+            this.effectEffectNeg(entity, amplifier);
+         }
+      }
+
+   }
+
+   private void sendParticle(LivingEntity entity, byte type, boolean showForSelf) {
+      SRPPacketParticle packet = new SRPPacketParticle(entity.getX(), entity.getY(), entity.getZ(), entity.orbHeight, entity.height, type);
+      SRPMain.network.sendToAllTracking(packet, entity);
+      if (showForSelf && entity instanceof ServerPlayerEntity) {
+         SRPMain.network.sendTo(packet, (ServerPlayerEntity)entity);
+      }
+
+   }
+
+   protected void InfectNearby(LivingEntity entity, int range) {
+      if (SRPConfigSystems.cothAura > 0) {
+         if (!entity.hasEffect(SRPPotions.EPEL_E.get())) {
+            if (entity instanceof PlayerEntity) {
+               PlayerEntity player = (PlayerEntity)entity;
+               if (player.abilities.instabuild) {
+                  return;
+               }
+            }
+
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(entity.getX(), entity.getY(), entity.getZ(), entity.getX() + (double)1.0F, entity.getY() + (double)1.0F, entity.getZ() + (double)1.0F)).inflate((double)range);
+
+            for(LivingEntity mob : entity.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+               if (entity.canSee(mob) && mob != entity && !mob.hasEffect(SRPPotions.COTH_E.get()) && !mob.hasEffect(SRPPotions.EPEL_E.get())) {
+                  mob.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 4800, 0, false, false));
+               }
+            }
+
+         }
+      }
+   }
+
+   protected BlockPos getRandomPosInCircle(Random rand, BlockPos center, double radius) {
+      double theta = rand.nextDouble() * (double)2.0F * Math.PI;
+      double r = Math.sqrt(rand.nextDouble()) * radius;
+      int dx = (int)Math.floor(Math.cos(theta) * r);
+      int dz = (int)Math.floor(Math.sin(theta) * r);
+      return center.offset(dx, 0, dz);
+   }
+
+   protected void effectEffectPos(LivingEntity entity, int amplifier) {
+      if (entity.tickCount % 20 == 0) {
+         for(EffectInstance pe : entity.func_70651_bq()) {
+            Effect p = pe.getEffect();
+            if (!p.func_76398_f()) {
+               entity.hurt(DamageSource.MAGIC, 0.5F * (float)(pe.getAmplifier() + 1));
+            }
+         }
+
+      }
+   }
+
+   protected void effectEffectNeg(LivingEntity entity, int amplifier) {
+      if (entity.tickCount % 20 == 0) {
+         for(EffectInstance pe : entity.func_70651_bq()) {
+            Effect p = pe.getEffect();
+            if (p.func_76398_f()) {
+               SRPPotions.applyStackPotion(p, entity, 20, amplifier);
+            }
+         }
+
+      }
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   public void renderHUDEffect(int x, int y, EffectInstance effect, Minecraft mc, float alpha) {
+      mc.getInstance().bind(this.icon);
+      AbstractGui.blit(x + 3, y + 3, 0.0F, 0.0F, 18, 18, 18.0F, 18.0F);
+   }
 
     private void infectNearby(LivingEntity entity, int range) {
         if (SRPConfigSystems.cothAura == 0) return;

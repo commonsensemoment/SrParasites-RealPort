@@ -5,6 +5,7 @@ import com.example.scapeandrunparasites.entity.ai.EntityAIAttackSwell;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
 import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
@@ -14,6 +15,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import java.util.EnumSet;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -51,7 +53,7 @@ import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraftforge.event.ForgeEventFactory;
 
-public class EntityButhol extends EntityParasiteBase {
+public class EntityButhol extends EntityParasiteBase implements EntityCanFly {
     private EntityAIFlightLimits flightLimit;
     private int maxY;
     protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityButhol.class, DataSerializers.BYTE);
@@ -184,6 +186,7 @@ public class EntityButhol extends EntityParasiteBase {
                     if (!(mob instanceof EntityParasiteBase)) {
                         mob.hurt(DamageSource.MAGIC, dmg);
                         SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), mob, 400, 1);
+                     mob.addEffect(new EffectInstance(SRPPotions.VOMIT_E, 400, 0, false, true));
                     }
                 }
                 this.playSound(SRPSounds.BUTHOL_BOOM.get(), 1.0F, 1.0F);
@@ -194,13 +197,14 @@ public class EntityButhol extends EntityParasiteBase {
                 for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
                     if (!(mob instanceof EntityParasiteBase)) {
                         SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), mob, 400, 1);
+                     mob.addEffect(new EffectInstance(SRPPotions.VOMIT_E, 400, 0, false, true));
                     }
                 }
                 this.playSound(SRPSounds.BUTHOL_BOOM.get(), 1.0F, 1.0F);
                 this.dead = true;
                 this.remove();
                 this.spawnLingeringCloud();
-                ParasiteEventEntity.spawnM(this, SRPConfigMobs.butholMobs, 0, false, this.getName().getString());
+               ParasiteSummon.spawnM(this, SRPConfigMobs.butholMobs, 0, false, this.getCustomName());
             }
         }
     }
@@ -208,7 +212,7 @@ public class EntityButhol extends EntityParasiteBase {
     private void spawnLingeringCloud() {
         EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY(), this.getZ());
         if (this.getSkin() == 1) {
-            entityareaeffectcloud.setRadius(this.getBbWidth() * 3.0F, this.getBbHeight());
+            entityareaeffectcloud.setRadius(this.orbHeight * 3.5F, 0.5F);
             entityareaeffectcloud.setWaitTime(10);
             entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() / 2);
             entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float) entityareaeffectcloud.getDuration());
@@ -216,7 +220,7 @@ public class EntityButhol extends EntityParasiteBase {
             entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 2, false, false));
             entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.VIRA_E.get(), 3600, 2, false, false));
         } else {
-            entityareaeffectcloud.setRadius(this.getBbWidth() * 2.0F, this.getBbHeight());
+            entityareaeffectcloud.setRadius(this.orbHeight * 3.5F, 0.5F);
             entityareaeffectcloud.setWaitTime(10);
             entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() / 2);
             entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float) entityareaeffectcloud.getDuration());

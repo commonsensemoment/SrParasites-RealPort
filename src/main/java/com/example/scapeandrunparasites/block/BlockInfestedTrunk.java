@@ -1,10 +1,11 @@
 package com.example.scapeandrunparasites.block;
 
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
+import com.example.scapeandrunparasites.world.biome.BiomeParasiteBase;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
@@ -41,35 +42,32 @@ public class BlockInfestedTrunk extends RotatedPillarBlock {
     public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest, FluidState fluid) {
         boolean flag = super.removedByPlayer(state, world, pos, player, willHarvest, fluid);
         if (!world.isClientSide && SRPConfigSystems.useEvolution) {
-            SRPSaveData.get(world).setTotalKills(SRPSaveData.getDimId(world), -SRPConfigSystems.valueLossBlockTrunk, true, world, false);
+            data.setTotalKills(SRPSaveData.getDimId(world), -SRPConfigSystems.valueLossBlockTrunk, true, world, false, 22);
         }
         return flag;
     }
 
-    @Override
-    public void tick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
-        if (!worldIn.isAreaLoaded(pos, 3)) return;
-        if (0.5D > rand.nextDouble()) {
-            if (worldIn.getBiome(pos) == SRPBiomes.BIOME_PARASITE.get()) {
-                worldIn.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
+   public void tick(World worldIn, BlockPos pos, BlockState state, Random rand) {
+      if (worldIn.isAreaLoaded(pos, 3)) {
+         if (rand.nextDouble() < (double)0.5F) {
+            if (worldIn.getBiome(pos) instanceof BiomeParasiteBase) {
+               worldIn.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState());
             } else {
-                int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
-                if (heart > 0) {
-                    ParasiteEventWorld.SpreadBiome(worldIn, pos, heart);
-                }
+               int heart = ParasiteEventWorld.canBiomeStillExist(worldIn, pos, true);
+               if (heart > 0) {
+                  BlockParasiteSpreading.SpreadBiome(worldIn, pos, heart, ParasiteEventWorld.canBiomeStillExistType(worldIn, pos, true));
+               }
             }
-        } else if (0.05D >= rand.nextDouble()) {
-            if (!worldIn.getBlockTicks().hasScheduledTick(pos, state.getBlock())) {
-                this.randomTick(state, worldIn, pos, rand);
-            }
-        } else if (!worldIn.getBlockTicks().hasScheduledTick(pos, state.getBlock())) {
-            worldIn.getBlockTicks().scheduleTick(pos, state.getBlock(), ParasiteEventWorld.getTimer(2));
-        }
-    }
+         } else if (rand.nextDouble() <= 0.05) {
+            this.randomTick(worldIn, pos, state, rand);
+         }
+
+      }
+   }
 
     @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        ParasiteEventWorld.canInfestBlock(worldIn, pos, rand, 2, true);
+            BlockParasiteSpreading.canInfestBlock(worldIn, pos, rand, 2, true);
     }
 }

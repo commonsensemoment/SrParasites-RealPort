@@ -1,18 +1,21 @@
 package com.example.scapeandrunparasites.block;
 
-import com.example.scapeandrunparasites.init.SRPSounds;
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPSoundTypes;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
-import net.minecraft.block.Blocks;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
@@ -25,21 +28,32 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ToolType;
 
-public class BlockParasiteStain extends BlockBase {
+public class BlockParasiteStain extends BlockParasiteSpreading implements IMetaName {
     public static final EnumProperty<EnumType> VARIANT = EnumProperty.create("variant", EnumType.class);
 
-    public BlockParasiteStain(Material material, float hardness, boolean tickRandom) {
-        super(createProps(material, hardness, hardness, tickRandom)
-                .harvestTool(ToolType.SHOVEL)
-                .harvestLevel(0)
-                .sound(new net.minecraftforge.common.util.ForgeSoundType(1.0F, 0.5F,
-                        SRPSounds.BLOCKINFEST_BREAK,
-                        SRPSounds.BLOCKINFEST_STEP,
-                        SRPSounds.BLOCKINFEST_PLACE,
-                        SRPSounds.BLOCKINFEST_HIT,
-                        () -> SoundEvents.STONE_FALL)));
-        this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, EnumType.DIRT));
-    }
+   public BlockParasiteStain(Material material, String name, float hardness, boolean creative, boolean infested) {
+      super(material, name, hardness, creative, infested);
+      this.setHarvestLevel("shovel", 0);
+      this.sound(SRPSoundTypes.FLESH);
+      this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, BlockParasiteStain.EnumType.DIRT));
+   }
+
+   public SoundType getSoundType(BlockState state, World world, BlockPos pos, @Nullable Entity entity) {
+      switch ((EnumType)state.getValue(VARIANT)) {
+         case DIRT:
+            return SoundType.GRAVEL;
+         case MUD:
+            return SoundType.field_185859_l;
+         case SPORE:
+            return SoundType.GRASS;
+         case FLESH:
+         case FEELER:
+         case RED:
+         case SACKFLESH:
+         default:
+            return SRPSoundTypes.FLESH;
+      }
+   }
 
     @Override
     protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> builder) {
@@ -74,20 +88,21 @@ public class BlockParasiteStain extends BlockBase {
         }
     }
 
-    public enum EnumType implements IStringSerializable {
-        DIRT,
-        MUD,
-        FLESH,
-        FEELER;
+   public static enum EnumType implements IStringSerializable {
+      DIRT,
+      MUD,
+      FLESH,
+      FEELER,
+      SPORE,
+      RED,
+      SACKFLESH;
 
-        @Override
-        public String getSerializedName() {
-            return this.name().toLowerCase();
-        }
+      public String getSerializedName() {
+         return this.name().toLowerCase();
+      }
 
-        @Override
-        public String toString() {
-            return this.getSerializedName();
-        }
-    }
+      public String toString() {
+         return this.getSerializedName();
+      }
+   }
 }

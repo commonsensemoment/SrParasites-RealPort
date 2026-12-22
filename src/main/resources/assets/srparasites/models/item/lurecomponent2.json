@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/lurecomponent2"
-    }
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "SRParasites:items/lurecomponent2"
+  }
 }

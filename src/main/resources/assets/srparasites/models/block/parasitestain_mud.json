@@ -1,12 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "block/cube_all",
   "textures": {
-    "particle": "srparasites:block/parasitestain_mud_down",
-    "down": "srparasites:block/parasitestain_mud_down",
-    "up": "srparasites:block/parasitestain_mud_up",
-    "east": "srparasites:block/parasitestain_mud_side",
-    "west": "srparasites:block/parasitestain_mud_side",
-    "north": "srparasites:block/parasitestain_mud_side",
-    "south": "srparasites:block/parasitestain_mud_side"
+    "particle": "srparasites:block/parasitestain_mud",
+    "all": "srparasites:block/parasitestain_mud"
   }
 }

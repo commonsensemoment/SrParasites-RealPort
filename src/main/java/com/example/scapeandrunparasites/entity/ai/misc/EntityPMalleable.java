@@ -1,5 +1,8 @@
 package com.example.scapeandrunparasites.entity.ai.misc;
 
+import com.example.scapeandrunparasites.entity.EntityOrbScary;
+import com.example.scapeandrunparasites.entity.ai.EntityAIBlockLight;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityCruxB;
 import com.example.scapeandrunparasites.init.SRPItems;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
@@ -8,6 +11,8 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.ArrayList;
+import java.util.Objects;
+import javax.annotation.Nonnull;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -16,6 +21,7 @@ import net.minecraft.entity.item.ExperienceOrbEntity;
 import net.minecraft.entity.item.ItemEntity;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
@@ -31,6 +37,7 @@ import net.minecraft.util.CooldownTracker;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
@@ -39,7 +46,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.ForgeEventFactory;
 
 public abstract class EntityPMalleable extends EntityParasiteBase {
-    private static final DataParameter<Byte> HIT = EntityDataManager.defineId(EntityPMalleable.class, DataSerializers.BYTE);
+   protected static final DataParameter<Byte> HIT;
     private ArrayList<String> resistanceS = new ArrayList<>();
     private ArrayList<Integer> resistanceI = new ArrayList<>();
     protected int newDamageCooldown = 0;
@@ -54,30 +61,53 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
     protected float regen = 0.0F;
     protected int regenEff = 1;
     protected int regenUse = 1;
-    private int lastTimeDama;
     private int stun;
     public boolean colonySpawned;
     protected int fuseOrb;
     protected int orbStartTimer;
     protected int orbItemCool;
-    private int orbVersionCooldown;
-    protected double foodRott = 0.0D;
-    protected int foodRootNumber = 1;
-    private int limitOrb;
+   protected int orbVersionCooldown;
+   protected float damageAmountReduced;
+   protected boolean geneAdaptation = true;
+   protected boolean geneBlocksearch = true;
+   protected boolean geneResidue = true;
+   protected boolean geneOrbbox = true;
+   protected int limitOrb;
     protected int borderOrb;
-    private boolean skillOrb;
+   protected boolean skillOrb;
 
-    public EntityPMalleable(EntityType<? extends MonsterEntity> type, World worldIn) {
-        super(type, worldIn);
-    }
+   public EntityPMalleable(EntityType<? extends EntityPMalleable> type, World worldIn) {
+      super(type, worldIn);
+      this.foodRott = (double)0.0F;
+      this.foodRootNumber = 1;
+      if (SRPConfig.canTargetBlock) {
+         this.goalSelector.addGoal(7, new EntityAIBlockLight(this, 20, 5));
+      }
 
-    @Override
-    public void die(DamageSource cause) {
-        super.die(cause);
-        if (!this.level.isClientSide) {
-            ParasiteEventEntity.checkColony(this.level, cause, this);
-        }
-    }
+      this.setScentHPMultiplier(2.5F);
+   }
+
+   public void die(DamageSource cause) {
+      super.die(cause);
+      if (!this.level.isClientSide) {
+         ParasiteEventEntity.checkColony(this.level, cause, this);
+         if (this.level.random.nextInt(3) == 0 && this.isOnFire() && this.canModRender == 1) {
+            this.madeRng = 0;
+            this.level.broadcastEntityEvent(this, (byte)40);
+         }
+      }
+
+   }
+
+   protected void selfExplode() {
+      super.selfExplode();
+      if (!this.level.isClientSide && this.isOnFire()) {
+         EntityCruxB lol = new EntityCruxB(this.level);
+         lol.copyPosition(this);
+         this.level.addFreshEntity(lol);
+      }
+
+   }
 
     @Override
     protected void defineSynchedData() {
@@ -85,144 +115,183 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
         this.entityData.define(HIT, (byte) 0);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (!this.level.isClientSide) {
-            if (this.srpTicks == 10) {
-                if (this.hasEffect(SRPPotions.RES_E.get())) {
-                    this.removeAllResistance(1);
-                }
-                if (this.orbVersionCooldown > 0) {
-                    --this.orbVersionCooldown;
-                }
+   public boolean getGeneMod(int id) {
+      switch (id) {
+         case 6:
+            return this.geneAdaptation;
+         case 7:
+            return this.geneBlocksearch;
+         case 8:
+            return this.geneResidue;
+         case 9:
+            return this.geneOrbbox;
+         default:
+            return super.getGeneMod(id);
+      }
+   }
+
+   public void applyGene(boolean[] kool, float[] goon) {
+      if (SRPConfigSystems.generationUse) {
+         this.geneMindam = kool[0];
+         this.geneDamcap = kool[1];
+         this.geneLookwall = kool[2];
+         this.geneSprinting = kool[3];
+         this.geneWaterleap = kool[4];
+         this.geneSpecialmove = kool[5];
+         this.geneAdaptation = kool[6];
+         this.geneBlocksearch = kool[7];
+         this.geneResidue = kool[8];
+         this.geneOrbbox = kool[9];
+         this.genePoisonHealing = goon[0];
+         this.geneMobHealing = goon[1];
+         this.geneAttackSpeed = goon[2];
+      }
+   }
+
+   public void aiStep() {
+      super.aiStep();
+      if (!this.level.isClientSide) {
+         if (this.srpTicks == 10) {
+            if (this.hasEffect(SRPPotions.RES_E.get())) {
+               this.removeAllResistance(1);
             }
 
-            if (this.onFireA > 0) --this.onFireA;
-            if (this.onProj > 0) --this.onProj;
-            if (this.newDamageCooldown > 0) --this.newDamageCooldown;
-
-            if (this.lastTimeDama > 0) {
-                --this.lastTimeDama;
-            } else if (!this.dead && this.getHealth() > 0.0F && this.regen > 0.0F && this.killcount > 1.0D && this.getMaxHealth() > this.getHealth()) {
-                this.setHealth(this.getHealth() + this.regen);
-                --this.regenUse;
-                if (this.regenUse <= 0) {
-                    --this.killcount;
-                    this.regenUse = this.regenEff;
-                }
+            if (this.orbVersionCooldown > 0) {
+               --this.orbVersionCooldown;
             }
 
-            if (this.stun >= 0) {
-                --this.stun;
-                if (0 > this.stun && this.getParasiteStatus() == 25) {
-                    this.setParasiteStatus(0);
-                }
+            if (!this.removed && this.getHealth() > 0.0F && !this.isOnFire() && this.regen > 0.0F && this.killcount > (double)1.0F && this.getHealth() < this.getMaxHealth()) {
+               this.setHealth(this.getHealth() + this.regen);
+               --this.regenUse;
+               if (this.regenUse <= 0) {
+                  --this.killcount;
+                  this.regenUse = this.regenEff;
+               }
             }
-        }
-    }
+         }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.level.isClientSide) return false;
+         if (this.onFireA > 0) {
+            --this.onFireA;
+         }
 
-        this.entityData.set(HIT, (byte) 0);
-        if (SRPConfigSystems.useOneMind && source.getEntity() instanceof LivingEntity
-                && ParasiteEventEntity.alertOthers(this, (LivingEntity) source.getEntity(), this.level, 3)) {
-            this.addEffect(new EffectInstance(SRPPotions.SENS_E.get(), 300, 3, false, false));
-        }
+         if (this.onProj > 0) {
+            --this.onProj;
+         }
 
-        if (source != DamageSource.OUT_OF_WORLD && source != DamageSource.IN_WALL) {
-            if ((source == DamageSource.IN_FIRE || source == DamageSource.ON_FIRE) && this.chanceLearnFire > this.random.nextDouble()) {
-                this.onFireA = SRPConfig.fireTickWindow;
+         if (this.newDamageCooldown > 0) {
+            --this.newDamageCooldown;
+         }
+
+         if (this.stun >= 0 && --this.stun < 0 && this.getParasiteStatus() == 25) {
+            this.setParasiteStatus(0);
+         }
+      }
+
+   }
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (this.level.isClientSide) {
+         return false;
+      } else {
+         this.entityData.set(HIT, (byte)0);
+         if (SRPConfigSystems.useOneMind && source.getEntity() instanceof LivingEntity && ParasiteEventEntity.alertOthers(this, (LivingEntity)source.getEntity(), this.level, 7)) {
+            SRPPotions.applySense(this, 400, this.distanceToSqr(source.getEntity()), SRPConfigSystems.oneMinRangeCap);
+         }
+
+         if (source == DamageSource.MAGIC && this.hasEffect(Effects.POISON) && amount == 1.0F) {
+            this.heal(this.genePoisonHealing);
+            return false;
+         } else if (source != DamageSource.OUT_OF_WORLD && source != DamageSource.IN_WALL) {
+            if ((source == DamageSource.IN_FIRE || source == DamageSource.ON_FIRE) && this.random.nextDouble() < this.chanceLearnFire) {
+               this.onFireA = SRPConfig.fireTickWindow;
             }
 
+            Entity immediate = source.getEntity();
+            Entity trueSrc = source.getEntity();
             float times;
-            Entity direct = source.getDirectEntity();
-            Entity attacker = source.getEntity();
-
-            if (direct instanceof LivingEntity) {
-                if (direct instanceof PlayerEntity) {
-                    ResourceLocation itemReg = ((PlayerEntity) direct).getMainHandItem().getItem().getRegistryName();
-                    times = (float) this.hasResistance(itemReg != null ? itemReg.toString() : "", (byte) 1);
-                } else {
-                    ResourceLocation mobReg = direct.getType().getRegistryName();
-                    times = mobReg == null
-                            ? (float) this.hasResistance(source.getMsgId(), (byte) 2)
-                            : (float) this.hasResistance(mobReg.toString(), (byte) 0);
-                }
-            } else if (attacker instanceof LivingEntity) {
-                if (attacker instanceof PlayerEntity) {
-                    ResourceLocation itemReg = ((PlayerEntity) attacker).getMainHandItem().getItem().getRegistryName();
-                    times = (float) this.hasResistance(itemReg != null ? itemReg.toString() : "", (byte) 1);
-                } else {
-                    ResourceLocation mobReg = attacker.getType().getRegistryName();
-                    times = mobReg == null
-                            ? (float) this.hasResistance(source.getMsgId(), (byte) 2)
-                            : (float) this.hasResistance(mobReg.toString(), (byte) 0);
-                }
+            if (immediate instanceof LivingEntity) {
+               if (immediate instanceof PlayerEntity) {
+                  ItemStack stack = ((PlayerEntity)immediate).getItemBySlot(EquipmentSlotType.MAINHAND);
+                  times = !stack.isEmpty() && stack.getItem().getRegistryName() != null ? (float)this.hasResistance(stack.getItem().getRegistryName().toString(), (byte)1) : (float)this.hasResistance(source.getMsgId(), (byte)2);
+               } else {
+                  ResourceLocation key = EntityList.getType(immediate);
+                  times = key == null ? (float)this.hasResistance(source.getMsgId(), (byte)2) : (float)this.hasResistance(key.toString(), (byte)0);
+               }
+            } else if (trueSrc instanceof LivingEntity) {
+               if (trueSrc instanceof PlayerEntity) {
+                  ItemStack stack = ((PlayerEntity)trueSrc).getItemBySlot(EquipmentSlotType.MAINHAND);
+                  times = !stack.isEmpty() && stack.getItem().getRegistryName() != null ? (float)this.hasResistance(stack.getItem().getRegistryName().toString(), (byte)1) : (float)this.hasResistance(source.getMsgId(), (byte)2);
+               } else {
+                  ResourceLocation key = EntityList.getType(trueSrc);
+                  times = key == null ? (float)this.hasResistance(source.getMsgId(), (byte)2) : (float)this.hasResistance(key.toString(), (byte)0);
+               }
             } else {
-                times = (float) this.hasResistance(source.getMsgId(), (byte) 2);
+               times = (float)this.hasResistance(source.getMsgId(), (byte)2);
             }
 
             float bonus = times * this.pointReduction * amount;
+            float amountTwo = amount;
             amount = Math.max(amount - bonus * this.adaptationCap, 0.0F);
+            this.damageAmountReduced = amountTwo - amount;
             if (bonus != 0.0F && amount != 0.0F) {
-                this.particleStatus((byte) 9);
-                this.particleStatus((byte) 9);
+               this.particleStatus((byte)9);
+               this.particleStatus((byte)9);
             }
+
             if (amount == 0.0F) {
-                this.particleStatus((byte) 9);
-                this.particleStatus((byte) 9);
+               this.particleStatus((byte)9);
+               this.particleStatus((byte)9);
             }
 
-            this.outOfRange(source);
             boolean flag = super.hurt(source, amount);
+            SoundEvent sound = SRPSounds.MOBSILENCE.get();
             if (flag) {
-                this.lastTimeDama = SRPConfig.regenTimer;
-                switch (this.getHitStatus()) {
-                    case 1:
-                        this.playSound(SRPSounds.ADAPTATION_P.get(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                        return true;
-                    case 2:
-                        this.playSound(SRPSounds.ADAPTATION_F.get(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                        return true;
-                }
+               switch (this.getHitStatus()) {
+                  case 1:
+                     sound = SRPSounds.ADAPTATION_P.get();
+                     break;
+                  case 2:
+                     sound = SRPSounds.ADAPTATION_F.get();
+                     break;
+                  case 3:
+                     sound = SRPSounds.CYST_EATING.get();
+               }
             }
+
+            if (sound.equals(SRPSounds.MOBSILENCE.get())) {
+               this.playSound(sound, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            }
+
             return flag;
-        }
-        return super.hurt(source, amount);
-    }
+         } else {
+            return super.hurt(source, amount);
+         }
+      }
+   }
 
-    @Override
-    protected ActionResultType mobInteract(PlayerEntity player, Hand hand) {
-        if (this.level.isClientSide) {
-            return ActionResultType.SUCCESS;
-        }
-        Item wea = player.getMainHandItem().getItem();
-        if (wea != SRPItems.itembase.get()) {
+   protected boolean mobInteract(PlayerEntity player, Hand hand) {
+      if (hand == Hand.MAIN_HAND && !this.level.isClientSide) {
+         Item wea = player.getItemBySlot(EquipmentSlotType.MAINHAND).getItem();
+         if (wea != SRPItems.itembase.get()) {
             return super.mobInteract(player, hand);
-        }
-        ResourceLocation id = this.getType().getRegistryName();
-        StringBuilder out = new StringBuilder("Current adaptation for ")
-                .append(id != null ? id.toString() : "parasite")
-                .append(" (Damage type, points): ");
-        for (int i = 0; i < this.resistanceS.size(); ++i) {
-            out.append("[").append(this.resistanceS.get(i)).append(", ").append(this.resistanceI.get(i)).append("] ");
-        }
-        player.sendMessage(new StringTextComponent(out.toString()), player.getUUID());
-        return ActionResultType.SUCCESS;
-    }
+         } else {
+            StringBuilder out = new StringBuilder("Current adaptation for " + Objects.requireNonNull(EntityList.getType(this)) + " (Damage type, points): ");
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        if (this.borderOrb > 0) return false;
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag) {
-            this.attackEntityAsMobFood(entityIn, true);
-        }
-        return flag;
-    }
+            for(int i = 0; i < this.resistanceS.size(); ++i) {
+               out.append("[").append((String)this.resistanceS.get(i)).append(", ").append(this.resistanceI.get(i)).append("] ");
+            }
+
+            player.sendFailure(new StringTextComponent(out.toString()));
+            return true;
+         }
+      } else {
+         return super.mobInteract(player, hand);
+      }
+   }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      return this.borderOrb > 0 ? false : super.doHurtTarget(entityIn);
+   }
 
     public boolean attackEntityAsMobFood(Entity target, boolean hit) {
         if (this.random.nextDouble() >= this.foodRott && hit) return false;
@@ -255,37 +324,51 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
         }
         return false;
     }
-    public int hasResistance(String damage, byte type) {
-        if (this.hasEffect(SRPPotions.RES_E.get()) || this.dead) return 0;
-        if (this.checkList(damage, type) || this.DamageTypeCap <= 0) return 0;
-        if (this.getChanceLearn() > this.random.nextDouble()) {
-            this.addResistance(damage);
-        }
-        for (int i = 0; i < this.resistanceS.size(); ++i) {
-            if (this.resistanceS.get(i).equals(damage)) {
-                int dama = this.resistanceI.get(i);
-                this.entityData.set(HIT, (byte) (dama <= this.pointCap ? 1 : 2));
-                return Math.min(dama, this.pointCap);
+
+   protected int hasResistance(String damage, byte type) {
+      if (!this.geneAdaptation) {
+         return 0;
+      } else if (!this.hasEffect(SRPPotions.RES_E.get()) && !this.dead) {
+         if (this.checkList(damage, type)) {
+            return 0;
+         } else if (this.DamageTypeCap <= 0) {
+            return 0;
+         } else {
+            if (this.random.nextDouble() < this.getChanceLearn()) {
+               this.addResistance(damage);
             }
-        }
-        return 0;
-    }
-    private double getChanceLearn() {
-        double bonus = 0.0D;
-        if (SRPConfig.adaptationDimStrong.length > 0) {
-            int currentDim = SRPSaveData.getDimId(this.level);
-            for (String entry : SRPConfig.adaptationDimStrong) {
-                if (entry != null) {
-                    String[] here = entry.split(";");
-                    if (here.length >= 2 && Integer.parseInt(here[0]) == currentDim) {
-                        bonus = Double.parseDouble(here[1]);
-                        break;
-                    }
-                }
+
+            for(int i = 0; i < this.resistanceS.size(); ++i) {
+               if (((String)this.resistanceS.get(i)).equals(damage)) {
+                  int dama = (Integer)this.resistanceI.get(i);
+                  this.entityData.set(HIT, dama <= this.pointCap ? 1 : 2);
+                  return Math.min(dama, this.pointCap);
+               }
             }
-        }
-        return this.chanceLearn + this.chanceLearn * bonus;
-    }
+
+            return 0;
+         }
+      } else {
+         return 0;
+      }
+   }
+
+   private double getChanceLearn() {
+      double bonus = (double)0.0F;
+      if (SRPConfig.adaptationDimStrong.length > 0) {
+         for(int i = 0; i < SRPConfig.adaptationDimStrong.length; ++i) {
+            String[] here = SRPConfigSystems.evolutionDimStart[i].split(";");
+            int dim = Integer.parseInt(here[0]);
+            double b = Double.parseDouble(here[1]);
+            if (dim == SRPSaveData.getDimId(this.level)) {
+               bonus = b;
+               break;
+            }
+         }
+      }
+
+      return this.chanceLearn + this.chanceLearn * bonus;
+   }
     public void addResistance(String damage) {
         if (this.onFireA > 0 || this.newDamageCooldown > 0) return;
         for (int i = 0; i < this.resistanceS.size(); ++i) {
@@ -311,8 +394,8 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
         for (int i = this.resistanceS.size() - 1; i >= 0; --i) {
             int next = this.resistanceI.get(i) - value;
             if (next <= 0) {
-                this.resistanceI.remove(i);
-                this.resistanceS.remove(i);
+            this.removeResistance(i);
+            --i;
             } else {
                 this.resistanceI.set(i, next);
             }
@@ -325,10 +408,8 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
         this.resistanceI = new ArrayList<>(in.getResistanceI());
     }
     public void increaseAllResistances() {
-        for (int i = 0; i < this.resistanceI.size(); ++i) {
-            this.resistanceI.set(i, this.resistanceI.get(i) + 1);
+      this.resistanceI.replaceAll((integer) -> integer + 1);
         }
-    }
     public void cutResistances(int in) {
         if (this.DamageTypeCap <= 0) return;
         this.stun += 40;
@@ -344,7 +425,7 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
         if (this.resistanceI.size() != this.resistanceS.size()) {
             this.resistanceI = new ArrayList<>();
             this.resistanceS = new ArrayList<>();
-            this.DamageTypeCap = 0;
+                  this.removeResistance(0);
         } else {
             int size = this.resistanceS.size() - in;
             if (size <= 0) {
@@ -352,13 +433,16 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
                 this.resistanceS = new ArrayList<>();
             } else {
                 while (in > 0 && !this.resistanceI.isEmpty()) {
-                    this.resistanceI.remove(0);
-                    this.resistanceS.remove(0);
                     --in;
                 }
             }
         }
     }
+
+   public void removeResistance(int index) {
+      this.resistanceI.remove(index);
+      this.resistanceS.remove(index);
+   }
     public void increaseDamageCap(int in) {
         this.DamageTypeCap += in;
     }
@@ -376,7 +460,7 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
     }
     private void outOfRange(DamageSource source) {
         if (this.getTarget() == null) {
-            if (source.getEntity() != null) {
+         if (source.getEntity() != null) {
                 Entity sss = source.getEntity();
                 if (sss instanceof PlayerEntity) {
                     PlayerEntity pl = (PlayerEntity) sss;
@@ -422,8 +506,8 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
             if (this.resistanceS.get(i).equals(damage)) {
                 int next = this.resistanceI.get(i) - times;
                 if (next <= 0) {
-                    this.resistanceS.remove(i);
-                    this.resistanceI.remove(i);
+               this.removeResistance(i);
+               --i;
                 } else {
                     this.resistanceI.set(i, next);
                 }
@@ -443,16 +527,18 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
                     }
                 }
             }
-            this.attackEntityAsMobFood(player, false);
+         this.attackEntityAsMobFood(player, false, this.foodRootNumber, this.foodRott);
         } else {
             if (in == this) return false;
-            ResourceLocation enti = in.getType().getRegistryName();
-            if (enti == null) return false;
-            if (ParasiteEventEntity.checkName(enti.toString(), SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite)) {
-                return false;
+         if (in instanceof EntityPCosmical && ((EntityPCosmical)in).getCloneC()) {
             }
         }
         in.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 1200, 3, false, false));
+      if (!(in instanceof EntityParasiteBase)) {
+         this.attackEntityAsMobMinimum(in, this.getMiniDamage() * 0.5F);
+      }
+
+      SRPPotions.applyStackPotion(Effects.POISON, in, 100, 0);
         return true;
     }
     @Override
@@ -514,54 +600,60 @@ public abstract class EntityPMalleable extends EntityParasiteBase {
     }
     @Override
     public boolean getFinished(byte attID) {
-        if (attID == 21) return this.skillOrb;
-        return super.getFinished(attID);
+      return attID == 21 ? this.skillOrb : super.getFinished(attID);
     }
     @Override
     public void setFinished(byte attID, boolean in) {
-        if (attID == 21) {
+      if (attID == 21) {
             this.skillOrb = in;
-            return;
+      } else {
         }
         super.setFinished(attID, in);
     }
-    @Override
-    public void doSpecialSkill(byte id) {
-        if (id == 21) {
-            this.scaryOrb();
-            return;
-        }
-        super.doSpecialSkill(id);
-    }
-    private void scaryOrb() {
-        if (this.borderOrb != -1 && (this.orbVersionCooldown <= 0 || this.borderOrb != 0)) {
-            if (this.borderOrb == 0) {
-                AxisAlignedBB box = this.getBoundingBox().inflate((double) this.fuseOrb / 2.0D + 1.0D);
-                for (EntityPMalleable mob : this.level.getEntitiesOfClass(EntityPMalleable.class, box)) {
-                    if (mob != this && mob.getParasiteType() <= this.getParasiteType()) {
-                        mob.setOrbVersionCooldown(4);
-                    }
-                }
+
+   public void doSpecialSkill(byte id) {
+      if (id == 21) {
+         this.scaryOrb();
+      } else {
+         super.doSpecialSkill(id);
+      }
+   }
+
+   private void scaryOrb() {
+      if (!this.geneOrbbox) {
+         this.skillOrb = true;
+      } else if (this.borderOrb != -1 && (this.orbVersionCooldown <= 0 || this.borderOrb != 0)) {
+         if (this.borderOrb == 0) {
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)this.fuseOrb / (double)2.0F + (double)1.0F);
+
+            for(EntityPMalleable mob : this.level.getEntitiesOfClass(EntityPMalleable.class, axisalignedbb)) {
+               if (mob != this && mob.getParasiteType() <= this.getParasiteType()) {
+                  mob.setOrbVersionCooldown(4);
+               }
             }
-            this.setParasiteStatus(9);
-            this.getNavigation().stop();
-            if (this.tickCount % 20 == 0) {
-                ++this.borderOrb;
-                if (this.borderOrb == 1) {
-                    com.example.scapeandrunparasites.entity.EntityScaryOrb ttt = new com.example.scapeandrunparasites.entity.EntityScaryOrb(this.level, this, this.fuseOrb, this.orbStartTimer);
-                    ttt.copyPosition(this);
-                    this.level.addFreshEntity(ttt);
-                    this.playSound(SRPSounds.ORB_S.get(), 1.0F, 1.0F);
-                }
-                if (this.borderOrb > 3) {
-                    this.skillOrb = true;
-                    this.setParasiteStatus(0);
-                    this.borderOrb = 0;
-                    this.limitOrb = 0;
-                }
+         }
+
+         this.setParasiteStatus(9);
+         this.getNavigation().stop();
+         if (this.tickCount % 20 == 0) {
+            ++this.borderOrb;
+            if (this.borderOrb == 1) {
+               Entity ttt = new EntityOrbScary(this.level, this, this.fuseOrb, this.orbStartTimer);
+               ttt.copyPosition(this);
+               this.level.addFreshEntity(ttt);
+               this.playSound(SRPSounds.ORB_S.get(), 1.0F, 1.0F);
             }
-        } else {
-            this.skillOrb = true;
-        }
-    }
+
+            if (this.borderOrb > 3) {
+               this.skillOrb = true;
+               this.setParasiteStatus(0);
+               this.borderOrb = 0;
+               this.limitOrb = 0;
+            }
+
+         }
+      } else {
+         this.skillOrb = true;
+      }
+   }
 }

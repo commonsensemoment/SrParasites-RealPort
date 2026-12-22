@@ -1,5 +1,9 @@
 package com.example.scapeandrunparasites.entity.monster.inborn;
 
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAvoidEntityStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAvoidOrAttack;
+import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
@@ -14,6 +18,8 @@ import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.EnumSet;
+import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -22,6 +28,7 @@ import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MobEntity;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
@@ -59,12 +66,13 @@ import net.minecraft.world.World;
 public class EntityMudo extends EntityParasiteBase {
     private static final DataParameter<Byte> CLIMBING = EntityDataManager.defineId(EntityMudo.class, DataSerializers.BYTE);
 
-    public EntityMudo(EntityType<? extends MonsterEntity> type, World worldIn) {
-        super(type, worldIn);
-        this.type = 5;
-        this.MiniDamage = SRPConfigMobs.mudoMinDamage;
-        this.xpReward = SRPAttributes.XP_LiTTLE;
-    }
+   public EntityMudo(EntityType<? extends EntityMudo> type, World worldIn) {
+      super(type, worldIn);
+      this.type = 5;
+      this.MiniDamage = SRPConfigMobs.mudoMinDamage;
+      this.xpReward = SRPAttributes.XP_LiTTLE;
+      this.attackSpeedT = 10;
+   }
 
     public EntityMudo(World worldIn) {
         this(SRPEntities.RUPTER.get(), worldIn);
@@ -74,6 +82,53 @@ public class EntityMudo extends EntityParasiteBase {
     public int getParasiteIDRegister() {
         return 12;
     }
+
+   public void applyBonuses(SRPSaveData sabe, World world) {
+      super.applyBonuses(sabe, world);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate)null, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
+      }
+
+      if (SRPConfigSystems.useEvolution) {
+         byte phase = sabe.getEvolutionPhase(SRPSaveData.getDimId(world));
+         if (phase >= SRPConfigSystems.evolutionMudoAttack) {
+            if (phase >= SRPConfigSystems.evolutionAssimilatedDehiding) {
+               this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 10, true, false, new Predicate<MobEntity>() {
+                  public boolean apply(@Nullable MobEntity entity) {
+                     return !(entity instanceof MonsterEntity) && !(entity instanceof WaterMobEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+                  }
+               }, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
+            } else {
+               this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 10, true, false, new Predicate<MobEntity>() {
+                  public boolean apply(@Nullable MobEntity entity) {
+                     return !entity.hasEffect(SRPPotions.COTH_E.get()) && !(entity instanceof MonsterEntity) && !(entity instanceof WaterMobEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+                  }
+               }, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
+            }
+         } else {
+            this.goalSelector.addGoal(2, new EntityAIMudoInfest(this, (double)1.0F));
+            this.goalSelector.addGoal(4, new EntityAIAvoidOrAttack(this, 0.0F, 10, 2));
+            this.goalSelector.addGoal(5, new EntityAIAvoidEntityStatus(this, MobEntity.class, new Predicate<MobEntity>() {
+               public boolean apply(@Nullable MobEntity entity) {
+                  return !(entity instanceof WaterMobEntity) && !(entity instanceof EntityParasiteBase) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity);
+               }
+            }, 8.0F, 1.3));
+         }
+      }
+
+   }
+
+   public void applyGene(boolean[] kool, float[] goon) {
+   }
+
+   public void setTarget(LivingEntity entitylivingbaseIn) {
+      super.setTarget(entitylivingbaseIn);
+   }
 
     @Override
     public void applyBonuses(int colony, int node, byte phase) {
@@ -120,7 +175,7 @@ public class EntityMudo extends EntityParasiteBase {
         this.setskillLeapValues(0.7F, 2.5D, 0);
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3D, false));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
         this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(7, new LookAtGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
@@ -139,6 +194,10 @@ public class EntityMudo extends EntityParasiteBase {
                 .add(Attributes.KNOCKBACK_RESISTANCE, SRPAttributes.MUDO_KD_RESISTANCE)
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
+
+   public int getMaxManualVariants() {
+      return 8;
+   }
 
     @Override
     public void aiStep() {
@@ -159,7 +218,7 @@ public class EntityMudo extends EntityParasiteBase {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
         boolean flag = super.doHurtTarget(entityIn);
         if (flag && entityIn instanceof LivingEntity) {
             LivingEntity living = (LivingEntity) entityIn;
@@ -185,7 +244,7 @@ public class EntityMudo extends EntityParasiteBase {
             ++this.killcount;
         }
         if (SRPConfigSystems.useEvolution) {
-            SRPSaveData.get(this.level).setTotalKills(SRPSaveData.getDimId(this.level), SRPConfigSystems.valueKill, true, this.level, true);
+         data.setTotalKills(SRPSaveData.getDimId(this.level), SRPConfigSystems.valueKill, true, this.level, true, 37);
         }
         if (!entityLivingIn.hasEffect(SRPPotions.COTH_E.get())) {
             entityLivingIn.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
@@ -278,15 +337,41 @@ public class EntityMudo extends EntityParasiteBase {
             }
         }
     }
-    @Nullable
-    @Override
-    public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficultyIn, SpawnReason reason, @Nullable ILivingEntityData spawnDataIn, @Nullable CompoundNBT dataTag) {
-        ILivingEntityData floo = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
-        if (SRPConfig.variantChance > this.random.nextDouble() || this.phaseCreated >= SRPConfigSystems.evolutionParasiteAlwaysVariant || this.canChangeVariant) {
-            this.setSkin(this.random.nextInt(2) == 0 ? 5 : 6);
-        }
-        return floo;
-    }
+
+   public ILivingEntityData finalizeSpawn(DifficultyInstance difficulty, ILivingEntityData livingdata) {
+      ILivingEntityData floo = super.finalizeSpawn(difficulty, livingdata);
+      if (!this.level.isClientSide) {
+         this.rollTextureVariantWeighted();
+      }
+
+      return floo;
+   }
+
+   private void rollTextureVariantWeighted() {
+      float r = this.random.nextFloat();
+      if (!(this.random.nextDouble() < SRPConfig.variantChance) && this.phaseCreated < SRPConfigSystems.evolutionParasiteAlwaysVariant && !this.canChangeVariant) {
+         if (r < 2.0E-4F) {
+            this.setSkin(2);
+         } else if (r < 0.05F) {
+            this.setSkin(7);
+         } else if (r < 0.15F) {
+            this.setSkin(1);
+         } else if (r < 0.25F) {
+            this.setSkin(4);
+         } else if (r < 0.4F) {
+            this.setSkin(3);
+         }
+      } else {
+         switch (this.random.nextInt(2)) {
+            case 0:
+               this.setSkin(5);
+               break;
+            case 1:
+               this.setSkin(6);
+         }
+      }
+
+   }
     @Override
     protected SoundEvent getAmbientSound() {
         return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.MUDO_GROWL.get();
@@ -303,45 +388,61 @@ public class EntityMudo extends EntityParasiteBase {
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(SRPSounds.SMALL_STEPS.get(), this.getSoundVolume(), this.getVoicePitch());
     }
-    static class EntityAIMudoInfest extends Goal {
-        private final EntityMudo parent;
-        private int count;
-        public EntityAIMudoInfest(EntityMudo animal) {
-            this.parent = animal;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-        @Override
-        public boolean canUse() {
-            ++this.count;
-            if (this.count >= 20) {
-                this.count = 0;
-                return this.parent.getTarget() == null;
+
+   static class EntityAIMudoInfest extends Goal {
+      private final EntityMudo parent;
+      private int count;
+
+      public EntityAIMudoInfest(EntityMudo animal, double speedIn) {
+         this.parent = animal;
+         this.count = 0;
+         this.setFlags(3);
+      }
+
+      public boolean canUse() {
+         ++this.count;
+         if (this.count >= 20) {
+            boolean tar = this.parent.getTarget() == null;
+            boolean nav = this.parent.getNavigation().isDone();
+            String na = "";
+            if (!tar) {
+               na = this.parent.getTarget().getString();
             }
+
+            this.count = 0;
+            return this.parent.getTarget() == null && this.parent.getNavigation().isDone();
+         } else {
             return false;
-        }
-        @Override
-        public void tick() {
-            AxisAlignedBB box = this.parent.getBoundingBox().inflate(10.0D, 2.0D, 10.0D);
-            for (LivingEntity mob : this.parent.level.getEntitiesOfClass(LivingEntity.class, box)) {
-                if ((mob instanceof AnimalEntity || mob instanceof VillagerEntity)
-                        && !mob.hasEffect(SRPPotions.COTH_E.get())
-                        && this.parent.canSee(mob)
-                        && this.parent.getNavigation().moveTo(mob, 1.3D)
-                        && 9.0D > this.parent.distanceToSqr(mob)) {
-                    this.spawnLingeringCloud();
-                    this.parent.playSound(SRPSounds.MUDO_CLOUD.get(), 2.0F, 1.0F);
-                }
+         }
+      }
+
+      public void tick() {
+         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.parent.getX(), this.parent.getY(), this.parent.getZ(), this.parent.getX() + (double)1.0F, this.parent.getY() + (double)1.0F, this.parent.getZ() + (double)1.0F)).inflate((double)12.0F, (double)3.0F, (double)12.0F);
+
+         for(LivingEntity mob : this.parent.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+            if (mob != this.parent && !(mob instanceof MonsterEntity)) {
+               if (!mob.hasEffect(SRPPotions.COTH_E.get()) && this.parent.canSee(mob) && this.parent.getNavigation().moveTo(mob, 1.3) && this.parent.distanceToSqr(mob) < (double)9.0F) {
+                  this.spawnLingeringCloud();
+                  this.parent.playSound(SRPSounds.MUDO_CLOUD.get(), 2.0F, 1.0F);
+               }
+
+               if (!this.parent.getNavigation().isDone()) {
+                  return;
+               }
             }
-        }
-        private void spawnLingeringCloud() {
-            AreaEffectCloudEntity cloud = new AreaEffectCloudEntity(this.parent.level, this.parent.getX(), this.parent.getY(), this.parent.getZ());
-            cloud.setRadius(this.parent.getBbWidth() * 3.0F);
-            cloud.setRadiusOnUse(-0.5F);
-            cloud.setWaitTime(10);
-            cloud.setDuration(cloud.getDuration() * 2);
-            cloud.setRadiusPerTick(-cloud.getRadius() / (float) cloud.getDuration());
-            cloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 1, false, false));
-            this.parent.level.addFreshEntity(cloud);
-        }
-    }
+         }
+
+      }
+
+      private void spawnLingeringCloud() {
+         AreaEffectCloudEntity entityareaeffectcloud = new AreaEffectCloudEntity(this.parent.level, this.parent.getX(), this.parent.getY(), this.parent.getZ());
+         entityareaeffectcloud.setRadius(this.parent.orbHeight * 4.0F);
+         entityareaeffectcloud.setRadiusOnUse(-0.5F);
+         entityareaeffectcloud.setWaitTime(10);
+         entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() * 2);
+         entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
+         entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 1, false, false));
+         this.parent.level.addFreshEntity(entityareaeffectcloud);
+      }
+   }
 }

@@ -1,36 +1,36 @@
 package com.example.scapeandrunparasites.block;
 
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
-import net.minecraft.block.Blocks;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ToolType;
 
-public class BlockParasiteRubble extends BlockBase {
+public class BlockParasiteRubble extends BlockParasiteSpreading implements IMetaName {
     public static final EnumProperty<EnumType> VARIANT = EnumProperty.create("variant", EnumType.class);
 
-    public BlockParasiteRubble(Material material, float hardness, boolean tickRandom) {
-        super(createProps(material, hardness, hardness, tickRandom)
-                .harvestTool(ToolType.PICKAXE)
-                .harvestLevel(1));
-        this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, EnumType.BONE));
-    }
+   public BlockParasiteRubble(Material material, String name, float hardness, boolean creative, boolean infested) {
+      super(material, name, hardness, creative, infested);
+      this.setHarvestLevel("pickaxe", 1);
+      this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, BlockParasiteRubble.EnumType.BONE));
+   }
 
     @Override
     protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> builder) {
@@ -65,26 +65,74 @@ public class BlockParasiteRubble extends BlockBase {
         }
     }
 
-    public enum EnumType implements IStringSerializable {
-        FLESH,
-        BONE,
-        STONE,
-        STONEDEBRIS,
-        WOOD,
-        BRICKS,
-        METAL,
-        OBSIDIAN,
-        FUNGUS;
+   public BlockState func_176221_a(BlockState state, IBlockReader worldIn, BlockPos pos) {
+      Block block = worldIn.getBlockState(pos.above()).getBlock();
+      switch ((EnumType)state.getValue(VARIANT)) {
+         case WEATHB:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state;
+            }
 
-        @Override
-        public String getSerializedName() {
-            return this.name().toLowerCase();
-        }
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHBS);
+         case WEATHBS:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHB);
+            }
 
-        @Override
-        public String toString() {
-            return this.getSerializedName();
-        }
-    }
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHBS);
+         case WEATHBC:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state;
+            }
+
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHBCS);
+         case WEATHBCS:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHBC);
+            }
+
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHBCS);
+         case WEATHFS:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state;
+            }
+
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHFSS);
+         case WEATHFSS:
+            if (block != Blocks.SNOW_BLOCK && block != Blocks.SNOW) {
+               return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHFS);
+            }
+
+            return state.setValue(VARIANT, BlockParasiteRubble.EnumType.WEATHFSS);
+         default:
+            return state;
+      }
+   }
+
+   public static enum EnumType implements IStringSerializable {
+      FLESH,
+      BONE,
+      STONE,
+      STONEDEBRIS,
+      WOOD,
+      BRICKS,
+      METAL,
+      OBSIDIAN,
+      FUNGUS,
+      WEATHB,
+      WEATHBS,
+      WEATHBC,
+      WEATHBCS,
+      WEATHFS,
+      WEATHFSS;
+
+      public String getSerializedName() {
+         return this.name().toLowerCase();
+      }
+
+      public String toString() {
+         return this.getSerializedName();
+      }
+   }
 }
 

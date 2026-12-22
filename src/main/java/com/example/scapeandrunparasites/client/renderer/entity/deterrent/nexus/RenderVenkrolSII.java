@@ -10,11 +10,21 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderVenkrolSII extends RenderMalleable<EntityVenkrolSII, ModelVenkrolSII> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/venkrolsii.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderVenkrolSII(EntityRendererManager manager) {
         super(manager, new ModelVenkrolSII(), 0.5F);
         this.addLayer(new LayerGlowing<>(this));
     }
+
+   protected ResourceLocation getEntityTexture(EntityVenkrolSII entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityVenkrolSII entity) {

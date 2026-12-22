@@ -1,6 +1,6 @@
 {
   "variants": {
-    "stage=0": [
+    "snowy=false,stage=0": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -17,7 +17,7 @@
         "y": 270
       }
     ],
-    "stage=1": [
+    "snowy=false,stage=1": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -34,7 +34,7 @@
         "y": 270
       }
     ],
-    "stage=2": [
+    "snowy=false,stage=2": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -51,7 +51,7 @@
         "y": 270
       }
     ],
-    "stage=3": [
+    "snowy=false,stage=3": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -68,7 +68,7 @@
         "y": 270
       }
     ],
-    "stage=4": [
+    "snowy=false,stage=4": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -85,7 +85,7 @@
         "y": 270
       }
     ],
-    "stage=5": [
+    "snowy=false,stage=5": [
       {
         "model": "srparasites:block/infestedstain"
       },
@@ -99,6 +99,108 @@
       },
       {
         "model": "srparasites:block/infestedstain",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=0": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=1": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=2": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=3": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=4": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 270
+      }
+    ],
+    "snowy=true,stage=5": [
+      {
+        "model": "srparasites:block/infestedstain_snow"
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 90
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
+        "y": 180
+      },
+      {
+        "model": "srparasites:block/infestedstain_snow",
         "y": 270
       }
     ]

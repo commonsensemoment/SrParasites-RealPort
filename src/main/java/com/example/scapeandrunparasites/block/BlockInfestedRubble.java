@@ -1,19 +1,20 @@
 package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.SRPMain;
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPSoundTypes;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
-import net.minecraft.block.Blocks;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -29,15 +30,19 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ToolType;
 
-public class BlockInfestedRubble extends BlockBase {
+public class BlockInfestedRubble extends BlockParasiteSpreading implements IStagedBlock {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 5);
 
-    public BlockInfestedRubble(Material material, float hardness, boolean tickRandom, float resistance) {
-        super(createProps(material, hardness, resistance, tickRandom)
-                .harvestTool(ToolType.PICKAXE)
-                .harvestLevel(1));
-        this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
-    }
+   public BlockInfestedRubble(Material material, String name, float hardness, boolean creative, boolean infested, float resistance) {
+      super(material, name, hardness, creative, infested, resistance);
+      this.setHarvestLevel("pickaxe", 1);
+      this.sound(SRPSoundTypes.SOIL);
+      this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
+   }
+
+   public IntegerProperty getStageProperty() {
+      return STAGE;
+   }
 
     @Override
     public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest, FluidState fluid) {
@@ -93,39 +98,41 @@ public class BlockInfestedRubble extends BlockBase {
         super.stepOn(worldIn, pos, entityIn);
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void animateTick(BlockState stateIn, World worldIn, BlockPos pos, Random rand) {
-        Block above = worldIn.getBlockState(pos.above()).getBlock();
-        if (above == Blocks.AIR || above == SRPBlocks.ParasiteBush.get()) {
-            int stage = stateIn.getValue(STAGE);
-            if (stage == 2) {
-                if (rand.nextDouble() <= (double) SRPConfigSystems.rsBlockParticleS) {
-                    ParticleSpawner.spawnParticle(SRPEnumParticle.SPORE,
-                            (double) pos.getX() + rand.nextDouble(),
-                            (double) pos.getY() + 2.5D,
-                            (double) pos.getZ() + rand.nextDouble(),
-                            0.0D, 0.0D, 0.0D, 0, 0, 0);
-                }
-            } else if (stage == 3) {
-                if (rand.nextDouble() <= (double) SRPConfigSystems.rsBlockParticleF) {
-                    int g = 200 + (rand.nextInt(3) == 0 ? 50 : 0);
-                    ParticleSpawner.spawnParticle(SRPEnumParticle.FOG,
-                            (double) pos.getX() + rand.nextDouble(),
-                            (double) pos.getY() + 1.5D,
-                            (double) pos.getZ() + rand.nextDouble(),
-                            0.0D, 1.0E-4D, 0.0D, 0, g, 0);
-                }
-                if (rand.nextDouble() <= (double) SRPConfigSystems.rsBlockParticleS) {
-                    ParticleSpawner.spawnParticle(SRPEnumParticle.SPORE,
-                            (double) pos.getX() + rand.nextDouble(),
-                            (double) pos.getY() + 2.5D,
-                            (double) pos.getZ() + rand.nextDouble(),
-                            0.0D, 0.0D, 0.0D, 0, 0, 0);
-                }
+   @OnlyIn(Dist.CLIENT)
+   public void animateTick(BlockState stateIn, World worldIn, BlockPos pos, Random rand) {
+      rand = new Random();
+      if (worldIn.getBlockState(pos.above()).getBlock() == Blocks.AIR || worldIn.getBlockState(pos.above()).getBlock() == SRPBlocks.ParasiteBush.get()) {
+         int stage = this.getValue(stateIn);
+         if (stage == 2) {
+            if (rand.nextDouble() <= (double)SRPConfigSystems.rsBlockParticleS) {
+               double d0 = (double)pos.getX() + rand.nextDouble();
+               double d1 = (double)pos.getY() + (double)2.5F;
+               double d2 = (double)pos.getZ() + rand.nextDouble();
+               ParticleSpawner.spawnParticle(SRPEnumParticle.SPORE, d0, d1, d2, (double)0.0F, (double)0.0F, (double)0.0F, 0, 0, 0);
             }
-        }
-    }
+         } else if (stage == 3) {
+            if (rand.nextDouble() <= (double)SRPConfigSystems.rsBlockParticleF) {
+               double d0 = (double)pos.getX() + rand.nextDouble();
+               double d1 = (double)pos.getY() + (double)1.5F;
+               double d2 = (double)pos.getZ() + rand.nextDouble();
+               int g = 200;
+               if (rand.nextInt(3) == 0) {
+                  g += 50;
+               }
+
+               ParticleSpawner.spawnParticle(SRPEnumParticle.FOG, d0, d1, d2, (double)0.0F, 1.0E-4, (double)0.0F, 0, g, 0);
+            }
+
+            if (rand.nextDouble() <= (double)SRPConfigSystems.rsBlockParticleS) {
+               double d0 = (double)pos.getX() + rand.nextDouble();
+               double d1 = (double)pos.getY() + (double)2.5F;
+               double d2 = (double)pos.getZ() + rand.nextDouble();
+               ParticleSpawner.spawnParticle(SRPEnumParticle.SPORE, d0, d1, d2, (double)0.0F, (double)0.0F, (double)0.0F, 0, 0, 0);
+            }
+         }
+
+      }
+   }
 
     @Override
     protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> builder) {

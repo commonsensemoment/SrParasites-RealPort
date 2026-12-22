@@ -15,6 +15,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -45,21 +46,22 @@ public class EntityAta extends EntityParasiteBase {
     private static final DataParameter<Byte> DATA_FLAGS_ID = EntityDataManager.defineId(EntityAta.class, DataSerializers.BYTE);
     private int lifespan = 0;
 
-    public EntityAta(EntityType<? extends EntityAta> type, World worldIn) {
-        super(type, worldIn);
-        this.type = 5;
-        this.lifespan = 0;
-        this.goalSelector.removeGoal(this.folow);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate<LivingEntity>) null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        }
-    }
+   public EntityAta(EntityType<? extends EntityAta> type, World worldIn) {
+      super(type, worldIn);
+      this.type = 5;
+      this.lifespan = 0;
+      this.goalSelector.removeGoal(this.folow);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate)null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      }
+
+      this.attackSpeedT = 6;
+   }
 
     public EntityAta(World worldIn) {
         this(SRPEntities.ATA.get(), worldIn);
@@ -70,16 +72,15 @@ public class EntityAta extends EntityParasiteBase {
         return 91;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new EntityAISkill(this, 20, 100, 5, true, 14));
-        this.setskillLeapValues(0.4F, 1.0D, 0);
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12D));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, -1.0D, 6));
-        this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-    }
+   protected void registerGoals() {
+      this.goalSelector.addGoal(0, new EntityAISkill(this, 20, 100, 5, true, 14));
+      this.setskillLeapValues(0.4F, (double)1.0F, 0);
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
+      this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+   }
 
     @Override
     public void aiStep() {
@@ -101,10 +102,9 @@ public class EntityAta extends EntityParasiteBase {
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        return false;
-    }
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      return false;
+   }
 
     @Override
     protected void doPush(Entity entityIn) {
@@ -125,6 +125,7 @@ public class EntityAta extends EntityParasiteBase {
                 target.hurt(DamageSource.mobAttack(this), dmg);
                 SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(this.getX(), this.getY(), this.getZ(), 0.5F, 0.5F, (byte) 10));
             }
+         this.playSound(SRPSounds.BUTHOL_BOOM.get(), 0.3F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
 
             SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(this.getX(), this.getY(), this.getZ(), 0.5F, 0.5F, (byte) 10));
             SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(this.getX(), this.getY(), this.getZ(), 0.5F, 0.5F, (byte) 10));
@@ -207,6 +208,10 @@ public class EntityAta extends EntityParasiteBase {
     protected float getStandingEyeHeight(Pose poseIn, net.minecraft.entity.EntitySize sizeIn) {
         return 0.8F;
     }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      return false;
+   }
 
     @Override
     protected SoundEvent getAmbientSound() {

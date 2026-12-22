@@ -2,8 +2,10 @@ package com.example.scapeandrunparasites.entity.monster.primitive;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
+import com.example.scapeandrunparasites.entity.EntityHitbox;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPrimitive;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
@@ -49,7 +51,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.network.PacketDistributor;
 
-public class EntityIki extends EntityPPrimitive implements EntityCanShoot {
+public class EntityIki extends EntityPPrimitive implements EntityCanShoot, EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityIki.class, DataSerializers.BYTE);
    private int count;
 
@@ -63,6 +65,9 @@ public class EntityIki extends EntityPPrimitive implements EntityCanShoot {
       if (SRPConfigMobs.emanaMaxY != 256) {
          this.goalSelector.addGoal(3, new EntityAIFlightLimits(this, SRPConfigMobs.emanaMaxY, true));
       }
+
+      this.back = new EntityHitbox(this, -1.6F, 1.2F, -0.2F, 1.6F, 1.6F, 0.5F);
+      this.hitboxes = new EntityHitbox[]{this.back};
    }
 
    public EntityIki(World worldIn) {
@@ -89,14 +94,13 @@ public class EntityIki extends EntityPPrimitive implements EntityCanShoot {
       return SRPSounds.IKI_DEATH.get();
    }
 
-   @Override
    protected void registerGoals() {
       super.registerGoals();
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
       this.goalSelector.addGoal(3, new EntityAIFlightAttack(this, SRPConfig.primitiveFollow));
-      this.goalSelector.addGoal(6, new AIMoveRandom());
       this.goalSelector.addGoal(4, new AIChargeAttack());
       this.goalSelector.addGoal(5, new AIBomb(this));
+      this.goalSelector.addGoal(7, new AIMoveRandom());
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -412,4 +416,5 @@ public class EntityIki extends EntityPPrimitive implements EntityCanShoot {
          }
       }
    }
+   private EntityHitbox back;
 }

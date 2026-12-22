@@ -1,9 +1,11 @@
 package com.example.scapeandrunparasites.entity.monster.adapted;
 
+import com.example.scapeandrunparasites.entity.EntityHitbox;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeNotGround;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPAdapted;
@@ -50,7 +52,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 
-public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAttack, EntityCanShoot {
+public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAttack, EntityCanShoot, EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityEmanaAdapted.class,
          DataSerializers.BYTE);
    private int count;
@@ -66,6 +68,9 @@ public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAtt
       }
 
       this.adaptationCap = 0.95F;
+      this.tendril_1 = new EntityHitbox(this, 0.2F, 1.1F, 0.1F, 0.9F, 2.6F, 1.25F);
+      this.tendril_2 = new EntityHitbox(this, 3.0F, 1.1F, 0.1F, 0.9F, 2.6F, 1.25F);
+      this.hitboxes = new EntityHitbox[]{this.tendril_1, this.tendril_2};
    }
 
    public EntityEmanaAdapted(World worldIn) {
@@ -102,7 +107,7 @@ public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAtt
    public void aiStep() {
       super.aiStep();
       if (!this.level.isClientSide && this.srpTicks == 10) {
-         if (this.onGround && !this.level.isClientSide) {
+         if (this.onGround) {
             this.moveControl.setWantedPosition(this.getX(), this.getY() + 5.0D, this.getZ(), 0.5D);
          }
 
@@ -220,11 +225,10 @@ public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAtt
       this.setVexFlag(1, charging);
    }
 
-   @Override
    public DamagingProjectileEntity getProj(double accelX, double accelY, double accelZ) {
       float pit = 1.0F;
       if (this.count == 3) {
-         pit = 2.0F;
+         pit = 1.5F;
       }
 
       this.playSound(SRPSounds.EMANA_SHOOTING.get(), 2.0F, pit);
@@ -232,21 +236,19 @@ public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAtt
          this.count = 0;
          return new EntityProjectileNade(this.level, this, accelX, accelY, accelZ, 4, 100);
       } else {
-         EntityProjectileSpineball ball = new EntityProjectileSpineball(this.level, this, accelX, accelY, accelZ,
-               SRPAttributes.EMANA_A_RANGED_DAMAGE);
+         EntityProjectileSpineball ball = new EntityProjectileSpineball(this.level, this, accelX, accelY, accelZ, SRPAttributes.EMANA_A_RANGED_DAMAGE);
          ball.setDurationAmplifier(SRPConfigMobs.emanaPoisonDuration * 2, SRPConfigMobs.emanaPoisonAmplifier + 1);
          ball.setGearDamage(SRPConfigMobs.emanaadaptedgeard);
          return ball;
       }
    }
 
-   @Override
    public void playProjSound() {
       ++this.count;
       if (this.count == 3) {
-         this.level.broadcastEntityEvent(this, (byte) 100);
-         float v = (this.random.nextFloat() - this.random.nextFloat()) * 0.4F + 2.0F;
-         this.playSound(this.getHurtSound(DamageSource.GENERIC), 4.0F, v);
+         this.level.broadcastEntityEvent(this, (byte)100);
+         float v = this.random.nextFloat() * 0.4F + 1.0F;
+         this.playSound(SRPSounds.ATTACKEMANA.get(), 4.0F, v);
       } else {
          this.playSound(SRPSounds.AEMANA_SHOOTINGPOST.get(), 2.0F, 1.0F);
       }
@@ -372,4 +374,6 @@ public class EntityEmanaAdapted extends EntityPAdapted implements EntityCutomAtt
          }
       }
    }
+   private final EntityHitbox tendril_1;
+   private final EntityHitbox tendril_2;
 }

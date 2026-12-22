@@ -23,12 +23,27 @@ public class RenderRanracAdapted extends RenderMalleable<EntityRanracAdapted, Mo
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/ranracav.png");
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/ranracab.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/ranracah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sranraca.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
     private static final ResourceLocation GUARDIAN_BEAM_TEXTURE = new ResourceLocation("textures/entity/guardian_beam.png");
 
     public RenderRanracAdapted(EntityRendererManager manager) {
         super(manager, new ModelRanracAdapted(), 1.0F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityRanracAdapted entity) {
+      switch (entity.getSkin()) {
+         case 5:
+            return TEXTUREV;
+         case 6:
+            return TEXTUREB;
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityRanracAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

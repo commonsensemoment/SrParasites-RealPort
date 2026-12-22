@@ -1,123 +1,260 @@
 package com.example.scapeandrunparasites.world.gen.feature;
 
 import com.example.scapeandrunparasites.block.BlockColonyCore;
+import com.example.scapeandrunparasites.block.BlockParasiteRubble;
 import com.example.scapeandrunparasites.block.BlockParasiteRubbleDense;
 import com.example.scapeandrunparasites.block.BlockParasiteStain;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPFluids;
 import java.util.Random;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class WorldGenParasiteColonyCore extends WorldGenParasiteGenAbstract {
-    public WorldGenParasiteColonyCore(boolean notify) {
-        super(notify);
-    }
+public class WorldGenParasiteColonyCore extends WorldGenParasiteColonyBase {
 
     @Override
-    public boolean generate(World worldIn, Random rand, BlockPos position) {
-        int core = 1;
-        switch (core) {
-            case 1:
-                this.placeDirt(worldIn, position.below());
-                this.placeCore(worldIn, position, core);
+   public boolean generate(World worldIn, Random rand, BlockPos posss) {
+      this.replaceCircleGround(worldIn, posss.below(), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      this.replaceCircleGround(worldIn, posss.below(2), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      this.replaceCircleGround(worldIn, posss.below(3), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      int missing = 40;
+      posss = posss.below(7);
+      int height = 12 + rand.nextInt(3);
+      int xx = 2;
+      int zz = 2;
+      int tic = 6;
+      int cool = 3;
+      int changeX = 0;
+      int changeZ = 0;
 
-                for (int i = 0; 3 >= i; ++i) {
-                    BlockPos helper = this.directionToGrow(position, i, false);
-                    if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                        this.placeTrunk(worldIn, helper.below());
+      for(int i = 0; i < height; ++i) {
+         --changeX;
+         --changeZ;
+         if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+            if (worldIn.random.nextInt(3) == 0) {
+               xx = Math.min(8, xx + 2);
+               zz = Math.min(8, zz + 2);
+            } else {
+               xx = Math.max(5, xx - 1);
+               zz = Math.max(5, zz - 1);
+
                     }
 
-                    this.placeTrunk(worldIn, helper);
-                    BlockPos rootH = helper;
+            changeX = cool;
+         }
 
-                    for (int o = 0; 2 > o; ++o) {
-                        if (o == 0) {
-                            helper = this.directionToGrow(rootH, (i + 1) % 4, false);
+         this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.FLESH), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+         int hx = xx - tic;
+         int hz = zz - tic;
+         this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+         posss = posss.above(1);
+      }
+
+      int bonusH = rand.nextInt(5);
+      height = 10 + rand.nextInt(5);
+      int kil = 3;
+      int sec = 2;
+      double spa = (double)(height / sec);
+      posss = posss.below(3);
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, (double)kil, sec, spa);
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.SACKFLESH), worldIn, worldIn.random, posss.above(1), (double)kil, sec, spa);
+      this.generateDNAHelix(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), worldIn, worldIn.random, posss.above(2), (double)kil, sec, spa);
+      --kil;
+      this.generateDNAHelix(Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss.above(3), (double)kil, sec, spa);
+      kil += 2;
+      sec = 2;
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER), worldIn, worldIn.random, posss, (double)kil, sec, spa);
+      posss = posss.above(height);
+      this.generateSphere(worldIn, posss, 8, 6, rand, false, 6, false, 2, 1, 5, SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.FLESH), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.AIR.defaultBlockState(), missing);
+      posss = posss.above(22);
+      int radius = 7;
+      double theta = rand.nextDouble() * (double)2.0F * Math.PI;
+      posss = this.getCirclePoint(posss, radius, theta);
+      height = 7;
+      xx = 1;
+      zz = 2;
+      tic = 1;
+      cool = 1;
+      changeX = 0;
+      changeZ = 0;
+
+      for(int i = 0; i < height; ++i) {
+         --changeX;
+         --changeZ;
+         if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+            if (worldIn.random.nextInt(2) == 0) {
+               xx = Math.min(2, xx + 1);
+               zz = Math.min(1, zz + 1);
+
                         } else {
-                            helper = this.directionToGrow(rootH, (i + 3) % 4, false);
+               xx = Math.max(1, xx - 1);
+               zz = Math.max(1, zz - 1);
                         }
 
-                        if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                            this.placeTrunk(worldIn, helper.below());
+            changeX = cool;
                         }
 
-                        this.placeTrunk(worldIn, helper);
+         this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+         int hx = xx - tic;
+         int hz = zz - tic;
+         this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+         posss = posss.above(1);
                     }
 
-                    helper = this.directionToGrow(rootH, i, false);
-                    if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                        this.placeTrunk(worldIn, helper.below());
+      this.generateSphere(worldIn, posss, 3, 3, rand, false, 3, false, 2, 1, 5, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL), SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BRICKS), Blocks.AIR.defaultBlockState(), missing);
+      radius = 7;
+      theta = rand.nextDouble() * (double)2.0F * Math.PI;
+      posss = this.getCirclePoint(posss, radius, theta);
+      height = 27;
+      xx = 1;
+      zz = 1;
+      tic = 1;
+      cool = 1;
+      changeX = 0;
+      changeZ = 0;
+
+      for(int i = 0; i < height; ++i) {
+         --changeX;
+         --changeZ;
+         if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+            if (worldIn.random.nextInt(2) == 0) {
+               xx = Math.min(2, xx + 1);
+               zz = Math.min(1, zz + 1);
+            } else {
+               xx = Math.max(1, xx - 1);
+               zz = Math.max(1, zz - 1);
                     }
 
-                    this.placeTrunk(worldIn, helper);
-                    rootH = helper;
+            changeX = cool;
+         }
 
-                    for (int o = 0; 2 > o; ++o) {
-                        if (o == 0) {
-                            helper = this.directionToGrow(rootH, (i + 1) % 4, false);
+         this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.FLESH), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+         int hx = xx - tic;
+         int hz = zz - tic;
+         this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+         posss = posss.above(1);
+      }
+
+      this.generateSphere(worldIn, posss, 3, 3, rand, false, 3, false, 2, 1, 5, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL), SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BRICKS), Blocks.AIR.defaultBlockState(), missing);
+      radius = 13;
+      theta = rand.nextDouble() * (double)2.0F * Math.PI;
+      posss = this.getCirclePoint(posss, radius, theta);
+      height = 10;
+      xx = 1;
+      zz = 1;
+      tic = 1;
+      cool = 1;
+      changeX = 0;
+      changeZ = 0;
+
+      for(int i = 0; i < height; ++i) {
+         --changeX;
+         --changeZ;
+         if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+            if (worldIn.random.nextInt(2) == 0) {
+               xx = Math.min(2, xx + 1);
+               zz = Math.min(1, zz + 1);
+
                         } else {
-                            helper = this.directionToGrow(rootH, (i + 3) % 4, false);
+               xx = Math.max(1, xx - 1);
+               zz = Math.max(1, zz - 1);
                         }
 
-                        if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                            this.placeTrunk(worldIn, helper.below());
+            changeX = cool;
                         }
 
-                        this.placeTrunk(worldIn, helper);
+         this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+         int hx = xx - tic;
+         int hz = zz - tic;
+         this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+         posss = posss.above(1);
                     }
 
-                    helper = this.directionToGrow(rootH, i, false);
-                    if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                        this.placeTrunk(worldIn, helper.below());
+      this.generateSphere(worldIn, posss, 3, 3, rand, false, 3, false, 2, 1, 5, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL), SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BRICKS), Blocks.AIR.defaultBlockState(), missing);
+      posss = posss.above(7);
+      radius = 2;
+      height = 8;
+      xx = 1;
+      zz = 2;
+      tic = 1;
+      cool = 1;
+      changeX = 0;
+      changeZ = 0;
+
+      for(int i = 0; i < height; ++i) {
+         --changeX;
+         --changeZ;
+         if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+            if (worldIn.random.nextInt(2) == 0) {
+               xx = Math.min(3, xx + 1);
+               zz = Math.min(2, zz + 1);
+            } else {
+               xx = Math.max(1, xx - 1);
+               zz = Math.max(1, zz - 1);
                     }
 
-                    this.placeTrunk(worldIn, helper);
+            changeX = cool;
                 }
 
-                position = position.above();
-                this.placeTrunk(worldIn, position);
-                this.placePeri(worldIn, position);
-                position = position.above();
-                this.placeTrunk(worldIn, position);
-            case 2:
-            case 3:
-            default:
+         this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+         int hx = xx - tic;
+         int hz = zz - tic;
+         this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+         posss = posss.above(1);
+      }
+
+      this.generateSphere(worldIn, posss, 3, 3, rand, false, 3, false, 2, 1, 5, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL), SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BRICKS), Blocks.AIR.defaultBlockState(), missing);
+      posss = posss.above(10);
+      if (rand.nextBoolean()) {
+         this.placeCore(worldIn, posss, 1);
+         return true;
+      } else {
+         radius = 4;
+         theta = rand.nextDouble() * (double)2.0F * Math.PI;
+         posss = this.getCirclePoint(posss, radius, theta);
+         height = 7;
+         xx = 1;
+         zz = 1;
+         tic = 1;
+         cool = 1;
+         changeX = 0;
+         changeZ = 0;
+
+         for(int i = 0; i < height; ++i) {
+            --changeX;
+            --changeZ;
+            if (worldIn.random.nextInt(2) == 0 && changeX <= 0) {
+               if (worldIn.random.nextInt(2) == 0) {
+                  xx = Math.min(2, xx + 1);
+                  zz = Math.min(1, zz + 1);
+               } else {
+                  xx = Math.max(1, xx - 1);
+                  zz = Math.max(1, zz - 1);
+               }
+
+               changeX = cool;
+            }
+
+            this.generateCircle(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, xx, zz, 1, 20000, 6);
+            int hx = xx - tic;
+            int hz = zz - tic;
+            this.generateCircle(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss, hx, hz, 1, 20000, 6);
+            posss = posss.above(1);
+         }
+
+         this.generateSphere(worldIn, posss, 3, 3, rand, false, 3, false, 2, 1, 5, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL), SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BRICKS), Blocks.AIR.defaultBlockState(), missing);
+         this.placeCore(worldIn, posss, 1);
                 return true;
         }
-    }
-
-    private void placeTen(World worldIn, BlockPos pos) {
-        this.setBlockAndNotifyAdequately(worldIn, pos, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER));
-    }
-
-    private void placeTrunk(World worldIn, BlockPos pos) {
-        this.setBlockAndNotifyAdequately(worldIn, pos, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.COLONY));
     }
 
     private void placeCore(World worldIn, BlockPos pos, int stage) {
         this.setBlockAndNotifyAdequately(worldIn, pos, SRPBlocks.ColonyHeart.get().defaultBlockState().setValue(BlockColonyCore.ACTIVE, stage));
     }
 
-    private void placeDirt(World worldIn, BlockPos pos) {
-        this.setBlockAndNotifyAdequately(worldIn, pos, SRPBlocks.ParasiteStain.get().defaultBlockState());
-    }
-
     private void placeLiquid(World worldIn, BlockPos pos) {
         this.setBlockAndNotifyAdequately(worldIn, pos, SRPFluids.DEADBLOOD_BLOCK.get().defaultBlockState());
-    }
-
-    private BlockPos getDirectionRoot(BlockPos center, int direction, int times) {
-        switch (direction) {
-            case 0:
-                return center.south(times);
-            case 1:
-                return center.west(times);
-            case 2:
-                return center.north(times);
-            default:
-                return center.east(times);
-        }
     }
 
     private BlockPos placeColumn(World worldIn, BlockPos pos, int in, Random rand, double extraChance) {
@@ -159,62 +296,11 @@ public class WorldGenParasiteColonyCore extends WorldGenParasiteGenAbstract {
             }
         }
     }
-
-    private BlockPos directionToGrow(BlockPos atm, int choice, boolean sideCurse) {
-        if (sideCurse) {
-            switch (choice) {
-                case 0:
-                    atm = atm.north();
-                    atm = atm.east();
-                    break;
-                case 1:
-                    atm = atm.north();
-                    atm = atm.west();
-                    break;
-                case 10:
-                    atm = atm.east();
-                    atm = atm.south();
-                    break;
-                case 11:
-                    atm = atm.east();
-                    atm = atm.north();
-                    break;
-                case 20:
-                    atm = atm.south();
-                    atm = atm.west();
-                    break;
-                case 21:
-                    atm = atm.south();
-                    atm = atm.east();
-                    break;
-                case 30:
-                    atm = atm.west();
-                    atm = atm.north();
-                    break;
-                default:
-                    atm = atm.west();
-                    atm = atm.south();
-            }
-
-            return atm;
-        } else {
-            switch (choice) {
-                case 0:
-                    atm = atm.north();
-                    break;
-                case 1:
-                    atm = atm.east();
-                    break;
-                case 2:
-                default:
-                    atm = atm.south();
-                    break;
-                case 3:
-                    atm = atm.west();
-            }
-
-            return atm;
-        }
-    }
+   public WorldGenParasiteColonyCore(boolean notify, int stage) {
+      super(notify, stage);
+      this.wall = SRPBlocks.ParasiteRubbleDense.get().defaultBlockState().setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL);
+      this.tacle = SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER);
+      this.floor = SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.DIRT);
+   }
 }
 

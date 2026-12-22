@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.crude;
 
 import com.example.scapeandrunparasites.client.model.entity.crude.ModelHeed;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.crude.EntityHeed;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,12 +9,22 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderHeed extends MobRenderer<EntityHeed, ModelHeed> {
+public class RenderHeed extends RenderSRP<EntityHeed> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/heed.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderHeed(EntityRendererManager manager) {
         super(manager, new ModelHeed(), 0.8F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityHeed entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityHeed entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

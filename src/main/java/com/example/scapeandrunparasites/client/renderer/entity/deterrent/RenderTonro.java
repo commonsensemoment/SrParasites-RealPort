@@ -9,11 +9,20 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderTonro extends RenderMalleable<EntityTonro, ModelTonro> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/tonro.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/stonro.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/kyphosisfrozen.png");
 
     public RenderTonro(EntityRendererManager manager) {
         super(manager, new ModelTonro(), 0.4F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityTonro entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityTonro entity) {

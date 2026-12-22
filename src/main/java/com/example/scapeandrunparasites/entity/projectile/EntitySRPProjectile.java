@@ -34,17 +34,17 @@ public abstract class EntitySRPProjectile extends DamagingProjectileEntity {
         return false;
     }
 
-    protected boolean attackEntityAsMobMinimum(Entity entityIn, EntityParasiteBase attacker) {
-        if (entityIn != null && attacker != null) {
-            if (!attacker.isAlive()) {
-                return false;
-            } else {
-                return entityIn instanceof LivingEntity && !(entityIn instanceof EntityParasiteBase) ? attacker.attackEntityAsMobMinimum((LivingEntity) entityIn) : false;
-            }
-        } else {
+   protected boolean attackEntityAsMobMinimum(Entity entityIn, EntityParasiteBase attacker) {
+      if (entityIn != null && attacker != null) {
+         if (!attacker.isAlive()) {
             return false;
-        }
-    }
+         } else {
+            return entityIn instanceof LivingEntity && !(entityIn instanceof EntityParasiteBase) ? attacker.attackEntityAsMobMinimum((LivingEntity)entityIn, attacker.getMiniDamage()) : false;
+         }
+      } else {
+         return false;
+      }
+   }
 
     @Override
     public IPacket<?> getAddEntityPacket() {

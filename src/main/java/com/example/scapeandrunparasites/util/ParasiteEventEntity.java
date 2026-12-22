@@ -1,28 +1,101 @@
 package com.example.scapeandrunparasites.util;
 
+import net.minecraftforge.fml.network.PacketDistributor;
 import com.example.scapeandrunparasites.SRPMain;
+import com.example.scapeandrunparasites.block.BlockGore;
+import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanSummon;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPBeckon;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPFeral;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.monster.EntityBiomass;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityBanoAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityCanraAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityEmanaAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityGimAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityHullAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityNoglaAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityRanracAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityShycoAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityWymoAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityZaaAdapted;
+import com.example.scapeandrunparasites.entity.monster.deterrent.EntityNak;
+import com.example.scapeandrunparasites.entity.monster.deterrent.EntityRof;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerBear;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerCow;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerEnderman;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerHorse;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerHuman;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerPig;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerSheep;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerVillager;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerWolf;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfBear;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfCow;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfEnderman;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfHorse;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfHuman;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfPig;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfSheep;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfVillager;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfWolf;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeCow;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeEnderman;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeHuman;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeVillager;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityBano;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityCanra;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityEmana;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityGim;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityHull;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityIki;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityNogla;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityRanrac;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityShyco;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityWymo;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityZaa;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityAlafha;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityAnged;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityEsor;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityFlog;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityGanro;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityOmboo;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityOrch;
+import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityTenn;
+import com.example.scapeandrunparasites.entity.projectile.EntityBomb;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.network.SRPPacketMovingSound;
+import com.example.scapeandrunparasites.network.SRPPacketParticle;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import com.example.scapeandrunparasites.world.SRPWorldData;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.BushBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MobEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
+import net.minecraft.entity.effect.LightningBoltEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
@@ -36,15 +109,16 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Explosion;
+import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.registries.ForgeRegistries;
-import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
-import com.example.scapeandrunparasites.entity.EntityParasiticScent;
-import net.minecraft.world.IServerWorld;
+import org.apache.logging.log4j.Level;
 
 public class ParasiteEventEntity {
     public static boolean checkEntity(LivingEntity entity, String[] list, boolean inverted) {
@@ -52,20 +126,15 @@ public class ParasiteEventEntity {
         return enti != null && checkName(enti.toString(), list, inverted);
     }
 
-    public static boolean checkName(String name, String[] list, boolean inverted) {
-        boolean inv = false;
-        if (list.length != 0) {
-            if (inverted) {
-                inv = true;
-            }
-            for (String i : list) {
-                if (i != null && name.contains(i)) {
-                    return !inverted;
-                }
-            }
-        }
-        return inv;
-    }
+   public static boolean checkName(String potentialElement, String[] blacklist, boolean isWhitelist) {
+      if (potentialElement == null) {
+         return false;
+      } else {
+         Stream var10000 = Arrays.stream(blacklist);
+         potentialElement.getClass();
+         return var10000.anyMatch(potentialElement::contains) != isWhitelist;
+      }
+   }
 
     public static boolean canSpawnNext = true;
 
@@ -201,37 +270,169 @@ public class ParasiteEventEntity {
         return entityin.level.addFreshEntity(spawned);
     }
 
-    public static void spawnNext(EntityParasiteBase oldMob, EntityParasiteBase newMob, boolean keepVariant, boolean keepTarget) {
-        if (!oldMob.level.isClientSide) {
-            newMob.copyPosition(oldMob);
-            if (keepVariant) {
-                newMob.setSkin(oldMob.getSkin());
+   public static void spawnNext(EntityParasiteBase entityin, EntityParasiteBase entityout, boolean effects, boolean thunder) {
+      if (!entityin.removed) {
+         if (entityout != null) {
+            boolean flag = entityin.isOnFire();
+            entityin.remove();
+            entityout.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(), entityin.yRot, entityin.xRot);
+            entityout.finalizeSpawn(entityin.level.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+            entityout.cannotDespawn(entityin.isPersistenceRequired());
+            if (entityin.hasCustomName()) {
+               entityout.setCustomName(entityin.getCustomName());
+               entityout.setCustomNameVisible(entityin.isCustomNameVisible());
             }
-            if (keepTarget && oldMob.getTarget() != null && oldMob.getTarget().isAlive()) {
-                newMob.setTarget(oldMob.getTarget());
-            }
-            if (oldMob.hasCustomName()) {
-                newMob.setCustomName(oldMob.getCustomName());
-                newMob.setCustomNameVisible(oldMob.isCustomNameVisible());
-            }
-            if (oldMob.level instanceof IServerWorld) {
-                newMob.finalizeSpawn((IServerWorld) oldMob.level, oldMob.level.getCurrentDifficultyAt(newMob.blockPosition()), SpawnReason.CONVERSION, null, null);
-            }
-            oldMob.level.addFreshEntity(newMob);
-            oldMob.remove();
-        }
-    }
 
-    public static boolean spawnBiomassFromBeckon(EntityParasiteBase parent, int stage, @Nullable LivingEntity target, boolean checkCap, String[] groundList, String[] airList) {
-        if (parent.level.isClientSide) {
-            return false;
-        }
-        String[] chosenList = (target != null && !target.isOnGround() && airList != null && airList.length > 0) ? airList : groundList;
-        if (chosenList == null || chosenList.length == 0) {
-            return false;
-        }
-        return SummonM(parent, chosenList, 4, target);
-    }
+            entityin.level.addFreshEntity(entityout);
+            if (entityin instanceof EntityPMalleable && entityout instanceof EntityPMalleable) {
+               ((EntityPMalleable)entityout).copyResistancesFrom((EntityPMalleable)entityin);
+            }
+
+            if (effects) {
+               entityout.particleStatus((byte)7);
+            }
+
+            if (thunder && SRPConfig.thunderEnable) {
+               entityout.level.addFreshEntity(new LightningBoltEntity(entityout.level, entityout.getX(), entityout.getY(), entityout.getZ(), true));
+            }
+
+            if (flag) {
+               entityout.setHealth(entityout.getMaxHealth() * 0.5F);
+               entityout.setSecondsOnFire(8);
+            }
+
+         }
+      }
+   }
+
+   public static boolean spawnBiomassFromBeckon(EntityParasiteBase entityin, int stage, LivingEntity target, boolean payfather, String[] ground, String[] air) {
+      if (!entityin.level.isClientSide) {
+         String[] mobListG = ground;
+         if (entityin.getY() + (double)3.0F <= target.getY()) {
+            if (stage == 1) {
+               return false;
+            }
+
+            mobListG = air;
+         }
+
+         Random rand = new Random();
+         int index = rand.nextInt(mobListG.length);
+         int limit = 0;
+
+         for(boolean flag = true; flag; ++index) {
+            if (index >= mobListG.length) {
+               index = 0;
+               ++limit;
+            }
+
+            if (limit == 2) {
+               return false;
+            }
+
+            if (mobListG[index] != null) {
+               String[] entityC = mobListG[index].split(";");
+               if (entityC.length != 3) {
+                  SRPMain.logger.error("Malformed string: " + mobListG[index].toString() + " in the beckon spawn pool configuration, safely exiting loop. Did you forget a semicolon?");
+                  return false;
+               }
+
+               double chance = Double.parseDouble(entityC[1]);
+               EntityCanSummon father = (EntityCanSummon)entityin;
+               int points = Integer.parseInt(entityC[2]);
+               if (father.getTotalParasites() - father.getActualParasites() < points && payfather) {
+                  ++index;
+               }
+
+               double b = (double)0.0F;
+               if (stage == 3) {
+                  b = (double)0.5F;
+               }
+
+               if (getWorldBeckonSpawnLimit(entityin)) {
+                  EntityBiomass entityout = new EntityBiomass(entityin.level, entityin, (float)stage, target, payfather);
+                  entityout.moveTo(entityin.getX(), entityin.getY() + (double)entityin.getStandingEyeHeight() + b, entityin.getZ(), entityin.yRot, entityin.xRot);
+                  double d0 = (double)((float)entityin.getX() + entityin.level.random.nextFloat());
+                  double d1 = (double)((float)entityin.getY() + entityin.getStandingEyeHeight() + entityin.level.random.nextFloat());
+                  double d2 = (double)((float)entityin.getZ() + entityin.level.random.nextFloat());
+                  double d3 = d0 - entityin.getX();
+                  double d4 = d1 - entityin.getY();
+                  double d5 = d2 - entityin.getZ();
+                  double d6 = (double)MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
+                  d3 /= d6;
+                  d4 /= d6;
+                  double var60 = d5 / d6;
+                  double d7 = (double)0.5F / (d6 / (double)4.0F + 0.1);
+                  d7 *= (double)(entityin.level.random.nextFloat() * entityin.level.random.nextFloat() + 1.7F);
+                  double k = (double)3.0F;
+                  if (stage == 3) {
+                     k = (double)5.0F;
+                  }
+
+                  d3 *= d7 * k;
+                  d4 *= d7 * (double)2.0F;
+                  d5 = d7 * k;
+                  entityout.setMotion(d3, d4, d5, 0.4, (double)0.5F);
+                  entityout.setFuse(80);
+                  entityout.setParasite(entityC[0], points);
+                  entityout.setSkin(stage);
+                  if (entityin.isOnFire()) {
+                     entityout.setSecondsOnFire(8);
+                  }
+
+                  entityin.level.addFreshEntity(entityout);
+                  if (payfather) {
+                     father.setActualParasites(points);
+                     father.addID(entityout.getId(), points);
+                  }
+
+                  flag = false;
+                  return true;
+               }
+
+               EntityBomb entityAlt = new EntityBomb(entityin.level, entityin, false);
+               if (entityin.getLevel().random.nextInt() < 40) {
+                  return false;
+               }
+
+               if (entityin.getTarget() != null) {
+                  entityAlt.moveTo(entityin.getX(), entityin.getY() + (double)entityin.getStandingEyeHeight() + b, entityin.getZ(), entityin.yRot, entityin.xRot);
+                  double d0 = (double)((float)entityin.getX() + entityin.level.random.nextFloat());
+                  double d1 = (double)((float)entityin.getY() + entityin.getStandingEyeHeight() + entityin.level.random.nextFloat());
+                  double d2 = (double)((float)entityin.getZ() + entityin.level.random.nextFloat());
+                  double d3 = d0 - entityin.getX();
+                  double d4 = d1 - entityin.getY();
+                  double d5 = d2 - entityin.getZ();
+                  double d6 = (double)MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
+                  d3 /= d6;
+                  d4 /= d6;
+                  double var10000 = d5 / d6;
+                  double d7 = (double)0.5F / (d6 / (double)4.0F + 0.1);
+                  d7 *= (double)(entityin.level.random.nextFloat() * entityin.level.random.nextFloat() + 1.7F);
+                  double k = (double)3.0F;
+                  if (stage == 3) {
+                     k = (double)5.0F;
+                  }
+
+                  d3 *= d7 * k;
+                  d4 *= d7 * (double)2.0F;
+                  d5 = d7 * k;
+                  entityAlt.setMotion(d3, d4, d5, 0.4, (double)0.5F);
+                  entityAlt.setFuse(60);
+                  entityAlt.setStren(0.0F);
+                  entityAlt.setSkin(1);
+                  entityAlt.setDamage((float)entityin.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue(), 2);
+                  entityAlt.xRot -= -20.0F;
+                  entityin.level.addFreshEntity(entityAlt);
+                  entityAlt.updateSTR();
+                  SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(entityin.getX(), entityin.getY(), entityin.getZ(), 0.5F, 0.5F, (byte)10));
+               }
+            }
+         }
+      }
+
+      return false;
+   }
 
     public static void spawnFromList(Entity entityin, String[] out, @Nullable LivingEntity target) {
         if (!(entityin.level instanceof ServerWorld)) return;
@@ -246,76 +447,158 @@ public class ParasiteEventEntity {
         }
     }
 
-    public static void convertEntity(LivingEntity entityin, CompoundNBT tags, boolean ignoreKey, String[] list) {
-        if (entityin == null) return;
-        if (SRPSaveData.get(entityin.level).getEvolutionPhase(SRPSaveData.getDimId(entityin.level)) >= SRPConfigSystems.evolutionFeralNoSim) {
-            if (convertEntityFeral(entityin, tags, true, list)) {
-                return;
-            }
-        }
+   public static void convertEntity(LivingEntity entityin, CompoundNBT tags, boolean ignoreKey, String[] list) {
+      if (entityin != null) {
+         World world = entityin.level;
+         if (!world.isClientSide) {
+            if (SRPSaveData.get(entityin.level).getEvolutionPhase(entityin.field_71093_bK) < SRPConfigSystems.evolutionFeralNoSim || !convertEntityFeral(entityin, tags, true, list)) {
+               if (tags.contains("srpcothimmunity")) {
+                  int key = tags.getInt("srpcothimmunity");
+                  if (key == 0 && !ignoreKey) {
+                     entityin.removeEffect(SRPPotions.COTH_E.get());
+                     return;
+                  }
 
-        if (tags.contains("srpcothimmunity")) {
-            int key = tags.getInt("srpcothimmunity");
-            if (key == 0 && !ignoreKey) {
-                entityin.removeEffect(SRPPotions.COTH_E.get());
-                return;
-            }
+                  entityin.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 100, 3, false, false));
+                  SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(entityin.getX(), entityin.getY(), entityin.getZ(), entityin.orbHeight, entityin.height, (byte)1));
+                  ++key;
+                  tags.putInt("srpcothimmunity", key);
+                  if (key < 3 && !ignoreKey) {
+                     return;
+                  }
 
-            entityin.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 100, 3, false, false));
-            ++key;
-            tags.putInt("srpcothimmunity", key);
-            if (3 > key && !ignoreKey) {
-                return;
-            }
+                  SRPSaveData dataLol = SRPSaveData.get(entityin.level);
+                  int goo = SRPConfigSystems.disloCOTHTiers ? dataLol.getCurrentCode(SRPSaveData.getDimId(entityin.level), 1) : 0;
+                  if (goo != 0) {
+                     EntityParasiteBase halo = getRandomFeral(entityin.level);
+                     if (goo >= SRPConfigSystems.disloCOTHTiersValue1) {
+                        halo = getRandomPrimitive(entityin.level);
+                     }
 
-            World world = entityin.level;
-            if (world.isClientSide || !(world instanceof ServerWorld)) return;
-            ServerWorld serverWorld = (ServerWorld) world;
-            ResourceLocation regName = entityin.getType().getRegistryName();
-            if (regName == null) {
-                spawnInsider(entityin, world, tags);
-                return;
-            }
-            String mobname = regName.toString();
-            boolean flag = true;
-            for (String s : list) {
-                if (s == null) continue;
-                String[] here = s.split(";");
-                if (here.length <= 1 || here[0] == null || here[1] == null) {
-                    spawnInsider(entityin, world, tags);
-                    return;
-                }
-                if (here[0].equals(mobname)) {
-                    EntityType<?> outType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(here[1]));
-                    if (outType == null) {
+                     if (goo >= SRPConfigSystems.disloCOTHTiersValue2) {
+                        halo = getRandomAdapted(entityin.level);
+                     }
+
+                     if (goo >= SRPConfigSystems.disloCOTHTiersValue3) {
+                        halo = getRandomPure(entityin.level);
+                     }
+
+                     halo.copyPosition(entityin);
+                     world.func_72900_e(entityin);
+                     halo.finalizeSpawn(world.finalizeSpawn(new BlockPos(halo)), (ILivingEntityData)null);
+                     if (entityin.hasCustomName()) {
+                        halo.setCustomName(entityin.getCustomName());
+                        halo.setCustomNameVisible(entityin.isCustomNameVisible());
+                     }
+
+                     world.addFreshEntity(halo);
+                     world.levelEvent((PlayerEntity)null, 1026, new BlockPos(halo), 0);
+                     halo.particleStatus((byte)7);
+                     halo.cannotDespawn(SRPConfig.convertedDespawn);
+                     if (key >= 10) {
+                        halo.addEffect(new EffectInstance(SRPPotions.EPEL_E.get(), 600, 0, false, false));
+                     }
+
+                     return;
+                  }
+
+                  String mobname;
+                  try {
+                     mobname = EntityList.getType(entityin).toString();
+                  } catch (Exception e) {
+                     SRPMain.logger.log(Level.ERROR, "Problem while converting entity", e);
+                     spawnInsider(entityin, world, tags);
+                     return;
+                  }
+
+                  boolean flag = true;
+
+                  for(String s : list) {
+                     String[] here = s.split(";");
+
+                     try {
+                        if (here[0] == null || here[1] == null) {
+                           spawnInsider(entityin, world, tags);
+                           return;
+                        }
+                     } catch (Exception e) {
+                        SRPMain.logger.log(Level.ERROR, "Problem while converting entity", e);
                         spawnInsider(entityin, world, tags);
                         return;
-                    }
-                    Entity outOne = outType.spawn(serverWorld, null, null, entityin.blockPosition(), SpawnReason.CONVERSION, false, false);
-                    if (outOne instanceof MobEntity) {
-                        MobEntity entityout = (MobEntity) outOne;
-                        entityout.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(), entityin.yRot, entityin.xRot);
-                        if (entityin.hasCustomName()) {
-                            entityout.setCustomName(entityin.getCustomName());
-                            entityout.setCustomNameVisible(entityin.isCustomNameVisible());
+                     }
+
+                     if (here[0].equals(mobname)) {
+                        Entity outOne = EntityList.create(new ResourceLocation(here[1]), world);
+                        if (outOne == null) {
+                           spawnInsider(entityin, world, tags);
+                           return;
                         }
-                        if (SRPConfig.convertedDespawn) {
-                            entityout.setPersistenceRequired();
+
+                        if (outOne instanceof EntityPInfected) {
+                           EntityPInfected entityout = (EntityPInfected)outOne;
+                           SRPSaveData.get(world).addNumberIDDataSpawn(entityout.getParasiteIDRegister());
+                           entityout.copyPosition(entityin);
+                           world.func_72900_e(entityin);
+                           entityout.setHost(mobname);
+                           entityout.finalizeSpawn(world.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+                           if (entityin.hasCustomName()) {
+                              entityout.setCustomName(entityin.getCustomName());
+                              entityout.setCustomNameVisible(entityin.isCustomNameVisible());
+                           }
+
+                           world.addFreshEntity(entityout);
+                           world.levelEvent((PlayerEntity)null, 1026, new BlockPos(entityout), 0);
+                           if (SRPConfigSystems.generationUse) {
+                              entityout.setHealth(entityout.getHealth() * getSimCOTHMod(dataLol, world));
+                           }
+
+                           entityout.particleStatus((byte)7);
+                           entityout.cannotDespawn(SRPConfig.convertedDespawn);
+                           if (key >= 10) {
+                              entityout.addEffect(new EffectInstance(SRPPotions.EPEL_E.get(), 600, 0, false, false));
+                           }
+
+                           AxisAlignedBB axisalignedbb = (new AxisAlignedBB(entityout.blockPosition())).inflate((double)14.0F);
+
+                           for(LivingEntity mob : entityout.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+                              if (mob.hasEffect(SRPPotions.COTH_E.get())) {
+                                 tags = mob.getEntityData();
+                                 if (tags.contains("srpcothimmunity")) {
+                                    key = tags.getInt("srpcothimmunity");
+                                    if (key == 1 && mob.getEffect(SRPPotions.COTH_E.get()).getAmplifier() > 1) {
+                                       ++key;
+                                       tags.putInt("srpcothimmunity", key);
+                                    }
+                                 }
+                              }
+                           }
+                        } else if (outOne instanceof MobEntity) {
+                           MobEntity entityout = (MobEntity)outOne;
+                           entityout.copyPosition(entityin);
+                           world.func_72900_e(entityin);
+                           entityout.finalizeSpawn(world.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+                           if (entityin.hasCustomName()) {
+                              entityout.setCustomName(entityin.getCustomName());
+                              entityout.setCustomNameVisible(entityin.isCustomNameVisible());
+                           }
+
+                           world.addFreshEntity(entityout);
+                           world.levelEvent((PlayerEntity)null, 1026, new BlockPos(entityout), 0);
                         }
-                        if (key >= 10) {
-                            entityout.addEffect(new EffectInstance(SRPPotions.EPEL_E.get(), 600, 0, false, false));
-                        }
-                        entityin.remove();
-                        world.levelEvent(null, 1026, entityout.blockPosition(), 0);
-                    }
-                    flag = false;
-                }
+
+                        flag = false;
+                     }
+                  }
+
+                  if (flag && !ignoreKey) {
+                     spawnInsider(entityin, world, tags);
+                  }
+               }
+
             }
-            if (flag && !ignoreKey) {
-                spawnInsider(entityin, world, tags);
-            }
-        }
-    }
+         }
+      }
+   }
 
     public static void spawnInsider(LivingEntity entity, World world, CompoundNBT tags) {
         if (!SRPConfigMobs.inhooSEnabled && !SRPConfigMobs.inhooMEnabled) return;
@@ -332,6 +615,29 @@ public class ParasiteEventEntity {
             tags.putInt("srpcothimmunity", key);
             if (3 > key) return;
             float mass = getEntityArea(entity);
+               if (SRPConfigSystems.generationUse) {
+                  out.setHealth(out.getHealth() * getSimCOTHMod(SRPSaveData.get(world), world));
+               }
+
+               int range = 1;
+               double i1 = (double)MathHelper.floor(out.getY() + 0.1);
+               double l1 = out.getX();
+               double i2 = out.getZ();
+               int counttt = 0;
+               count = 2;
+
+               for(int k2 = -1 * range; k2 <= 1 * range && SRPConfig.paraGore; ++k2) {
+                  for(int l2 = -1 * range; l2 <= 1 * range; ++l2) {
+                     double i3 = l1 + (double)k2;
+                     double l = i2 + (double)l2;
+                     BlockPos blockpos = new BlockPos(i3, i1, l);
+                     Block block = out.level.getBlockState(blockpos).getBlock();
+                     Block blockDown = out.level.getBlockState(blockpos.below()).getBlock();
+                     if (block == Blocks.AIR && blockDown != Blocks.AIR && world.getBlockState(blockpos.below()).isSolidRender() && blockDown != SRPBlocks.InfestedStain.get() && out.level.random.nextInt(4) == 0) {
+                        out.level.setBlock(blockpos, SRPBlocks.goreSim.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.FLAT));
+                        ++counttt;
+                        if (counttt >= count) {
+                           return;
             String targetId = (mass > 0.517D) ? "incompleteform_medium" : "incompleteform_small";
             EntityType<?> type = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(SRPMain.MOD_ID, targetId));
             if (type != null) {
@@ -344,18 +650,171 @@ public class ParasiteEventEntity {
             world.levelEvent(null, 1026, entity.blockPosition(), 0);
         }
     }
+            }
+
+         }
+      }
+   }
 
     private static float getEntityArea(LivingEntity entity) {
         return entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight();
     }
 
-    public static boolean convertEntityFeral(LivingEntity entityin, CompoundNBT tags, boolean ignoreKey, String[] list) {
-        if (entityin instanceof com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected) {
-            ((com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected) entityin).getFeral();
-            return true;
-        }
-        return false;
-    }
+   private static float getSimCOTHMod(SRPSaveData data, World world) {
+      switch (data.getGeneration(SRPSaveData.getDimId(world))) {
+         case 0:
+            return SRPConfigSystems.generationCOTH0;
+         case 1:
+            return SRPConfigSystems.generationCOTH1;
+         case 2:
+            return SRPConfigSystems.generationCOTH2;
+         case 3:
+            return SRPConfigSystems.generationCOTH3;
+         case 4:
+            return SRPConfigSystems.generationCOTH4;
+         case 5:
+            return SRPConfigSystems.generationCOTH5;
+         default:
+            return 1.0F;
+      }
+   }
+
+   public static boolean convertEntityFeral(LivingEntity entityin, CompoundNBT tags, boolean ignoreKey, String[] list) {
+      World world = entityin.level;
+      if (world.isClientSide) {
+         return false;
+      } else if (entityin == null) {
+         return false;
+      } else {
+         if (tags.contains("srpcothimmunity")) {
+            int key = tags.getInt("srpcothimmunity");
+            if (key == 0 && !ignoreKey) {
+               entityin.removeEffect(SRPPotions.COTH_E.get());
+               return false;
+            }
+
+            entityin.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 100, 3, false, false));
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle(entityin.getX(), entityin.getY(), entityin.getZ(), entityin.orbHeight, entityin.height, (byte)1));
+            ++key;
+            tags.putInt("srpcothimmunity", key);
+            if (key < 3 && !ignoreKey) {
+               return false;
+            }
+
+            String mobname;
+            try {
+               mobname = EntityList.getType(entityin).toString();
+            } catch (Exception e) {
+               SRPMain.logger.log(Level.ERROR, "Problem while converting entity", e);
+               spawnInsider(entityin, world, tags);
+               return false;
+            }
+
+            boolean flag = true;
+
+            for(String s : list) {
+               String[] here = s.split(";");
+
+               try {
+                  if (here[0] == null || here[1] == null) {
+                     spawnInsider(entityin, world, tags);
+                     return false;
+                  }
+               } catch (Exception e) {
+                  SRPMain.logger.log(Level.ERROR, "Problem while converting entity", e);
+                  spawnInsider(entityin, world, tags);
+                  return false;
+               }
+
+               if (here[0].equals(mobname)) {
+                  Entity outOne = EntityList.create(new ResourceLocation(here[1]), world);
+                  if (outOne == null) {
+                     spawnInsider(entityin, world, tags);
+                     return false;
+                  }
+
+                  if (outOne instanceof EntityPInfected) {
+                     EntityPFeral gaa = ((EntityPInfected)outOne).getFeral(world);
+                     if (gaa != null) {
+                        outOne.remove();
+                        gaa.copyPosition(entityin);
+                        world.func_72900_e(entityin);
+                        gaa.finalizeSpawn(world.finalizeSpawn(new BlockPos(gaa)), (ILivingEntityData)null);
+                        if (entityin.hasCustomName()) {
+                           gaa.setCustomName(entityin.getCustomName());
+                           gaa.setCustomNameVisible(entityin.isCustomNameVisible());
+                        }
+
+                        world.addFreshEntity(gaa);
+                        world.levelEvent((PlayerEntity)null, 1026, new BlockPos(gaa), 0);
+                        gaa.particleStatus((byte)7);
+                        gaa.cannotDespawn(SRPConfig.convertedDespawn);
+                     } else {
+                        EntityPInfected entityout = (EntityPInfected)outOne;
+                        SRPSaveData.get(world).addNumberIDDataSpawn(entityout.getParasiteIDRegister());
+                        entityout.copyPosition(entityin);
+                        world.func_72900_e(entityin);
+                        entityout.setHost(mobname);
+                        entityout.finalizeSpawn(world.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+                        if (entityin.hasCustomName()) {
+                           entityout.setCustomName(entityin.getCustomName());
+                           entityout.setCustomNameVisible(entityin.isCustomNameVisible());
+                        }
+
+                        world.addFreshEntity(entityout);
+                        world.levelEvent((PlayerEntity)null, 1026, new BlockPos(entityout), 0);
+                        entityout.particleStatus((byte)7);
+                        entityout.cannotDespawn(SRPConfig.convertedDespawn);
+                        if (key >= 10) {
+                           entityout.addEffect(new EffectInstance(SRPPotions.EPEL_E.get(), 600, 0, false, false));
+                        }
+
+                        AxisAlignedBB axisalignedbb = (new AxisAlignedBB(entityout.blockPosition())).inflate((double)14.0F);
+
+                        for(LivingEntity mob : entityout.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+                           if (mob.hasEffect(SRPPotions.COTH_E.get())) {
+                              tags = mob.getEntityData();
+                              if (tags.contains("srpcothimmunity")) {
+                                 key = tags.getInt("srpcothimmunity");
+                                 if (key == 1 && mob.getEffect(SRPPotions.COTH_E.get()).getAmplifier() > 1) {
+                                    ++key;
+                                    tags.putInt("srpcothimmunity", key);
+                                 }
+                              }
+                           }
+                        }
+                     }
+
+                     return true;
+                  }
+
+                  if (outOne instanceof MobEntity) {
+                     MobEntity entityout = (MobEntity)outOne;
+                     entityout.copyPosition(entityin);
+                     world.func_72900_e(entityin);
+                     entityout.finalizeSpawn(world.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+                     if (entityin.hasCustomName()) {
+                        entityout.setCustomName(entityin.getCustomName());
+                        entityout.setCustomNameVisible(entityin.isCustomNameVisible());
+                     }
+
+                     world.addFreshEntity(entityout);
+                     world.levelEvent((PlayerEntity)null, 1026, new BlockPos(entityout), 0);
+                     return true;
+                  }
+
+                  flag = false;
+               }
+            }
+
+            if (flag && !ignoreKey) {
+               spawnInsider(entityin, world, tags);
+            }
+         }
+
+         return false;
+      }
+   }
 
     public static boolean hijackEntity(LivingEntity entityin, String[] list) {
         if (entityin == null || entityin.level.isClientSide || !(entityin.level instanceof ServerWorld)) return false;
@@ -488,24 +947,47 @@ public class ParasiteEventEntity {
         return false;
     }
 
-    public static void alertAllPlayerDim(World worldIn, String message, int warning) {
-        for (PlayerEntity entityPlayer : worldIn.players()) {
-            entityPlayer.sendMessage(new StringTextComponent(message), entityPlayer.getUUID());
-            if (entityPlayer instanceof ServerPlayerEntity) {
-                SRPMain.NETWORK.send(
-                        net.minecraftforge.fml.network.PacketDistributor.PLAYER.with(() -> (ServerPlayerEntity) entityPlayer),
-                        new com.example.scapeandrunparasites.network.SRPPacketMovingSound(warning)
-                );
+   public static void alertAllPlayerDim(World worldIn, String message, int warning) {
+      if (worldIn != null) {
+         List<PlayerEntity> playerEntityList = worldIn.players;
+         SRPMain.network.sendToDimension(new SRPPacketMovingSound(warning), SRPSaveData.getDimId(worldIn));
+         if (!message.equals("")) {
+            for(PlayerEntity entityPlayer : playerEntityList) {
+               entityPlayer.sendFailure(new StringTextComponent(message));
             }
-        }
-        if (warning == -7 && "Phase decreased".equals(message) && worldIn instanceof ServerWorld) {
-            for (Entity entity : ((ServerWorld) worldIn).getAllEntities()) {
-                if (isParasite(entity) && entity instanceof LivingEntity) {
-                    ((LivingEntity) entity).addEffect(new EffectInstance(SRPPotions.RAGE_E.get(), 2400, 1, false, false));
-                }
+         }
+
+         if (warning == -7 && message.equals("Phase decreased")) {
+            for(Entity entity : ((net.minecraft.world.server.ServerWorld)worldIn).getAllEntities()) {
+               if (entity instanceof EntityParasiteBase) {
+                  ((EntityParasiteBase)entity).addEffect(new EffectInstance(SRPPotions.RAGE_E.get(), 2400, 1, false, false));
+               }
             }
-        }
-    }
+         }
+
+      }
+   }
+
+   public static void alertAllPlayerSer(World w, String message) {
+      if (w != null) {
+         for(ServerPlayerEntity entityPlayerMP : w.getServer().getPlayerList().getPlayers()) {
+            entityPlayerMP.sendFailure(new StringTextComponent(message));
+         }
+
+      }
+   }
+
+   public static void alertAllPlayerSer(World w, String message, int warning) {
+      if (w != null) {
+         List<ServerPlayerEntity> playerEntityList = w.getServer().getPlayerList().getPlayers();
+         SRPMain.network.sendToServer(new SRPPacketMovingSound(warning));
+
+         for(ServerPlayerEntity entityPlayerMP : playerEntityList) {
+            entityPlayerMP.sendFailure(new StringTextComponent(message));
+         }
+
+      }
+   }
 
     public static void alertAllPlayerSer(String message, World w) {
         MinecraftServer server = w.getServer();
@@ -516,6 +998,26 @@ public class ParasiteEventEntity {
     }
 
     public static boolean spawnFromBlock(World world, String[] out, int range, BlockPos pos) {
+         List<Entity> serverList = world.field_72996_f;
+         int count = 0;
+         int tenn = 0;
+
+         for(int x = 0; x < serverList.size(); ++x) {
+            if (serverList.get(x) instanceof EntityParasiteBase) {
+               ++count;
+               if (serverList.get(x) instanceof EntityTenn) {
+                  ++tenn;
+               }
+
+               if (count > SRPConfig.worldMobCap) {
+                  return false;
+               }
+
+               if (tenn > 5) {
+                  return false;
+               }
+            }
+         }
         if (world.isClientSide || !(world instanceof ServerWorld)) return false;
         ServerWorld serverWorld = (ServerWorld) world;
         Random rand = new Random();
@@ -545,54 +1047,147 @@ public class ParasiteEventEntity {
         return false;
     }
 
-    public static void spawnBeckon(World world, DamageSource cause, LivingEntity in) {
-        if (1.0F >= in.getBbWidth() && 1.0F >= in.getBbHeight()) return;
-        if (!SRPConfigSystems.rsEnabled) return;
-        SRPWorldData data = SRPWorldData.get(world);
-        if (SRPConfigSystems.rsPlayer && !(cause.getEntity() instanceof PlayerEntity)) {
-            return;
-        }
-        if (SRPConfigSystems.useEvolution) {
-            spawnBeckonE(data, world, in);
-        } else {
-            spawnBeckonNE(data, (double) SRPConfigSystems.rschance, world, in);
-        }
-    }
+   public static void spawnBeckon(World world, DamageSource cause, EntityParasiteBase in) {
+      if (!(in.orbHeight <= 1.0F) || !(in.height <= 1.0F)) {
+         if (SRPConfigSystems.rsEnabled) {
+            List<Entity> serverList = world.field_72996_f;
+            int count = 0;
 
-    public static void leaveScent(World worldIn, DamageSource source, EntityParasiteBase entityin) {
-        if (!worldIn.isClientSide && SRPConfigSystems.useScent && entityin.getCCDeathValue() > 0) {
-            EntityParasiticScent scent = new EntityParasiticScent(worldIn);
-            scent.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(), 0.0F, 0.0F);
-            scent.increaseDanger(entityin.getCCDeathValue(), true);
-            scent.increaseActivity(1, true);
-            worldIn.addFreshEntity(scent);
-        }
-    }
+            for(Entity entity : serverList) {
+               if (entity instanceof EntityPBeckon) {
+                  ++count;
+                  if (count > SRPConfig.nexusVenkrolCap || in.distanceToSqr(entity) < (double)(SRPConfig.nexusVenkrolDis * SRPConfig.nexusVenkrolDis)) {
+                     return;
+                  }
+               }
+            }
+
+            SRPWorldData data = SRPWorldData.get(world);
+            if (SRPConfigSystems.rsPlayer) {
+               if (cause.getEntity() instanceof PlayerEntity) {
+                  if (SRPConfigSystems.useEvolution) {
+                     spawnBeckonE(data, world, in);
+                  } else {
+                     spawnBeckonNE(data, (double)SRPConfigSystems.rschance, world, in);
+                  }
+               }
+            } else if (SRPConfigSystems.useEvolution) {
+               spawnBeckonE(data, world, in);
+            } else {
+               spawnBeckonNE(data, (double)SRPConfigSystems.rschance, world, in);
+            }
+         }
+
+      }
+   }
+
+   public static void leaveScent(World world, DamageSource cause, EntityParasiteBase in) {
+      if (SRPConfigSystems.useScent) {
+         if (SRPConfigSystems.scentPlayer) {
+            if (!(cause.getEntity() instanceof PlayerEntity)) {
+               return;
+            }
+         } else if (!(cause.getEntity() instanceof LivingEntity)) {
+            return;
+         }
+
+         if (!(world.random.nextDouble() < SRPConfigSystems.scentDeathSpawning)) {
+            if (!SRPConfigSystems.useEvolution || in.getPhaseCreated() >= SRPConfigSystems.evolutionOneMind || in.getLevelCreated() >= SRPConfigSystems.deveOnemindUse) {
+               List<Entity> serverList = world.field_72996_f;
+               int count = 0;
+
+               for(Entity entity : serverList) {
+                  if (entity instanceof EntityParasiticScent) {
+                     ++count;
+                  }
+               }
+
+               if (count <= SRPConfigSystems.scentCap) {
+                  AxisAlignedBB axisalignedbb = (new AxisAlignedBB(in.getX(), in.getY(), in.getZ(), in.getX() + (double)1.0F, in.getY() + (double)1.0F, in.getZ() + (double)1.0F)).inflate((double)64.0F);
+
+                  for(EntityParasiticScent mob : world.getEntitiesOfClass(EntityParasiticScent.class, axisalignedbb)) {
+                     if (in.canSee(mob)) {
+                        mob.increaseDanger(in.getCCDeathValue(), true);
+                        mob.increaseActivity(1, true);
+                        mob.setScentLife(mob.getScentLife() + 20 * SRPConfigSystems.scentLifeDeath);
+                        mob.setScentReaction(getScentReactionBonus(in.getPhaseCreated()), false);
+                        mob.setTargetToKill((LivingEntity)cause.getEntity(), true);
+                        if (cause.getEntity() instanceof PlayerEntity) {
+                           Entity source = cause.getEntity();
+                           if (source instanceof PlayerEntity) {
+                              ((PlayerEntity)source).displayClientMessage(new TranslationTextComponent("srp.msg.scent.closest_notified", new Object[0]), true);
+                           }
+                        }
+
+                        return;
+                     }
+                  }
+
+                  axisalignedbb = (new AxisAlignedBB(in.getX(), in.getY(), in.getZ(), in.getX() + (double)1.0F, in.getY() + (double)1.0F, in.getZ() + (double)1.0F)).inflate((double)64.0F);
+                  List<Entity> moblist2 = world.getEntitiesOfClass(EntityParasiteBase.class, axisalignedbb);
+                  int dangerValue = in.getCCDeathValue() + getScentBonus(in.getPhaseCreated());
+                  if (moblist2.size() <= 3 && in.getPhaseCreated() >= 0 && in.getCCDeathValue() > 2) {
+                     EntityParasiticScent nut = new EntityParasiticScent(world, 0, (LivingEntity)cause.getEntity());
+                     nut.copyPosition(cause.getEntity());
+                     nut.setScentLife(SRPConfigSystems.scentLifeObserver * 20);
+                     nut.increaseDanger(dangerValue, true);
+                     nut.setScentReaction(getScentReactionBonus(in.getPhaseCreated()), false);
+                     world.addFreshEntity(nut);
+                     nut.warnPlayers(new net.minecraft.util.text.TranslationTextComponent("srp.msg.scent.deployed_area").getString());
+                  }
+
+               }
+            }
+         }
+      }
+   }
 
     public static boolean spawnBiomassFromVomit(EntityParasiteBase parent, String[] mobList, @Nullable LivingEntity target) {
         return SummonM(parent, mobList, 3, target);
     }
 
+   private static boolean getWorldBeckonSpawnLimit(EntityParasiteBase entityin) {
+      int count = 0;
+
+      for(Entity entity : entityin.getLevel().field_72996_f) {
+         if (entity instanceof EntityParasiteBase) {
+            ++count;
+         }
+      }
+
+      int players = entityin.level.players.size();
+      return count < SRPConfig.worldMobCap + players * SRPConfig.worldMobCapPlusPlayer + SRPConfig.worldBeckonSpawnsCap;
+   }
+
     public static boolean spawnBiomassFromProjectile(EntityParasiteBase parent, String[] mobList, @Nullable LivingEntity target) {
         return SummonM(parent, mobList, 3, target);
     }
 
-    public static void spawnBeckonNE(SRPWorldData data, double chance, World world, LivingEntity in) {
-        long worldT = world.getGameTime();
-        long seconds = (worldT - SRPAttributes.lastTimeD1) / 20L;
-        Random rand = new Random();
-        if (chance > rand.nextDouble() && SRPConfigSystems.rsMaxVenkrols > data.getCurrentV()
-                && Math.abs(seconds) > (long) SRPConfigSystems.rsCooldown) {
-            LivingEntity target = (in instanceof MobEntity) ? ((MobEntity) in).getTarget() : null;
-            if (SummonM(in, new String[]{getRSColony(data)}, 7, target)) {
-                if (SRPConfigSystems.rsSounds) {
-                    world.playSound(null, in.blockPosition(), SRPSounds.VENKROLSI.get(), SoundCategory.HOSTILE, 4.0F, 1.0F);
-                }
-                data.setCurrentV(1);
-                SRPAttributes.lastTimeD1 = worldT;
+   public static void spawnBeckonNE(SRPWorldData data, double chance, World world, EntityParasiteBase in) {
+      long worldT = world.getGameTime();
+      long seconds = (worldT - SRPAttributes.lastTimeD1) / 20L;
+      Random rand = new Random();
+      if (rand.nextDouble() < chance && (long)SRPConfigSystems.rsCooldown < Math.abs(seconds)) {
+         if (SRPConfigWorld.originActivated && data.nearestInfectionValue(in.blockPosition(), false) == -1) {
+            return;
+         }
+
+         if (ParasiteSummon.SummonM(in, new String[]{getRSColony(data)}, 5, 10, in.getTarget())) {
+            if (SRPConfigSystems.rsSounds) {
+               if (SRPConfigSystems.disloGrowlNoise) {
+                  if (SRPSaveData.get(world).getCurrentCode(SRPSaveData.getDimId(world), 15) == 0) {
+                     in.playSound(SRPSounds.VENKROLSI.get(), 4.0F, 1.0F);
+                  }
+               } else {
+                  in.playSound(SRPSounds.VENKROLSI.get(), 4.0F, 1.0F);
+               }
             }
-        }
-    }
+
+            SRPAttributes.lastTimeD1 = worldT;
+         }
+      }
+
+   }
 
     public static String getRSColony(SRPWorldData data) {
         if (SRPConfigWorld.coloniesActivated) {
@@ -608,52 +1203,71 @@ public class ParasiteEventEntity {
         return "srparasites:beckon_si;1;1";
     }
 
-    public static void spawnBeckonE(SRPWorldData data, World world, LivingEntity in) {
-        double chance = getRSchance(world);
-        if (chance > 0.0D) {
-            spawnBeckonNE(data, chance, world, in);
-        }
-    }
+   public static void spawnBeckonE(SRPWorldData data, World world, EntityParasiteBase in) {
+      switch (SRPSaveData.get(world).getEvolutionPhase(SRPSaveData.getDimId(world))) {
+         case 1:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceOne, world, in);
+            break;
+         case 2:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceTwo, world, in);
+            break;
+         case 3:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceThree, world, in);
+            break;
+         case 4:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceFour, world, in);
+            break;
+         case 5:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceFive, world, in);
+            break;
+         case 6:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceSix, world, in);
+            break;
+         case 7:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceSeven, world, in);
+            break;
+         case 8:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceEight, world, in);
+            break;
+         case 9:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceNine, world, in);
+            break;
+         case 10:
+            spawnBeckonNE(data, SRPConfigSystems.reinforcementSystemChanceTen, world, in);
+      }
 
-    public static double getRSchance(World world) {
-        switch (SRPSaveData.get(world).getEvolutionPhase(SRPSaveData.getDimId(world))) {
-            case 1: return SRPConfigSystems.reinforcementSystemChanceOne;
-            case 2: return SRPConfigSystems.reinforcementSystemChanceTwo;
-            case 3: return SRPConfigSystems.reinforcementSystemChanceThree;
-            case 4: return SRPConfigSystems.reinforcementSystemChanceFour;
-            case 5: return SRPConfigSystems.reinforcementSystemChanceFive;
-            case 6: return SRPConfigSystems.reinforcementSystemChanceSix;
-            case 7: return SRPConfigSystems.reinforcementSystemChanceSeven;
-            case 8: return SRPConfigSystems.reinforcementSystemChanceEight;
-            default: return 0.0D;
-        }
-    }
+   }
 
-    public static boolean alertOthers(MobEntity pin, LivingEntity target, World world, int loop) {
-        if (target == null) return false;
-        if (!(target instanceof PlayerEntity) && SRPConfigSystems.oneMindPlayer) return false;
-        if (!target.isAlive() || loop <= 0) return false;
-        --loop;
-        int cap = SRPConfigSystems.oneMinRangeCap;
-        ModifiableAttributeInstance followAttr = pin.getAttribute(Attributes.FOLLOW_RANGE);
-        double d0 = followAttr != null ? followAttr.getValue() : 16.0D;
-        AxisAlignedBB box = pin.getBoundingBox().inflate(d0, 10.0D, d0);
-        for (MobEntity entitycreature : world.getEntitiesOfClass(MobEntity.class, box)) {
-            if (pin != entitycreature && isParasite(entitycreature) && entitycreature.isAlive()
-                    && (entitycreature.getTarget() == null || !entitycreature.getTarget().isAlive())) {
-                if (entitycreature.canSee(target)) {
-                    if (SRPPotions.applySense(entitycreature, 200, entitycreature.distanceToSqr(target), cap)) {
-                        entitycreature.setTarget(target);
-                        alertOthers(entitycreature, target, world, loop);
-                    }
-                } else if (SRPPotions.applySense(entitycreature, 200, entitycreature.distanceToSqr(pin), cap)) {
-                    entitycreature.setTarget(pin);
-                    alertOthers(entitycreature, target, world, loop);
-                }
-            }
-        }
-        return false;
-    }
+   public static double getRSchance(World world) {
+      switch (SRPSaveData.get(world).getEvolutionPhase(SRPSaveData.getDimId(world))) {
+         case 1:
+            return SRPConfigSystems.reinforcementSystemChanceOne;
+         case 2:
+            return SRPConfigSystems.reinforcementSystemChanceTwo;
+         case 3:
+            return SRPConfigSystems.reinforcementSystemChanceThree;
+         case 4:
+            return SRPConfigSystems.reinforcementSystemChanceFour;
+         case 5:
+            return SRPConfigSystems.reinforcementSystemChanceFive;
+         case 6:
+            return SRPConfigSystems.reinforcementSystemChanceSix;
+         case 7:
+            return SRPConfigSystems.reinforcementSystemChanceSeven;
+         case 8:
+            return SRPConfigSystems.reinforcementSystemChanceEight;
+         case 9:
+            return SRPConfigSystems.reinforcementSystemChanceNine;
+         case 10:
+            return SRPConfigSystems.reinforcementSystemChanceTen;
+         default:
+            return (double)0.0F;
+      }
+   }
+
+   public static boolean alertOthers(EntityParasiteBase pin, LivingEntity target, World world, int loop) {
+      return false;
+   }
 
     public static int getScentBonus(byte in) {
         if (!SRPConfigSystems.useEvolution) return 1;
@@ -820,4 +1434,408 @@ public class ParasiteEventEntity {
             return false;
         }
     }
+
+   public static EntityParasiteBase getRandomAssimilated(World world) {
+      switch (world.random.nextInt(9)) {
+         case 0:
+            if (SRPConfigMobs.infbearEnabled) {
+               return new EntityInfBear(world);
+            }
+            break;
+         case 1:
+            if (SRPConfigMobs.infcowEnabled) {
+               return new EntityInfCow(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.infendermanEnabled) {
+               return new EntityInfEnderman(world);
+            }
+            break;
+         case 3:
+            if (SRPConfigMobs.infhorseEnabled) {
+               return new EntityInfHorse(world);
+            }
+            break;
+         case 4:
+            if (SRPConfigMobs.infhumanEnabled) {
+               return new EntityInfHuman(world);
+            }
+            break;
+         case 5:
+            if (SRPConfigMobs.infpigEnabled) {
+               return new EntityInfPig(world);
+            }
+            break;
+         case 6:
+            if (SRPConfigMobs.infsheepEnabled) {
+               return new EntityInfSheep(world);
+            }
+            break;
+         case 7:
+            if (SRPConfigMobs.infvillagerEnabled) {
+               return new EntityInfVillager(world);
+            }
+            break;
+         case 8:
+            if (SRPConfigMobs.infwolfEnabled) {
+               return new EntityInfWolf(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static EntityParasiteBase getRandomFeral(World world) {
+      switch (world.random.nextInt(9)) {
+         case 0:
+            if (SRPConfigMobs.ferbearEnabled) {
+               return new EntityFerBear(world);
+            }
+            break;
+         case 1:
+            if (SRPConfigMobs.fercowEnabled) {
+               return new EntityFerCow(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.ferendermanEnabled) {
+               return new EntityFerEnderman(world);
+            }
+            break;
+         case 3:
+            if (SRPConfigMobs.ferhorseEnabled) {
+               return new EntityFerHorse(world);
+            }
+            break;
+         case 4:
+            if (SRPConfigMobs.ferhumanEnabled) {
+               return new EntityFerHuman(world);
+            }
+            break;
+         case 5:
+            if (SRPConfigMobs.ferpigEnabled) {
+               return new EntityFerPig(world);
+            }
+            break;
+         case 6:
+            if (SRPConfigMobs.fersheepEnabled) {
+               return new EntityFerSheep(world);
+            }
+            break;
+         case 7:
+            if (SRPConfigMobs.fervillagerEnabled) {
+               return new EntityFerVillager(world);
+            }
+            break;
+         case 8:
+            if (SRPConfigMobs.ferwolfEnabled) {
+               return new EntityFerWolf(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static EntityParasiteBase getRandomAssimara(World world) {
+      switch (world.random.nextInt(9)) {
+         case 1:
+            if (SRPConfigMobs.fercowEnabled) {
+               return new EntitySpeCow(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.ferendermanEnabled) {
+               return new EntitySpeEnderman(world);
+            }
+         case 3:
+         case 5:
+         case 6:
+         default:
+            break;
+         case 4:
+            if (SRPConfigMobs.ferhumanEnabled) {
+               return new EntitySpeHuman(world);
+            }
+            break;
+         case 7:
+            if (SRPConfigMobs.fervillagerEnabled) {
+               return new EntitySpeVillager(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static EntityParasiteBase getRandomPrimitive(World world) {
+      switch (world.random.nextInt(11)) {
+         case 0:
+            if (SRPConfigMobs.emanaEnabled) {
+               return new EntityEmana(world);
+            }
+            break;
+         case 1:
+            if (SRPConfigMobs.canraEnabled) {
+               return new EntityCanra(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.zetmoEnabled) {
+               return new EntityBano(world);
+            }
+            break;
+         case 3:
+            if (SRPConfigMobs.shycoEnabled) {
+               return new EntityShyco(world);
+            }
+            break;
+         case 4:
+            if (SRPConfigMobs.arachnidaEnabled) {
+               return new EntityRanrac(world);
+            }
+            break;
+         case 5:
+            if (SRPConfigMobs.noglaEnabled) {
+               return new EntityNogla(world);
+            }
+            break;
+         case 6:
+            if (SRPConfigMobs.hullEnabled) {
+               return new EntityHull(world);
+            }
+            break;
+         case 7:
+            if (SRPConfigMobs.ikiEnabled) {
+               return new EntityIki(world);
+            }
+            break;
+         case 8:
+            if (SRPConfigMobs.wymoEnabled) {
+               return new EntityWymo(world);
+            }
+            break;
+         case 9:
+            if (SRPConfigMobs.zaaEnabled) {
+               return new EntityZaa(world);
+            }
+            break;
+         case 10:
+            if (SRPConfigMobs.gimEnabled) {
+               return new EntityGim(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static EntityParasiteBase getRandomAdapted(World world) {
+      switch (world.random.nextInt(10)) {
+         case 0:
+            if (SRPConfigMobs.emanaEnabled) {
+               return new EntityEmanaAdapted(world);
+            }
+            break;
+         case 1:
+            if (SRPConfigMobs.canraEnabled) {
+               return new EntityCanraAdapted(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.zetmoEnabled) {
+               return new EntityBanoAdapted(world);
+            }
+            break;
+         case 3:
+            if (SRPConfigMobs.shycoEnabled) {
+               return new EntityShycoAdapted(world);
+            }
+            break;
+         case 4:
+            if (SRPConfigMobs.arachnidaEnabled) {
+               return new EntityRanracAdapted(world);
+            }
+            break;
+         case 5:
+            if (SRPConfigMobs.noglaEnabled) {
+               return new EntityNoglaAdapted(world);
+            }
+            break;
+         case 6:
+            if (SRPConfigMobs.hullEnabled) {
+               return new EntityHullAdapted(world);
+            }
+            break;
+         case 7:
+            if (SRPConfigMobs.wymoEnabled) {
+               return new EntityWymoAdapted(world);
+            }
+            break;
+         case 8:
+            if (SRPConfigMobs.zaaEnabled) {
+               return new EntityZaaAdapted(world);
+            }
+            break;
+         case 9:
+            if (SRPConfigMobs.gimEnabled) {
+               return new EntityGimAdapted(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static EntityParasiteBase getRandomPure(World world) {
+      switch (world.random.nextInt(7)) {
+         case 0:
+            if (SRPConfigMobs.alafhaEnabled) {
+               return new EntityAlafha(world);
+            }
+            break;
+         case 1:
+            if (SRPConfigMobs.angedEnabled) {
+               return new EntityAnged(world);
+            }
+            break;
+         case 2:
+            if (SRPConfigMobs.esorEnabled) {
+               return new EntityEsor(world);
+            }
+            break;
+         case 3:
+            if (SRPConfigMobs.flogEnabled) {
+               return new EntityFlog(world);
+            }
+            break;
+         case 4:
+            if (SRPConfigMobs.ganroEnabled) {
+               return new EntityGanro(world);
+            }
+            break;
+         case 5:
+            if (SRPConfigMobs.ombooEnabled) {
+               return new EntityOmboo(world);
+            }
+            break;
+         case 6:
+            if (SRPConfigMobs.orchEnabled) {
+               return new EntityOrch(world);
+            }
+      }
+
+      return null;
+   }
+
+   public static boolean spawnUnitFromRof(World world, LivingEntity target, BlockPos poss, String[] out, int min, int max) {
+      poss = getFloor(world, poss, 10);
+      if (poss == null) {
+         return false;
+      } else {
+         EntityRof samuel = new EntityRof(world);
+         samuel.setPos((double)poss.getX() + (double)0.5F, (double)poss.getY(), (double)poss.getZ() + (double)0.5F);
+         if (!samuel.level.noCollision(samuel, samuel.getBoundingBox().expandTowards((double)1.0F, (double)7.0F, (double)1.0F)).isEmpty()) {
+            samuel.remove();
+            return false;
+         } else {
+            samuel.setMob(out);
+            samuel.maxmob = max;
+            samuel.minmob = min;
+            samuel.setPeek(true);
+            samuel.setBuried();
+            samuel.setTarget(target);
+            world.addFreshEntity(samuel);
+            world.playSound((PlayerEntity)null, samuel.blockPosition(), SRPSounds.ROF_EMERGE.get(), SoundCategory.HOSTILE, 2.0F, 1.0F);
+            world.broadcastEntityEvent(samuel, (byte)50);
+            samuel.targetScent = target;
+            if (target == null) {
+               samuel.targetScent = samuel;
+            }
+
+            return true;
+         }
+      }
+   }
+
+   public static boolean disloNumber2(World world) {
+      List<Entity> serverList = world.field_72996_f;
+      int count = 0;
+      LivingEntity in = null;
+
+      for(int i = 0; i < serverList.size(); ++i) {
+         if (serverList.get(i) instanceof LivingEntity && ((LivingEntity)serverList.get(i)).hasEffect(SRPPotions.JUGG_E)) {
+            int atm = ((LivingEntity)serverList.get(i)).getEffect(SRPPotions.JUGG_E).getAmplifier();
+            if (count <= atm) {
+               count = atm;
+               in = (LivingEntity)serverList.get(i);
+            }
+         }
+      }
+
+      if (in != null && count >= SRPConfigSystems.disloSummonByDeathKilling) {
+         int loop = 0;
+         Random rand = new Random();
+
+         for(int count2 = SRPSaveData.get(world).getCurrentCode(SRPSaveData.getDimId(world), 2); loop < 10; ++loop) {
+            double randomx = (double)rand.nextInt(4);
+            double randomz = (double)rand.nextInt(4);
+            if (rand.nextBoolean()) {
+               randomx *= (double)-1.0F;
+            }
+
+            if (rand.nextBoolean()) {
+               randomz *= (double)-1.0F;
+            }
+
+            if (spawnUnitFromRof(world, in, new BlockPos(in.getX() + randomx, in.getY(), in.getZ() + randomz), new String[]{disloNumber2A(count2, world.random)}, 0, 0)) {
+               SRPSaveData.get(world).setCurrentCode(SRPSaveData.getDimId(world), 2, 0, 0, world, false, 0);
+               return true;
+            }
+         }
+      }
+
+      return false;
+   }
+
+   private static String disloNumber2A(int dama, Random rand) {
+      int cc = 0;
+
+      for(int i = 0; i < SRPConfigSystems.disloSummonByDeathMobs.length; ++i) {
+         if (SRPConfigSystems.disloSummonByDeathMobs[i] != null) {
+            String[] here = SRPConfigSystems.disloSummonByDeathMobs[i].split(";");
+            int min = Integer.parseInt(here[0]);
+            if (min < dama && min > cc) {
+               cc = min;
+            }
+         }
+      }
+
+      ArrayList<String> mobList = new ArrayList();
+
+      for(int i = 0; i < SRPConfigSystems.disloSummonByDeathMobs.length; ++i) {
+         if (SRPConfigSystems.disloSummonByDeathMobs[i] != null) {
+            String[] here = SRPConfigSystems.disloSummonByDeathMobs[i].split(";");
+            if (cc == Integer.parseInt(here[0])) {
+               mobList.add(here[1]);
+            }
+         }
+      }
+
+      if (mobList.isEmpty()) {
+         for(int i = 0; i < SRPConfigSystems.disloSummonByDeathMobs.length; ++i) {
+            if (SRPConfigSystems.disloSummonByDeathMobs[i] != null) {
+               String[] here = SRPConfigSystems.disloSummonByDeathMobs[i].split(";");
+               if (here.length > 1) {
+                  return here[1];
+               }
+            }
+         }
+
+         return "srparasites:warden";
+      } else {
+         return (String)mobList.get(rand.nextInt(mobList.size()));
+      }
+   }
+
+   public static boolean disloNumber5(LivingEntity target, World world) {
+      return false;
+   }
 }

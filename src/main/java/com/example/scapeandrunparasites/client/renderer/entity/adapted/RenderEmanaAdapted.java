@@ -11,11 +11,22 @@ import net.minecraft.util.math.MathHelper;
 public class RenderEmanaAdapted extends RenderMalleable<EntityEmanaAdapted, ModelEmanaAdapted> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/emanaa.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/emanaah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/semanaa.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderEmanaAdapted(EntityRendererManager manager) {
         super(manager, new ModelEmanaAdapted(), 0.2F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityEmanaAdapted entity) {
+      switch (entity.getSkin()) {
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityEmanaAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

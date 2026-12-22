@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.ModelInfSheep;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.EntityInfSheep;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,12 +9,22 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderInfSheep extends MobRenderer<EntityInfSheep, ModelInfSheep> {
-    public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/sheep.png");
+public class RenderInfSheep extends RenderSRP<EntityInfSheep> {
 
     public RenderInfSheep(EntityRendererManager manager) {
         super(manager, new ModelInfSheep(), 0.5F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityInfSheep entity) {
+      switch (entity.getTextureVariant()) {
+         case 1:
+            return TEX_GREY;
+         case 2:
+            return TEX_BLACK;
+         default:
+            return TEX_WHITE;
+      }
+   }
 
     @Override
     protected void scale(EntityInfSheep entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {
@@ -37,4 +48,7 @@ public class RenderInfSheep extends MobRenderer<EntityInfSheep, ModelInfSheep> {
     protected void setupRotations(EntityInfSheep entityLiving, MatrixStack matrixStackIn, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(entityLiving, matrixStackIn, ageInTicks, rotationYaw, partialTicks);
     }
+   private static final ResourceLocation TEX_WHITE = new ResourceLocation("srparasites", "textures/entity/monster/sheep.png");
+   private static final ResourceLocation TEX_GREY = new ResourceLocation("srparasites", "textures/entity/monster/sheep_grey.png");
+   private static final ResourceLocation TEX_BLACK = new ResourceLocation("srparasites", "textures/entity/monster/sheep_black.png");
 }

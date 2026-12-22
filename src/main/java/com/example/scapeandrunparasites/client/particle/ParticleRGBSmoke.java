@@ -26,9 +26,9 @@ public class ParticleRGBSmoke extends SpriteTexturedParticle {
         this.xd += xSpeedIn;
         this.yd += ySpeedIn;
         this.zd += zSpeedIn;
-        this.rCol = (float) r / 255.0F;
-        this.gCol = (float) g / 255.0F;
-        this.bCol = (float) b / 255.0F;
+      this.rCol = (float)r / 255.0F;
+      this.gCol = (float)g / 255.0F;
+      this.bCol = (float)b / 255.0F;
         this.quadSize *= 0.75F;
         this.quadSize *= 2.5F;
         this.oSize = this.quadSize * 0.5F;

@@ -13,6 +13,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -35,7 +36,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-public abstract class EntityPPreeminent extends EntityPMalleable implements EntityCanSummon {
+public abstract class EntityPPreeminent extends EntityPMalleable implements EntityCanSummon, EntityCanColony {
     protected int totalP;
     protected int actualP;
     protected int[] mobID;
@@ -43,52 +44,57 @@ public abstract class EntityPPreeminent extends EntityPMalleable implements Enti
     private int ggg;
     protected boolean canTeleportToo;
 
-    public EntityPPreeminent(EntityType<? extends EntityPPreeminent> type, World worldIn) {
-        super(type, worldIn);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, SRPConfig.preeminentWalls, false, (Predicate<LivingEntity>) null, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, SRPConfig.preeminentWalls, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
-        }
+   public EntityPPreeminent(EntityType<? extends EntityPPreeminent> type, World worldIn) {
+      super(type, worldIn);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, SRPConfig.preeminentWalls, false, (Predicate)null, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, SRPConfig.preeminentWalls, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
+      }
 
-        this.goalSelector.removeGoal(this.folow);
-        this.borderOrb = -1;
-        this.canModRender = 0;
-        this.xpReward = SRPAttributes.XP_PREE;
-        this.canD = SRPConfig.preeminentdespawn;
-        this.damageCap = SRPConfig.preeminentCap;
-        this.fuseTime = 70;
-        this.type = 61;
-        this.killcount = 10.0D;
-        this.fuseOrb = 13;
-        this.orbStartTimer = 15;
-        this.foodSteal = SRPConfig.preeminentFoodSteal;
-        this.orbItemCool = SRPConfig.preeminentItemOrbCooldown * 20;
-        this.pointCap = SRPConfig.preeminentPointCap;
-        this.pointReduction = SRPConfig.preeminentPointRed;
-        this.chanceLearn = SRPConfig.preeminentChanceLe;
-        this.chanceLearnFire = SRPConfig.preeminentChanceLeFire;
-        this.DamageTypeCap = SRPConfig.preeminentPointDamCap;
-        this.MiniDamage = SRPConfig.preeminentMinDamage;
-        this.regen = SRPConfig.preeminentRegen * SRPConfig.globalHealthMultiplier;
-        this.oneMindDeathValue = SRPConfig.preeminentOneMindDeathV;
-        this.regenEff = 3;
-        this.foodRott = SRPConfig.preeminentFoodChance;
-        this.foodRootNumber = SRPConfig.preeminentFoodAmount;
-        this.totalP = SRPConfig.preeminentFlamTotal;
-        this.mobID = new int[this.totalP];
-        this.mobPT = new int[this.totalP];
+      this.goalSelector.removeGoal(this.folow);
+      this.borderOrb = -1;
+      this.canModRender = 0;
+      this.xpReward = SRPAttributes.XP_PREE;
+      this.canD = SRPConfig.preeminentdespawn;
+      this.damageCap = SRPConfig.preeminentCap;
+      this.fuseTime = 70;
+      this.type = 61;
+      this.killcount = (double)10.0F;
+      this.fuseOrb = 13;
+      this.orbStartTimer = 15;
+      this.foodSteal = SRPConfig.preeminentFoodSteal;
+      this.orbItemCool = SRPConfig.preeminentItemOrbCooldown * 20;
+      this.pointCap = SRPConfig.preeminentPointCap;
+      this.pointReduction = SRPConfig.preeminentPointRed;
+      this.chanceLearn = SRPConfig.preeminentChanceLe;
+      this.chanceLearnFire = SRPConfig.preeminentChanceLeFire;
+      this.DamageTypeCap = SRPConfig.preeminentPointDamCap;
+      this.MiniDamage = SRPConfig.preeminentMinDamage;
+      this.regen = SRPConfig.preeminentRegen * SRPConfig.globalHealthMultiplier;
+      this.oneMindDeathValue = SRPConfig.preeminentOneMindDeathV;
+      this.regenEff = 25;
+      this.foodRott = SRPConfig.preeminentFoodChance;
+      this.foodRootNumber = SRPConfig.preeminentFoodAmount;
+      this.cothSpread = SRPConfigSystems.cothPure;
+      this.totalP = SRPConfig.preeminentFlamTotal;
+      this.mobID = new int[this.totalP];
+      this.mobPT = new int[this.totalP];
 
-        for (int i = 0; this.mobID.length > i; ++i) {
-            this.mobID[i] = -777;
-        }
+      for(int i = 0; i < this.mobID.length; ++i) {
+         this.mobID[i] = -777;
+      }
 
-        this.valueEvDeath = SRPConfig.preeminentLoosingEPValue;
-    }
+      this.valueEvDeath = SRPConfig.preeminentLoosingEPValue;
+      this.setScentHPMultiplier(0.25F);
+   }
+
+   public boolean onlySpawnInside() {
+      return false;
+   }
 
     @Override
     public void aiStep() {
@@ -138,7 +144,7 @@ public abstract class EntityPPreeminent extends EntityPMalleable implements Enti
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
         return super.hurt(source, amount);
     }
 
@@ -220,13 +226,13 @@ public abstract class EntityPPreeminent extends EntityPMalleable implements Enti
                 Block block = this.level.getBlockState(blockpos).getBlock();
                 Block blockDown = this.level.getBlockState(blockpos.below()).getBlock();
                 if (block == Blocks.AIR && blockDown != Blocks.AIR && this.level.getBlockState(blockpos.below()).isSolidRender(this.level, blockpos.below()) && blockDown != SRPBlocks.InfestedStain.get() && this.level.random.nextInt(4) == 0) {
-                    this.level.setBlockAndUpdate(blockpos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PURE_FLAT));
+               this.level.setBlock(blockpos, SRPBlocks.gorePur.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.FLAT));
                 }
             }
         }
         BlockPos pos = this.blockPosition();
         if (this.level.getBlockState(pos.below()).isSolidRender(this.level, pos.below()) && (this.level.getBlockState(pos).getBlock() instanceof BushBlock || this.level.getBlockState(pos).getBlock() == Blocks.AIR)) {
-            this.level.setBlockAndUpdate(pos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PURE_BIG));
+         this.level.setBlock(this.blockPosition(), SRPBlocks.gorePur.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.BIG));
             EntityRemain nnn = new EntityRemain(this.level);
             nnn.moveTo((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, 0.0F, 0.0F);
             ResourceLocation reg = this.getType().getRegistryName();

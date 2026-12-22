@@ -1,9 +1,12 @@
 package com.example.scapeandrunparasites.entity.monster;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -61,6 +64,9 @@ public class EntityWaveShock extends EntityParasiteBase {
    @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
+   }
+
+   public void applyBonuses(SRPSaveData saveData, World world) {
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -152,8 +158,7 @@ public class EntityWaveShock extends EntityParasiteBase {
       this.remove();
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       return false;
    }
 
@@ -163,7 +168,7 @@ public class EntityWaveShock extends EntityParasiteBase {
    }
 
    @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       if (this.caster == null) {
          return false;
       } else {
@@ -206,53 +211,46 @@ public class EntityWaveShock extends EntityParasiteBase {
    }
 
    public void skillBreakBlocks() {
-      if (this.isAlive() && this.caster != null) {
+      if (!this.removed && this.caster != null) {
+         int blocksbroke = 0;
          if (ForgeEventFactory.getMobGriefingEvent(this.level, this)) {
             int i1 = MathHelper.floor(this.getY());
             double l1 = this.getX();
             double i2 = this.getZ();
+            boolean flag = false;
             int Brangeatm = this.BGrange;
             int offsetT = 0;
 
-            for (int k2 = -1 * this.BGrange; 1 * this.BGrange >= k2; ++k2) {
-               for (int l2 = -1 * this.BGrange; 1 * this.BGrange >= l2; ++l2) {
-                  for (int j = offsetT; this.BGheight + offsetT >= j; ++j) {
-                     double i3 = l1 + (double) k2;
-                     double k = (double) (i1 + j);
-                     double l = i2 + (double) l2;
+            for(int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
+               for(int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
+                  for(int j = offsetT; j <= this.BGheight + offsetT; ++j) {
+                     double i3 = l1 + (double)k2;
+                     double k = (double)(i1 + j);
+                     double l = i2 + (double)l2;
                      BlockPos blockpos = new BlockPos(i3, k, l);
                      BlockState iblockstate = this.level.getBlockState(blockpos);
                      Block block = iblockstate.getBlock();
                      float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                     if (this.blockH >= bHard
-                             && bHard > 0.0F
-                             && block != SRPBlocks.BiomeHeart.get()
-                             && block != SRPBlocks.ColonyHeart.get()
-                             && block != SRPBlocks.ColonyOutpost.get()
-                             && block != SRPBlocks.ParasiteRubbleDense.get()
-                             && block != SRPBlocks.ParasiteCanisterActive.get()
-                             && block != SRPBlocks.dodN.get()
-                             && !(block instanceof FlowingFluidBlock)
-                             && !(block instanceof NetherPortalBlock)
-                             && !(block instanceof EndGatewayBlock)
-                             && !(block instanceof EndPortalFrameBlock)
-                             && iblockstate.getMaterial() != Material.BARRIER
-                             && block.getRegistryName() != null) {
+                     if (bHard <= this.blockH && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != SRPBlocks.dodN.get() && !(block instanceof FlowingFluidBlock) && !(block instanceof BlockPortal) && !(block instanceof BlockEndGateway) && !(block instanceof BlockEndPortalFrame) && iblockstate.getMaterial() != Material.field_151567_E) {
                         String name = block.getRegistryName().toString();
                         if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
                            if (!SRPConfig.cystActive) {
                               this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
                            } else {
-                              this.destroyBlockPos(blockpos, false);
+                              int meta = block.getValue(iblockstate);
+                              flag = this.destroyBlockPos(blockpos, false) || flag;
                               if (SRPConfig.doTileDrops) {
-                                 this.caster.addToBlockInv(name + ";0");
+                                 this.caster.addToBlockInv(name + ";" + meta);
                               }
                            }
+
+                           ++blocksbroke;
                         }
                      }
                   }
                }
             }
+
             this.BGrange = Brangeatm;
             this.SkillBGflag = true;
          }

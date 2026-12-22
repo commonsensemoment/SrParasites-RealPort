@@ -9,6 +9,7 @@ import com.example.scapeandrunparasites.client.model.entity.misc.ModelTendrilDra
 import com.example.scapeandrunparasites.client.model.entity.misc.ModelTendrilEsor;
 import com.example.scapeandrunparasites.client.model.entity.misc.ModelTendrilNogla;
 import com.example.scapeandrunparasites.client.model.entity.misc.ModelTendrilShyco;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.EntityTendril;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.IRenderTypeBuffer;
@@ -16,7 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
-public class RenderTendril extends MobRenderer<EntityTendril, ModelSRP<EntityTendril>> {
+public class RenderTendril extends RenderSRP<EntityTendril> {
     private static final ModelSRP<EntityTendril> shyco = new ModelTendrilShyco();
     private static final ModelSRP<EntityTendril> nogla = new ModelTendrilNogla();
     private static final ModelSRP<EntityTendril> bano = new ModelTendrilBano();

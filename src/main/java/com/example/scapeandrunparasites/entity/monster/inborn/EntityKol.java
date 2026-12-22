@@ -1,11 +1,15 @@
 package com.example.scapeandrunparasites.entity.monster.inborn;
+
 import com.example.scapeandrunparasites.block.BlockColonyStructure;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanColony;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import com.example.scapeandrunparasites.world.SRPWorldData;
 import java.util.EnumSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -23,7 +27,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.World;
-public class EntityKol extends EntityParasiteBase {
+
+public class EntityKol extends EntityParasiteBase implements EntityCanColony {
     EntityAIFindingSpotBlock build;
     public EntityKol(EntityType<? extends EntityKol> type, World worldIn) {
         super(type, worldIn);
@@ -63,10 +68,26 @@ public class EntityKol extends EntityParasiteBase {
                 .add(Attributes.KNOCKBACK_RESISTANCE, SRPAttributes.LODO_KD_RESISTANCE)
                 .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
-    @Override
-    public void aiStep() {
-        super.aiStep();
-    }
+
+   public void aiStep() {
+      super.aiStep();
+      if (!this.level.isClientSide && this.srpTicks == 10 && this.random.nextInt(7) == 0) {
+         if (!SRPConfigWorld.coloniesActivated) {
+            return;
+         }
+
+         SRPWorldData data = SRPWorldData.get(this.level);
+         if (data == null) {
+            return;
+         }
+
+         BlockPos origin = data.nearestColonyPosition(this.blockPosition(), false);
+         if (origin != null) {
+            this.setTask(origin, data.getColonyDistanceSpreadByPosition(origin, false));
+         }
+      }
+
+   }
     @Override
     public boolean causeFallDamage(float distance, float damageMultiplier) {
         if (distance > 50.0F) {
@@ -76,7 +97,7 @@ public class EntityKol extends EntityParasiteBase {
     }
     @Override
     protected float getStandingEyeHeight(Pose poseIn, net.minecraft.entity.EntitySize sizeIn) {
-        return 0.8F;
+      return 0.5F;
     }
     public void setOrigin(BlockPos pos) {
         this.build.setOrigin(pos.getX(), pos.getY(), pos.getZ());
@@ -117,117 +138,131 @@ public class EntityKol extends EntityParasiteBase {
         this.goalSelector.addGoal(3, this.build);
         this.setOrigin(x, y, z);
     }
-    public class EntityAIFindingSpotBlock extends Goal {
-        protected final EntityParasiteBase entity;
-        private int building;
-        private int defence;
-        private int tiick;
-        private int originX;
-        private int originY;
-        private int originZ;
-        private int maxDistance;
-        public EntityAIFindingSpotBlock(EntityKol creatureIn, int maxDistance) {
-            this.entity = creatureIn;
-            this.building = 26;
-            this.defence = this.building / 2;
-            this.tiick = 0;
-            this.maxDistance = maxDistance * maxDistance;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-        @Override
-        public boolean canUse() {
-            ++this.tiick;
-            return this.tiick >= 200 && this.entity.getParasiteStatus() == 0;
-        }
-        @Override
-        public boolean canContinueToUse() {
-            return this.entity.getNavigation().isDone() && this.entity.getParasiteStatus() == 0 && this.tiick != 0;
-        }
-        @Override
-        public void stop() {
-            this.tiick = 0;
-        }
-        @Override
-        public void tick() {
-            BlockPos flag = this.entity.blockPosition();
-            int range = 25;
-            for (int x = flag.getX() - range; flag.getX() + range >= x; ++x) {
-                for (int z = flag.getZ() - range; flag.getZ() + range >= z; ++z) {
-                    if (this.checkPosition(x, z) == this.defence) {
-                        BlockPos spot = this.checkBlock(EntityKol.this.level, new BlockPos(x, flag.getY(), z));
-                        if (spot != null) {
-                            this.entity.level.setBlockAndUpdate(spot.below(), SRPBlocks.ParasiteStructure.get().defaultBlockState().setValue(BlockColonyStructure.ACTIVE, 2));
-                            this.stop();
-                            return;
-                        }
-                    } else if (this.checkPosition(x, z) == this.building) {
-                        BlockPos spot = this.checkBlock(EntityKol.this.level, new BlockPos(x, flag.getY(), z));
-                        if (spot != null) {
-                            this.entity.level.setBlockAndUpdate(spot.below(), SRPBlocks.ParasiteStructure.get().defaultBlockState().setValue(BlockColonyStructure.ACTIVE, 1));
-                            this.stop();
-                            return;
-                        }
-                    }
-                }
+
+   public boolean onlySpawnInside() {
+      return true;
+   }
+
+   public class EntityAIFindingSpotBlock extends Goal {
+      protected final EntityParasiteBase entity;
+      private int building;
+      private int defence;
+      private int tiick;
+      private int originX;
+      private int originY;
+      private int originZ;
+      private int maxDistance;
+
+      public EntityAIFindingSpotBlock(EntityKol creatureIn, int maxDistance) {
+         this.entity = creatureIn;
+         this.building = 26;
+         this.defence = this.building / 2;
+         this.tiick = 0;
+         this.maxDistance = maxDistance * maxDistance;
+         this.setFlags(1);
+      }
+
+      public boolean canUse() {
+         ++this.tiick;
+         return this.tiick >= 200 && this.entity.getParasiteStatus() == 0;
+      }
+
+      public boolean canContinueToUse() {
+         return this.entity.getNavigation().isDone() && this.entity.getParasiteStatus() == 0 && this.tiick != 0;
+      }
+
+      public void stop() {
+         this.tiick = 0;
+      }
+
+      public void tick() {
+         BlockPos flag = this.entity.blockPosition();
+         int range = 25;
+
+         for(int x = flag.getX() - range; x <= flag.getX() + range; ++x) {
+            for(int z = flag.getZ() - range; z <= flag.getZ() + range; ++z) {
+               if (this.checkPosition(x, z) == this.defence) {
+                  BlockPos spot = this.checkBlock(EntityKol.this.level, new BlockPos(x, flag.getY(), z));
+                  if (spot != null) {
+                     this.entity.level.setBlock(spot.below(), SRPBlocks.ParasiteStructure.get().defaultBlockState().setValue(BlockColonyStructure.ACTIVE, 2));
+                     this.stop();
+                     return;
+                  }
+               } else if (this.checkPosition(x, z) == this.building) {
+                  BlockPos spot = this.checkBlock(EntityKol.this.level, new BlockPos(x, flag.getY(), z));
+                  if (spot != null) {
+                     this.entity.level.setBlock(spot.below(), SRPBlocks.ParasiteStructure.get().defaultBlockState().setValue(BlockColonyStructure.ACTIVE, 1));
+                     this.stop();
+                     return;
+                  }
+               }
             }
-            this.stop();
-        }
-        private BlockPos checkBlock(World world, BlockPos pos) {
-            if (this.getDistanceSqFromOrigin(pos)) {
-                return null;
+         }
+
+         this.stop();
+      }
+
+      private BlockPos checkBlock(World world, BlockPos pos) {
+         if (pos.getY() <= 2) {
+            return null;
+         } else if (this.getDistanceSqFromOrigin(pos)) {
+            return null;
+         } else {
+            pos = ParasiteEventEntity.getFloor(world, pos, 5);
+            if (pos != null) {
+               return this.checkArea(world, pos) ? null : pos;
             } else {
-                pos = ParasiteEventEntity.getFloor(world, pos, 5);
-                if (pos != null) {
-                    if (this.checkArea(world, pos)) {
-                        return null;
-                    }
-                    Block blockL = world.getBlockState(pos.below()).getBlock();
-                    if (blockL != SRPBlocks.ParasiteStructure.get() && blockL != SRPBlocks.ColonyHeart.get() && blockL != SRPBlocks.BiomeHeart.get() && blockL != SRPBlocks.ParasiteRubbleDense.get()) {
-                        return pos;
-                    }
-                }
-                return null;
+               return null;
             }
-        }
-        private boolean checkArea(World world, BlockPos pos) {
-            int a = 20;
-            int yy = pos.getY();
-            for (int i = yy - a; yy + a >= i; ++i) {
-                if (world.getBlockState(new BlockPos(pos.getX(), i, pos.getZ())).getBlock() == SRPBlocks.ParasiteStructure.get()) {
-                    return true;
-                }
+         }
+      }
+
+      private boolean checkArea(World world, BlockPos pos) {
+         int a = 30;
+         int yy = pos.getY();
+
+         for(int i = yy - a; i <= yy + a; ++i) {
+            Block block = world.getBlockState(new BlockPos(pos.getX(), i, pos.getZ())).getBlock();
+            if (block == SRPBlocks.ParasiteStructure.get() || block == SRPBlocks.ColonyHeart.get() || block == SRPBlocks.BiomeHeart.get()) {
+               return true;
             }
-            return false;
-        }
-        private int checkPosition(int posX, int posZ) {
-            if (posX % this.defence == 0 && posX % this.building != 0 && posZ % this.defence == 0 && posZ % this.building != 0) {
-                return this.defence;
-            } else {
-                return posX % this.building == 0 && posZ % this.building == 0 ? this.building : 0;
-            }
-        }
-        private boolean getDistanceSqFromOrigin(BlockPos pos) {
-            double d0 = (double) (this.originX - pos.getX());
-            double d1 = (double) (this.originY - pos.getY());
-            double d2 = (double) (this.originZ - pos.getZ());
-            return d0 * d0 + d1 * d1 + d2 * d2 > (double) this.maxDistance;
-        }
-        public void setOrigin(int x, int y, int z) {
-            this.originX = x;
-            this.originY = y;
-            this.originZ = z;
-        }
-        public int getOrigin(int in) {
-            switch (in) {
-                case 1:
-                    return this.originX;
-                case 2:
-                    return this.originY;
-                case 3:
-                    return this.originZ;
-                default:
-                    return 0;
-            }
-        }
-    }
+         }
+
+         return false;
+      }
+
+      private int checkPosition(int posX, int posZ) {
+         if (posX % this.defence == 0 && posX % this.building != 0 && posZ % this.defence == 0 && posZ % this.building != 0) {
+            return this.defence;
+         } else {
+            return posX % this.building == 0 && posZ % this.building == 0 ? this.building : 0;
+         }
+      }
+
+      private boolean getDistanceSqFromOrigin(BlockPos pos) {
+         double d0 = (double)(this.originX - pos.getX());
+         double d1 = (double)(this.originY - pos.getY());
+         double d2 = (double)(this.originZ - pos.getZ());
+         return d0 * d0 + d1 * d1 + d2 * d2 > (double)this.maxDistance;
+      }
+
+      public void setOrigin(int x, int y, int z) {
+         this.originX = x;
+         this.originY = y;
+         this.originZ = z;
+      }
+
+      public int getOrigin(int in) {
+         switch (in) {
+            case 1:
+               return this.originX;
+            case 2:
+               return this.originY;
+            case 3:
+               return this.originZ;
+            default:
+               return 0;
+         }
+      }
+   }
 }

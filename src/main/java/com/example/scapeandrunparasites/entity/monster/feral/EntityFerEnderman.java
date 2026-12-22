@@ -18,6 +18,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FlowingFluidBlock;
@@ -91,15 +92,14 @@ public class EntityFerEnderman extends EntityPFeral {
         return SRPConfigMobs.infendermanCanSpawnAssimilatedNat;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08D));
-        this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.5D, false, 0.0D, 13));
-        this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-        this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
-    }
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, (double)1.5F, false, (double)0.0F));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+      this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
+   }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return EntityParasiteBase.createDefaultParasiteAttributes()
@@ -160,39 +160,38 @@ public class EntityFerEnderman extends EntityPFeral {
         }
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (this.level.isClientSide) {
-            for (int i = 0; 2 > i; ++i) {
-                this.level.addParticle(ParticleTypes.PORTAL, this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), this.getY() + this.random.nextDouble() * (double) this.getBbHeight() - 0.25D, this.getZ() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), (this.random.nextDouble() - 0.5D) * 2.0D, -this.random.nextDouble(), (this.random.nextDouble() - 0.5D) * 2.0D);
-            }
-        } else if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > 4.0D && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
-            this.teleportRandomly();
-        }
+   public void aiStep() {
+      super.aiStep();
+      if (this.level.isClientSide) {
+         for(int i = 0; i < 2; ++i) {
+            this.level.addParticle(ParticleTypes.PORTAL, this.getX() + (this.random.nextDouble() - (double)0.5F) * (double)this.orbHeight, this.getY() + this.random.nextDouble() * (double)this.height - (double)0.25F, this.getZ() + (this.random.nextDouble() - (double)0.5F) * (double)this.orbHeight, (this.random.nextDouble() - (double)0.5F) * (double)2.0F, -this.random.nextDouble(), (this.random.nextDouble() - (double)0.5F) * (double)2.0F, new int[0]);
+         }
+      } else if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > Math.pow(SRPAttributes.FERENDERMAN_TP_DIST / (double)2.0F, (double)2.0F) && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
+         this.teleportRandomly();
+      }
 
-        if (!this.level.isClientSide) {
-            if (this.ally > 0) {
-                ++this.ally;
-                this.teleportAlly();
-            }
+      if (!this.level.isClientSide) {
+         if (this.ally > 0) {
+            ++this.ally;
+            this.teleportAlly();
+         }
 
-            if (this.spotCool >= 0) {
-                --this.spotCool;
-            }
+         if (this.spotCool >= 0) {
+            --this.spotCool;
+         }
 
-            if (this.toTeleCool >= 0) {
-                --this.toTeleCool;
-            }
+         if (this.toTeleCool >= 0) {
+            --this.toTeleCool;
+         }
 
-            if (this.srpTicks == 10 && this.hasEffect(SRPPotions.RAGE_E.get())) {
-                this.spotCool = 0;
-                this.toTeleCool = 0;
-            }
-        }
+         if (this.srpTicks == 10 && this.hasEffect(SRPPotions.RAGE_E.get())) {
+            this.spotCool = 0;
+            this.toTeleCool = 0;
+         }
+      }
 
-        this.jumping = false;
-    }
+      this.jumping = false;
+   }
 
     protected boolean teleportAllies() {
         if (0 >= this.ally && SRPConfigMobs.feralendermanteleally && 0 >= this.toTeleCool && 0 >= this.spotCool) {
@@ -300,16 +299,17 @@ public class EntityFerEnderman extends EntityPFeral {
             this.toTeleCool = SRPConfigMobs.feralendermanallyCool;
         }
     }
-    protected boolean teleportRandomly() {
-        if (this.spotCool > 0) {
-            return false;
-        } else {
-            double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * 64.0D;
-            double d1 = this.getY() + (double) (this.random.nextInt(64) - 32);
-            double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * 64.0D;
-            return this.getTarget() != null && 100.0D > this.getTarget().distanceToSqr(d0, d1, d2) ? false : this.teleport(d0, d1, d2);
-        }
-    }
+
+   protected boolean teleportRandomly() {
+      if (this.spotCool > 0) {
+         return false;
+      } else {
+         double d0 = this.getX() + (this.random.nextDouble() - (double)0.5F) * (double)64.0F;
+         double d1 = this.getY() + (double)(this.random.nextInt(64) - 32);
+         double d2 = this.getZ() + (this.random.nextDouble() - (double)0.5F) * (double)64.0F;
+         return this.getTarget() != null && this.getTarget().distanceToSqr(d0, d1, d2) < Math.pow(SRPAttributes.INFENDERMAN_TP_DIST, (double)2.0F) ? false : this.teleportTo(d0, d1, d2);
+      }
+   }
     protected boolean teleportToEntity(Entity in, double dis) {
         double d1 = in.getX() + (this.random.nextDouble() - 0.5D) * dis;
         double d2 = in.getY() + (double) (this.random.nextInt(16) - 8) * dis;
@@ -387,34 +387,37 @@ public class EntityFerEnderman extends EntityPFeral {
         this.targetY = y;
         this.targetZ = z;
     }
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        this.spotCool = 0;
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        } else if (source instanceof IndirectEntityDamageSource) {
-            for (int i = 0; 64 > i; ++i) {
-                if (this.teleportRandomly()) {
-                    return true;
-                }
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      this.spotCool = 0;
+      if (this.isInvulnerableTo(source)) {
+         return false;
+      } else if (source instanceof IndirectEntityDamageSource) {
+         for(int i = 0; i < 64; ++i) {
+            if (this.teleportRandomly()) {
+               return true;
             }
-            return false;
-        } else {
-            boolean flag = super.hurt(source, amount);
-            if (source.isBypassArmor() && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
-                this.teleportRandomly();
-            }
-            return flag;
-        }
-    }
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
+         }
+
+         return false;
+      } else {
+         boolean flag = super.hurt(source, amount);
+         if (source.isBypassArmor() && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
             this.teleportRandomly();
-        }
-        return flag;
-    }
+         }
+
+         return flag;
+      }
+   }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag && this.random.nextInt(SRPConfigMobs.feralendermantelefreq) == 0 && !this.teleportAllies()) {
+         this.teleportRandomly();
+      }
+
+      return flag;
+   }
     @Override
     public void killed(net.minecraft.world.server.ServerWorld world, LivingEntity entityLivingIn) {
         super.killed(world, entityLivingIn);

@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/itemd"
-    }
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "SRParasites:items/itemd"
+  }
 }

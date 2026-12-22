@@ -13,11 +13,26 @@ public class RenderBanoAdapted extends RenderMalleable<EntityBanoAdapted, ModelB
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/banoav.png");
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/banoab.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/banoah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sbanoa.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderBanoAdapted(EntityRendererManager manager) {
         super(manager, new ModelBanoAdapted(), 0.5F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityBanoAdapted entity) {
+      switch (entity.getSkin()) {
+         case 5:
+            return TEXTUREV;
+         case 6:
+            return TEXTUREB;
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityBanoAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

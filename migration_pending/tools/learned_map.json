@@ -1,0 +1,3999 @@
+{
+"srg": {
+"func_177719_a": "create",
+"func_180632_j": "registerDefaultState",
+"field_176227_L": "stateDefinition",
+"func_177621_b": "any",
+"func_177226_a": "setValue",
+"func_149656_h": "getPistonPushReaction",
+"field_72995_K": "isClientSide",
+"func_180650_b": "randomTick",
+"func_176201_c": "getValue",
+"func_175656_a": "setBlock",
+"func_176203_a": "get",
+"func_180709_b": "generate",
+"func_177984_a": "above",
+"func_180661_e": "createBlockStateDefinition",
+"func_177229_b": "getValue",
+"field_150350_a": "AIR",
+"func_176223_P": "get",
+"func_177958_n": "getX",
+"func_177956_o": "getY",
+"func_177952_p": "getZ",
+"func_186662_g": "inflate",
+"func_72872_a": "getEntitiesOfClass",
+"func_70690_d": "addEffect",
+"field_188423_x": "GLOWING",
+"func_180495_p": "getBlockState",
+"func_177230_c": "getBlock",
+"field_149765_K": "friction",
+"func_149672_a": "sound",
+"field_185853_f": "GLASS",
+"func_149752_b": "friction",
+"func_175697_a": "isAreaLoaded",
+"func_180494_b": "getBiome",
+"func_176225_a": "skipRendering",
+"field_185850_c": "GRASS",
+"func_175659_aa": "getDifficulty",
+"func_72314_b": "inflate",
+"func_149659_a": "dropFromExplosion",
+"func_185496_a": "getShape",
+"func_180639_a": "use",
+"func_185887_b": "getDestroySpeed",
+"func_180501_a": "setBlock",
+"func_177978_c": "north",
+"func_177709_a": "create",
+"func_184582_a": "getItemBySlot",
+"func_77973_b": "getItem",
+"func_177964_d": "south",
+"func_177965_g": "west",
+"func_146105_b": "displayClientMessage",
+"field_71075_bZ": "abilities",
+"field_75102_a": "invulnerable",
+"func_82149_j": "copyPosition",
+"func_72838_d": "addFreshEntity",
+"func_177985_f": "east",
+"func_177970_e": "north",
+"func_176610_l": "getSerializedName",
+"func_176196_c": "checkBush",
+"func_185917_h": "isSolidRender",
+"func_189540_a": "createBlockStateDefinition",
+"field_73012_v": "random",
+"field_70173_aa": "tickCount",
+"func_70644_a": "hasEffect",
+"func_180634_a": "entityInside",
+"func_175698_g": "removeBlock",
+"func_176199_a": "stepOn",
+"func_149647_a": "getValue",
+"func_177977_b": "below",
+"func_149666_a": "randomTick",
+"func_180655_c": "animateTick",
+"func_176200_f": "canSurvive",
+"func_175678_i": "canSeeSky",
+"func_70107_b": "setPos",
+"func_70106_y": "remove",
+"func_184185_a": "playSound",
+"func_180645_a": "tick",
+"field_176298_M": "AXIS",
+"func_180633_a": "onRemove",
+"func_82837_s": "is",
+"func_180175_a": "dropContents",
+"func_175666_e": "updateNeighbourForOutputSignal",
+"func_180663_b": "onRemove",
+"func_175625_s": "getBlockEntity",
+"func_149915_a": "newBlockEntity",
+"func_149740_M": "hasAnalogOutputSignal",
+"func_180641_l": "getAnalogOutputSignal",
+"func_149645_b": "getRenderShape",
+"func_149662_c": "getShape",
+"func_175671_l": "getMaxLocalRawBrightness",
+"func_180671_f": "canSurvive",
+"func_180670_a": "isBonemealSuccess",
+"func_176474_b": "performBonemeal",
+"func_149663_c": "canConnectTo",
+"func_185477_a": "use",
+"func_180618_a": "bindPlayerMobs",
+"func_184586_b": "getItemInHand",
+"field_151058_ca": "LEAD",
+"func_190926_b": "isEmpty",
+"func_149711_c": "strength",
+"func_149675_a": "noCollission",
+"func_70097_a": "hurt",
+"field_76367_g": "CRAMMING",
+"func_76986_a": "render",
+"func_179094_E": "pushPose",
+"func_178181_a": "last",
+"func_178180_c": "pose",
+"func_179114_b": "normal",
+"func_187117_a": "setSprite",
+"field_70544_f": "quadSize",
+"field_70547_e": "lifetime",
+"field_187129_i": "xd",
+"field_187130_j": "yd",
+"field_187131_k": "zd",
+"func_189213_a": "tick",
+"field_187123_c": "xo",
+"field_187126_f": "x",
+"field_187124_d": "yo",
+"field_187127_g": "y",
+"field_187125_e": "zo",
+"field_187128_h": "z",
+"field_70546_d": "age",
+"func_187112_i": "remove",
+"func_187110_a": "move",
+"field_187132_l": "onGround",
+"func_70537_b": "getRenderType",
+"field_187136_p": "random",
+"field_70553_i": "gCol",
+"field_70551_j": "bCol",
+"func_187108_a": "setBoundingBox",
+"func_187116_l": "getBoundingBox",
+"func_72317_d": "move",
+"func_187118_j": "setLocationFromBoundingbox",
+"func_189214_a": "getLightColor",
+"field_70552_h": "rCol",
+"func_82338_g": "setAlpha",
+"field_70545_g": "gravity",
+"func_70543_e": "setPower",
+"func_187115_a": "setSize",
+"func_180434_a": "render",
+"func_76131_a": "clamp",
+"func_70536_a": "clamp",
+"field_187122_b": "level",
+"func_184137_a": "getNearestPlayer",
+"func_174813_aQ": "getBoundingBox",
+"field_72338_b": "minY",
+"func_187109_b": "setPos",
+"func_71410_x": "getInstance",
+"func_175606_aa": "getCameraEntity",
+"field_71441_e": "level",
+"field_71452_i": "particleEngine",
+"func_78873_a": "add",
+"field_78095_p": "attackTime",
+"func_77040_d": "getAttackAnim",
+"func_184218_aH": "isPassenger",
+"func_184187_bx": "getVehicle",
+"field_78093_q": "riding",
+"field_78091_s": "young",
+"func_70631_g_": "isBaby",
+"func_77034_a": "rotLerp",
+"field_70761_aq": "yBodyRot",
+"field_70759_as": "yHeadRot",
+"field_70760_ar": "yBodyRotO",
+"func_76142_g": "wrapDegrees",
+"func_77039_a": "getStepZ",
+"func_77044_a": "getBob",
+"func_77043_a": "setupRotations",
+"func_78086_a": "prepareMobModel",
+"func_177090_c": "isBodyVisible",
+"func_98034_c": "isInvisibleTo",
+"func_179139_a": "scale",
+"func_110623_a": "getPath",
+"func_110624_b": "getNamespace",
+"func_110775_a": "getTextureLocation",
+"field_177186_d": "outerModel",
+"func_177141_a": "render",
+"func_185083_B_": "getSlot",
+"func_177087_b": "hasFoil",
+"func_82814_b": "getColor",
+"func_179131_c": "renderModel",
+"field_78806_j": "visible",
+"field_70126_B": "yRotO",
+"field_70177_z": "yRot",
+"func_179109_b": "translate",
+"func_76126_a": "sin",
+"func_76134_b": "cos",
+"func_78088_a": "setupAnim",
+"func_179147_l": "getBuffer",
+"func_179152_a": "scale",
+"field_70170_p": "level",
+"func_82737_E": "getGameTime",
+"func_70047_e": "getStandingEyeHeight",
+"func_178788_d": "subtract",
+"func_72433_c": "length",
+"func_72432_b": "normalize",
+"field_72448_b": "y",
+"field_72449_c": "z",
+"field_72450_a": "x",
+"field_70142_S": "xOld",
+"field_70137_T": "yOld",
+"field_70136_U": "zOld",
+"func_177094_a": "addLayer",
+"func_110776_a": "entityTranslucent",
+"field_76989_e": "shadowRadius",
+"func_179142_g": "pushPose",
+"func_187431_e": "translate",
+"func_188298_c": "mulPose",
+"func_179132_a": "getTextureLocation",
+"func_179101_C": "itemEntityTranslucentCull",
+"func_110646_a": "stripFormatting",
+"func_179121_F": "popPose",
+"func_78087_a": "setupAnim",
+"func_76129_c": "sqrt",
+"func_177071_a": "shouldRender",
+"func_70105_a": "refreshDimensions",
+"func_70071_h_": "tick",
+"func_70634_a": "setPos",
+"field_70704_bt": "yBodyRot",
+"func_76364_f": "getEntity",
+"func_145782_y": "getId",
+"func_72839_b": "getEntities",
+"field_72340_a": "minX",
+"field_72336_d": "maxX",
+"field_72339_c": "minZ",
+"field_72334_f": "maxZ",
+"func_70024_g": "push",
+"func_76358_a": "mobAttack",
+"func_70067_L": "isPickable",
+"func_70046_E": "getBoundingBoxForCulling",
+"func_70037_a": "readAdditionalSaveData",
+"func_70014_b": "addAdditionalSaveData",
+"func_70088_a": "defineSynchedData",
+"func_70028_i": "is",
+"func_180426_a": "lerpTo",
+"field_70180_af": "entityData",
+"func_187214_a": "define",
+"field_70758_at": "yHeadRotO",
+"field_184618_aE": "animationSpeedOld",
+"field_70721_aZ": "animationSpeed",
+"field_184619_aG": "animationPosition",
+"field_70737_aN": "hurtTime",
+"field_70725_aQ": "deathTime",
+"func_187227_b": "set",
+"func_110124_au": "getUUID",
+"func_175733_a": "getEntity",
+"func_186857_a": "getUUID",
+"func_186854_a": "putUUID",
+"func_76128_c": "floor",
+"func_175655_b": "destroyBlock",
+"field_70165_t": "setPos",
+"func_70089_S": "isAlive",
+"func_190530_aW": "isInvulnerable",
+"func_184191_r": "isAlliedTo",
+"func_70652_k": "doHurtTarget",
+"func_76133_a": "sqrt",
+"func_70068_e": "distanceToSqr",
+"func_175149_v": "isSpectator",
+"func_184812_l_": "isCreative",
+"field_70146_Z": "random",
+"func_70638_az": "getTarget",
+"func_70624_b": "setTarget",
+"func_184148_a": "playSound",
+"func_184176_by": "getSoundSource",
+"func_175642_b": "getBrightness",
+"func_180425_c": "blockPosition",
+"func_70011_f": "distanceToSqr",
+"func_184144_a": "noCollision",
+"func_72321_a": "expandTowards",
+"func_72960_a": "broadcastEntityEvent",
+"func_150297_b": "contains",
+"func_74771_c": "getByte",
+"func_74762_e": "getInt",
+"func_74767_n": "getBoolean",
+"func_74774_a": "putByte",
+"func_74768_a": "putInt",
+"func_74757_a": "putBoolean",
+"func_175649_E": "finalizeSpawn",
+"func_70606_j": "setHealth",
+"func_110138_aP": "getMaxHealth",
+"func_74779_i": "getString",
+"func_74760_g": "getFloat",
+"func_74778_a": "putString",
+"func_74776_a": "putFloat",
+"func_70103_a": "handleEntityEvent",
+"func_187225_a": "get",
+"field_70130_N": "orbHeight",
+"func_184811_cZ": "getCooldowns",
+"field_71071_by": "inventory",
+"field_70462_a": "items",
+"func_185145_a": "addCooldown",
+"func_70108_f": "push",
+"func_175688_a": "addParticle",
+"func_187226_a": "getEntitySpawningPacket",
+"func_145748_c_": "getDisplayName",
+"func_186741_a": "setDarkenScreen",
+"func_186735_a": "setPercent",
+"func_96094_a": "setCustomName",
+"func_186739_a": "setName",
+"func_184178_b": "startSeenByPlayer",
+"func_186760_a": "addPlayer",
+"func_184203_c": "stopSeenByPlayer",
+"func_186761_b": "removePlayer",
+"func_184212_Q": "getEntityData",
+"func_190523_a": "addAlwaysVisibleParticle",
+"func_185170_a": "getEffects",
+"func_188419_a": "getEffect",
+"func_76459_b": "getDuration",
+"func_76458_c": "getAmplifier",
+"func_82720_e": "isAmbient",
+"func_188418_e": "isVisible",
+"func_184603_cC": "isAffectedByPotions",
+"func_76403_b": "isInstantenous",
+"func_180793_a": "applyInstantenousEffect",
+"func_185187_c": "getPotion",
+"func_150295_c": "getList",
+"func_74745_c": "size",
+"func_82722_b": "load",
+"func_150305_b": "getCompound",
+"field_185229_a": "EMPTY",
+"func_74742_a": "add",
+"func_82719_a": "save",
+"func_74782_a": "put",
+"func_184206_a": "onSyncedDataUpdated",
+"func_75250_a": "canUse",
+"func_75249_e": "start",
+"func_75251_c": "stop",
+"func_75246_d": "tick",
+"func_70685_l": "canSee",
+"func_70090_H": "isInWater",
+"func_70671_ap": "getLookControl",
+"func_75651_a": "setLookAt",
+"func_70092_e": "distanceToSqr",
+"func_70032_d": "distanceTo",
+"func_181159_b": "atan2",
+"func_75248_a": "setFlags",
+"func_70661_as": "getNavigation",
+"func_75494_a": "createPath",
+"func_70681_au": "getRandom",
+"func_75253_b": "canContinueToUse",
+"func_75500_f": "isDone",
+"func_75484_a": "moveTo",
+"func_75499_g": "stop",
+"func_70635_at": "getSensing",
+"func_75522_a": "canSee",
+"func_75505_d": "getPath",
+"func_75870_c": "getEndNode",
+"field_75839_a": "x",
+"field_75837_b": "y",
+"field_75838_c": "z",
+"func_75497_a": "moveTo",
+"func_70676_i": "getViewVector",
+"func_82196_d": "performRangedAttack",
+"func_76141_d": "floor",
+"func_184609_a": "swing",
+"func_175647_a": "getEntitiesOfClass",
+"func_75461_b": "getPosAvoid",
+"func_75488_a": "createPath",
+"func_75489_a": "setSpeedModifier",
+"func_70013_c": "getBrightness",
+"field_76439_r": "NIGHT_VISION",
+"func_82736_K": "getGameRules",
+"func_82766_b": "getBoolean",
+"func_75492_a": "moveTo",
+"func_177986_g": "asLong",
+"func_175715_c": "destroyBlockProgress",
+"func_185904_a": "getMaterial",
+"func_185906_d": "getLightEmission",
+"field_151594_q": "FIRE",
+"func_177954_c": "distSqr",
+"func_185913_b": "isSolidRender",
+"func_70686_a": "canAttackType",
+"func_179445_a": "test",
+"func_73045_a": "getEntity",
+"func_70012_b": "moveTo",
+"field_70125_A": "xRot",
+"func_70027_ad": "isOnFire",
+"func_70015_d": "setSecondsOnFire",
+"func_74764_b": "contains",
+"field_70702_br": "xxa",
+"field_76421_d": "MOVEMENT_SLOWDOWN",
+"func_70605_aq": "getMoveControl",
+"func_75642_a": "setWantedPosition",
+"func_177979_c": "below",
+"field_180132_d": "NO_CREATIVE_OR_SPECTATOR",
+"func_75296_a": "canAttack",
+"field_75299_d": "mob",
+"func_111175_f": "getFollowDistance",
+"func_70093_af": "isShiftKeyDown",
+"func_82150_aj": "isInvisible",
+"func_82243_bO": "getArmorCoverPercentage",
+"func_70692_ba": "isPersistenceRequired",
+"func_184643_a": "getPathfindingMalus",
+"func_184644_a": "setPathfindingMalus",
+"func_70646_bf": "getMaxHeadXRot",
+"func_179693_d": "setCanFloat",
+"func_192877_c": "setCanOpenDoors",
+"func_180799_ab": "isInLava",
+"func_70683_ar": "getJumpControl",
+"func_75660_a": "jump",
+"func_70654_ax": "getNoActionTime",
+"func_191377_b": "getLandPos",
+"func_75463_a": "getPos",
+"func_70653_a": "knockback",
+"field_70715_bh": "targetSelector",
+"func_75776_a": "addGoal",
+"field_70714_bg": "goalSelector",
+"field_70728_aV": "xpReward",
+"func_70636_d": "aiStep",
+"func_70623_bb": "checkDespawn",
+"func_104002_bU": "isNoAi",
+"field_70708_bq": "noActionTime",
+"func_72890_a": "getNearestPlayer",
+"func_180430_e": "causeFallDamage",
+"field_70158_ak": "noCulling",
+"func_191301_a": "getType",
+"func_85156_a": "removeGoal",
+"func_70074_a": "killed",
+"func_145818_k_": "hasCustomName",
+"func_95999_t": "getCustomName",
+"func_174805_g": "setCustomNameVisible",
+"func_174833_aM": "isCustomNameVisible",
+"func_180498_a": "levelEvent",
+"func_184645_a": "mobInteract",
+"field_70128_L": "dead",
+"func_110143_aJ": "getHealth",
+"func_76346_g": "getEntity",
+"field_76380_i": "OUT_OF_WORLD",
+"field_76368_d": "IN_WALL",
+"field_76372_a": "IN_FIRE",
+"field_76370_b": "ON_FIRE",
+"func_76355_l": "getMsgId",
+"func_70599_aP": "getSoundVolume",
+"func_145747_a": "sendFailure",
+"field_75098_d": "instabuild",
+"func_174869_p": "setDefaultPickUpDelay",
+"field_70729_aU": "dead",
+"func_71020_j": "causeFoodExhaustion",
+"func_185143_a": "getCooldownPercent",
+"func_70684_aJ": "lastHurtByPlayerTime",
+"func_70693_a": "getExperienceReward",
+"field_70717_bb": "lastHurtByPlayer",
+"func_70527_a": "getExperienceValue",
+"field_76441_p": "INVISIBILITY",
+"field_71068_ca": "experienceLevel",
+"func_71023_q": "giveExperiencePoints",
+"field_71106_cc": "experienceProgress",
+"func_180482_a": "finalizeSpawn",
+"func_184596_c": "removeEffect",
+"func_175446_cd": "isNoAi",
+"field_70169_q": "xo",
+"field_70122_E": "onGround",
+"func_82167_n": "doPush",
+"func_96092_aw": "isPushedByFluid",
+"field_70156_m": "maxUpStep",
+"field_70159_w": "setDeltaMovement",
+"field_70167_r": "yo",
+"field_70166_s": "zo",
+"func_110147_ax": "createDefaultParasiteAttributes",
+"func_110148_a": "add",
+"field_111265_b": "FOLLOW_RANGE",
+"func_111128_a": "add",
+"func_74777_a": "putShort",
+"func_74765_d": "getShort",
+"func_184651_r": "registerGoals",
+"field_111264_e": "ATTACK_DAMAGE",
+"func_70664_aZ": "jumpFromGround",
+"func_70687_e": "canBeAffected",
+"func_85033_bc": "pushEntities",
+"func_72973_f": "remove",
+"func_70645_a": "die",
+"func_184639_G": "getAmbientSound",
+"func_184601_bQ": "getHurtSound",
+"func_184615_bR": "getDeathSound",
+"field_76377_j": "GENERIC",
+"func_180429_a": "playStepSound",
+"field_70765_h": "moveControl",
+"func_189654_d": "setNoGravity",
+"func_70091_d": "move",
+"func_145775_I": "checkInsideBlocks",
+"func_75641_c": "tick",
+"field_188491_h": "operation",
+"field_75646_b": "wantedX",
+"field_75647_c": "wantedY",
+"field_75644_d": "wantedZ",
+"func_72320_b": "getSize",
+"func_75640_a": "hasWanted",
+"func_177982_a": "offset",
+"func_175623_d": "isEmptyBlock",
+"func_75650_a": "setLookAt",
+"func_174824_e": "getEyePosition",
+"func_72326_a": "intersects",
+"func_152377_a": "getDamageBonus",
+"func_184614_ca": "getMainHandItem",
+"func_70668_bt": "getMobType",
+"field_76436_u": "POISON",
+"func_184210_p": "stopRiding",
+"field_70179_y": "z",
+"field_70123_F": "horizontalCollision",
+"func_70617_f_": "onClimbable",
+"func_175447_b": "createNavigation",
+"func_70647_i": "getVoicePitch",
+"field_72337_e": "maxY",
+"field_111267_a": "MAX_HEALTH",
+"func_111125_b": "getBaseValue",
+"func_70619_bc": "customServerAiStep",
+"func_184649_cE": "getMaxSpawnClusterSize",
+"func_179917_d": "getWantedX",
+"func_179919_e": "getWantedY",
+"func_179918_f": "getWantedZ",
+"func_74780_a": "putDouble",
+"func_74769_h": "getDouble",
+"field_145812_b": "time",
+"field_70138_W": "maxUpStep",
+"field_70131_O": "height",
+"field_76369_e": "DROWN",
+"field_111263_d": "MOVEMENT_SPEED",
+"func_94060_bK": "getLastHurtByMob",
+"func_70005_c_": "getString",
+"field_187939_hm": "ZOMBIE_VILLAGER_STEP",
+"func_180626_a": "getTemperature",
+"func_150559_j": "getPrecipitation",
+"field_187524_aN": "ENDER_DRAGON_FLAP",
+"field_187526_aP": "ENDER_DRAGON_HURT",
+"field_187823_fN": "IRON_GOLEM_STEP",
+"func_70033_W": "getMyRidingOffset",
+"func_180484_a": "getWalkTargetValue",
+"func_189884_a": "isValidSpawn",
+"func_111124_b": "removeModifier",
+"func_180374_a": "hasModifier",
+"func_111121_a": "addTransientModifier",
+"func_174814_R": "isSilent",
+"func_184134_a": "playLocalSound",
+"field_187533_aW": "ENDERMAN_STARE",
+"field_70703_bu": "jumping",
+"field_76379_h": "FALL",
+"func_184595_k": "randomTeleport",
+"func_175667_e": "hasChunkAt",
+"func_76230_c": "blocksMotion",
+"func_72953_d": "containsAnyLiquid",
+"func_180431_b": "isInvulnerableTo",
+"func_76363_c": "isBypassArmor",
+"field_187605_cG": "IRON_GOLEM_STEP",
+"func_70609_aI": "tickDeath",
+"func_70042_X": "getPassengersRidingOffset",
+"field_82727_n": "MAGIC",
+"field_76428_l": "REGENERATION",
+"func_184483_a": "setRadius",
+"func_184495_b": "setRadiusOnUse",
+"func_184485_d": "setWaitTime",
+"func_184486_b": "setDuration",
+"func_184489_o": "getDuration",
+"func_184487_c": "setRadiusPerTick",
+"func_184490_j": "getRadius",
+"func_184496_a": "addEffect",
+"field_187566_ao": "COW_STEP",
+"field_187534_aX": "ENDERMAN_TELEPORT",
+"field_187869_gK": "WOLF_STEP",
+"func_82160_b": "dropFromLootTable",
+"field_187765_eK": "SHEEP_STEP",
+"func_70648_aU": "canBreatheUnderwater",
+"func_70601_bi": "checkSpawnRules",
+"func_70058_J": "checkSpawnObstruction",
+"func_70627_aG": "getAmbientSoundInterval",
+"func_70030_z": "baseTick",
+"func_70086_ai": "getAirSupply",
+"func_70050_g": "setAirSupply",
+"field_151586_h": "WATER",
+"func_184724_a": "addAdditionalSaveData",
+"func_70110_aj": "makeStuckInBlock",
+"field_82731_v": "WITHER",
+"func_72820_D": "getGameTime",
+"field_188791_g": "ARMOR",
+"field_70178_ae": "noCulling",
+"func_70041_e_": "isMovementNoisy",
+"func_189652_ae": "isNoGravity",
+"func_70072_I": "updateInWaterStateAndDoFluidPushing",
+"func_175674_a": "getEntities",
+"func_188442_a": "pushableBy",
+"func_180263_c": "getInt",
+"field_191291_g": "CRAMMING",
+"field_187539_bB": "GENERIC_EXPLODE",
+"func_76356_a": "indirectMagic",
+"field_70127_C": "xRotO",
+"field_150349_c": "GRASS_BLOCK",
+"func_177974_f": "east",
+"func_177976_e": "west",
+"func_177968_d": "south",
+"func_184563_j": "getTrailParticle",
+"func_70227_a": "onHit",
+"field_72308_g": "Type",
+"field_76433_i": "HARM",
+"func_188802_a": "getHitResult",
+"func_188803_a": "rotateTowardsMovement",
+"func_82341_c": "getInertia",
+"field_70233_c": "yPower",
+"func_74775_l": "getCompound",
+"func_186860_b": "getUUID",
+"func_70112_a": "shouldRenderAtSqrDistance",
+"func_175739_a": "sendParticles",
+"field_187777_eQ": "SHULKER_BULLET_HURT",
+"field_70232_b": "xPower",
+"field_70230_d": "zPower",
+"field_70235_a": "null",
+"func_184193_aE": "getArmorSlots",
+"func_77984_f": "isDamageableItem",
+"func_77972_a": "hurtAndBreak",
+"func_77958_k": "getMaxDamage",
+"func_85052_h": "getOwner",
+"func_191197_a": "withSize",
+"field_190927_a": "EMPTY",
+"func_70302_i_": "getContainerSize",
+"func_191420_l": "isEmpty",
+"func_145839_a": "load",
+"func_184283_b": "tryLoadLootTable",
+"func_191283_b": "loadAllItems",
+"func_189515_b": "save",
+"func_184282_c": "trySaveLootTable",
+"func_191282_a": "saveAllItems",
+"func_70297_j_": "getMaxStackSize",
+"func_145836_u": "tick",
+"field_174879_c": "worldPosition",
+"field_145850_b": "level",
+"field_71070_bA": "containerMenu",
+"func_85151_d": "getContainer",
+"func_90010_a": "contains",
+"field_190931_a": "AIR",
+"func_96631_a": "hurt",
+"func_190918_g": "shrink",
+"func_179545_c": "isSame",
+"func_145842_c": "triggerEvent",
+"func_174889_b": "startOpen",
+"func_175641_c": "blockEvent",
+"func_175685_c": "updateNeighborsAt",
+"func_145838_q": "getBlockState",
+"func_174886_c": "stopOpen",
+"func_73660_a": "tick",
+"func_174877_v": "getBlockPos",
+"field_151576_e": "STONE",
+"func_70660_b": "getEffect",
+"func_77655_b": "stacksTo",
+"func_77624_a": "appendHoverText",
+"func_77644_a": "hurtEnemy",
+"func_77659_a": "use",
+"func_180614_a": "useOn",
+"func_177972_a": "getCollisionShape",
+"func_178782_a": "getBlockPos",
+"func_175660_a": "mayInteract",
+"func_175151_a": "mayUseItemAt",
+"func_71029_a": "awardStat",
+"func_185085_a": "call",
+"func_82839_y": "isFramed",
+"func_82836_z": "getFrame",
+"func_76569_d": "natural",
+"func_191273_b": "positiveModulo",
+"func_188207_b": "positiveModulo",
+"func_188209_b": "wrapDegrees",
+"func_176736_b": "get2DDataValue",
+"field_187511_aA": "EGG_THROW",
+"field_77697_d": "random",
+"func_184538_a": "shootFromRotation",
+"func_77978_p": "getTag",
+"func_77663_a": "inventoryTick",
+"func_77622_d": "appendHoverText",
+"func_111205_h": "getDefaultAttributeModifiers",
+"field_111210_e": "BASE_ATTACK_DAMAGE_UUID",
+"field_185050_h": "BASE_ATTACK_SPEED_UUID",
+"func_111108_a": "get",
+"func_77615_a": "releaseUsing",
+"func_77506_a": "getItemEnchantmentLevel",
+"field_185312_x": "INFINITY_ARROWS",
+"field_151032_g": "ARROW",
+"func_185059_b": "getPowerForTime",
+"func_185052_a": "createArrow",
+"func_184547_a": "shootFromRotation",
+"func_70243_d": "setCritArrow",
+"field_185309_u": "POWER_ARROWS",
+"func_70239_b": "setBaseDamage",
+"func_70242_d": "getBaseDamage",
+"field_185310_v": "PUNCH_ARROWS",
+"func_70240_a": "setKnockback",
+"field_185311_w": "FLAMING_ARROWS",
+"field_185166_h": "SPECTRAL_ARROW",
+"field_70251_a": "pickup",
+"field_187737_v": "ARROW_SHOOT",
+"func_184437_d": "removeItem",
+"func_77619_b": "getEnchantmentValue",
+"func_130014_f_": "getLevel",
+"func_188429_b": "create",
+"func_152344_a": "enqueueWork",
+"func_184825_o": "getAttackStrengthScale",
+"func_76365_a": "playerAttack",
+"func_71059_n": "attack",
+"field_187730_dW": "PLAYER_ATTACK_STRONG",
+"func_184810_cG": "resetAttackStrengthTicker",
+"func_76397_a": "isDurationEffectTick",
+"func_76394_a": "applyEffectTick",
+"field_76376_m": "MAGIC",
+"func_72876_a": "explode",
+"field_190929_cY": "TOTEM_OF_UNDYING",
+"func_77946_l": "copy",
+"field_193130_A": "USED_TOTEM",
+"func_193187_a": "trigger",
+"func_70674_bp": "removeAllEffects",
+"field_76444_x": "ABSORPTION",
+"func_146110_a": "blit",
+"func_110434_K": "getInstance",
+"field_151588_w": "ICE",
+"func_175726_f": "registryAccess",
+"func_76605_m": "registryOrThrow",
+"func_185362_a": "get",
+"field_76772_c": "PLAINS",
+"func_175694_M": "getSharedSpawnPos",
+"func_175724_o": "getMaxLocalRawBrightness",
+"field_150343_Z": "OBSIDIAN",
+"field_151585_k": "SPONGE",
+"field_151575_d": "WOOD",
+"func_179680_a": "createPath",
+"field_75511_d": "speedModifier",
+"func_75501_e": "tick",
+"field_75515_a": "mob",
+"field_70460_b": "armor",
+"field_76373_n": "msgId",
+"func_77982_d": "setTag",
+"func_174942_a": "addSprite",
+"func_150255_a": "withStyle",
+"field_71439_g": "player",
+"func_73868_f": "isPauseScreen",
+"field_75100_b": "flying",
+"func_76123_f": "ceil",
+"func_184201_a": "setItemSlot",
+"func_72912_H": "isFlat",
+"func_72441_c": "add",
+"func_77278_a": "explode",
+"field_151579_a": "AIR",
+"func_180428_a": "getBlockExplosionResistance",
+"func_174816_a": "shouldBlockExplode",
+"func_180427_aV": "ignoreExplosion",
+"func_94539_a": "explosion",
+"func_92092_a": "getExplosionKnockbackAfterDampener",
+"func_77277_b": "getHitPlayers",
+"func_77279_a": "finalizeExplosion",
+"field_150480_ab": "FIRE",
+"func_75745_a": "getDataStorage",
+"func_76185_a": "setDirty",
+"func_76184_a": "load",
+"func_189551_b": "save",
+"func_175723_af": "getWorldBorder",
+"func_177730_a": "isWithinBounds",
+"field_77276_a": "x",
+"field_77275_b": "z",
+"func_185915_l": "isRedstoneConductor",
+"func_76143_f": "ceil",
+"func_181079_c": "set",
+"func_175636_b": "hasNearbyAlivePlayer",
+"func_180109_a": "getPlacementType",
+"field_76300_b": "type",
+"func_72964_e": "getChunk",
+"func_154354_b": "roundUp",
+"func_76625_h": "getHighestSectionPosition",
+"func_76271_a": "getRandomItem",
+"func_177746_a": "isWithinBounds",
+"field_185425_a": "World",
+"func_76730_b": "getRandomWorldGenForGrass",
+"func_72800_K": "getMaxBuildHeight",
+"func_177981_b": "above",
+"func_175903_a": "setBlockAndNotifyAdequately",
+"field_151584_j": "LEAVES",
+"field_176308_b": "HALF",
+"func_150523_a": "canGrowInto",
+"func_175921_a": "setDirtAt",
+"field_150346_d": "DIRT",
+"func_184163_y": "getStructureManager",
+"func_189942_b": "get",
+"func_184138_a": "sendBlockUpdated",
+"func_186218_a": "setChunkPos",
+"func_186222_a": "setIgnoreEntities",
+"func_186220_a": "setRotation",
+"func_186260_a": "placeInWorldChunk"
+},
+"conf": {
+"func_177719_a": [
+6,
+6
+],
+"func_180632_j": [
+8,
+9
+],
+"field_176227_L": [
+19,
+19
+],
+"func_177621_b": [
+19,
+19
+],
+"func_177226_a": [
+37,
+60
+],
+"func_149656_h": [
+3,
+3
+],
+"field_72995_K": [
+246,
+246
+],
+"func_180650_b": [
+13,
+14
+],
+"func_176201_c": [
+13,
+18
+],
+"func_175656_a": [
+44,
+85
+],
+"func_176203_a": [
+6,
+8
+],
+"func_180709_b": [
+47,
+47
+],
+"func_177984_a": [
+75,
+75
+],
+"func_180661_e": [
+3,
+3
+],
+"func_177229_b": [
+9,
+12
+],
+"field_150350_a": [
+123,
+123
+],
+"func_176223_P": [
+137,
+161
+],
+"func_177958_n": [
+133,
+138
+],
+"func_177956_o": [
+242,
+243
+],
+"func_177952_p": [
+133,
+134
+],
+"func_186662_g": [
+65,
+65
+],
+"func_72872_a": [
+129,
+132
+],
+"func_70690_d": [
+118,
+118
+],
+"field_188423_x": [
+3,
+3
+],
+"func_180495_p": [
+272,
+273
+],
+"func_177230_c": [
+168,
+182
+],
+"field_149765_K": [
+1,
+1
+],
+"func_149672_a": [
+5,
+5
+],
+"field_185853_f": [
+1,
+1
+],
+"func_149752_b": [
+1,
+1
+],
+"func_175697_a": [
+15,
+15
+],
+"func_180494_b": [
+11,
+12
+],
+"func_176225_a": [
+4,
+4
+],
+"field_185850_c": [
+1,
+1
+],
+"func_175659_aa": [
+8,
+8
+],
+"func_72314_b": [
+42,
+42
+],
+"func_149659_a": [
+2,
+2
+],
+"func_185496_a": [
+3,
+5
+],
+"func_180639_a": [
+2,
+5
+],
+"func_185887_b": [
+13,
+13
+],
+"func_180501_a": [
+8,
+8
+],
+"func_177978_c": [
+50,
+50
+],
+"func_177709_a": [
+12,
+12
+],
+"func_184582_a": [
+9,
+11
+],
+"func_77973_b": [
+29,
+31
+],
+"func_177964_d": [
+14,
+17
+],
+"func_177965_g": [
+15,
+18
+],
+"func_146105_b": [
+5,
+5
+],
+"field_71075_bZ": [
+18,
+20
+],
+"field_75102_a": [
+5,
+6
+],
+"func_82149_j": [
+67,
+67
+],
+"func_72838_d": [
+139,
+139
+],
+"func_177985_f": [
+15,
+17
+],
+"func_177970_e": [
+14,
+22
+],
+"func_176610_l": [
+24,
+24
+],
+"func_176196_c": [
+2,
+4
+],
+"func_185917_h": [
+2,
+3
+],
+"func_189540_a": [
+2,
+5
+],
+"field_73012_v": [
+136,
+136
+],
+"field_70173_aa": [
+113,
+114
+],
+"func_70644_a": [
+67,
+76
+],
+"func_180634_a": [
+4,
+4
+],
+"func_175698_g": [
+1,
+1
+],
+"func_176199_a": [
+4,
+9
+],
+"func_149647_a": [
+2,
+3
+],
+"func_177977_b": [
+317,
+317
+],
+"func_149666_a": [
+3,
+4
+],
+"func_180655_c": [
+5,
+5
+],
+"func_176200_f": [
+1,
+1
+],
+"func_175678_i": [
+1,
+1
+],
+"func_70107_b": [
+10,
+11
+],
+"func_70106_y": [
+181,
+181
+],
+"func_184185_a": [
+174,
+174
+],
+"func_180645_a": [
+3,
+3
+],
+"field_176298_M": [
+2,
+2
+],
+"func_180633_a": [
+1,
+1
+],
+"func_82837_s": [
+1,
+2
+],
+"func_180175_a": [
+1,
+1
+],
+"func_175666_e": [
+1,
+1
+],
+"func_180663_b": [
+1,
+1
+],
+"func_175625_s": [
+2,
+3
+],
+"func_149915_a": [
+1,
+1
+],
+"func_149740_M": [
+1,
+1
+],
+"func_180641_l": [
+1,
+1
+],
+"func_149645_b": [
+1,
+1
+],
+"func_149662_c": [
+1,
+1
+],
+"func_175671_l": [
+1,
+1
+],
+"func_180671_f": [
+2,
+3
+],
+"func_180670_a": [
+1,
+1
+],
+"func_176474_b": [
+1,
+1
+],
+"func_149663_c": [
+1,
+1
+],
+"func_185477_a": [
+1,
+1
+],
+"func_180618_a": [
+1,
+1
+],
+"func_184586_b": [
+4,
+4
+],
+"field_151058_ca": [
+1,
+1
+],
+"func_190926_b": [
+9,
+9
+],
+"func_149711_c": [
+1,
+1
+],
+"func_149675_a": [
+1,
+1
+],
+"func_70097_a": [
+139,
+139
+],
+"field_76367_g": [
+2,
+2
+],
+"func_76986_a": [
+9,
+9
+],
+"func_179094_E": [
+5,
+6
+],
+"func_178181_a": [
+1,
+1
+],
+"func_178180_c": [
+1,
+1
+],
+"func_179114_b": [
+1,
+1
+],
+"func_187117_a": [
+4,
+4
+],
+"field_70544_f": [
+20,
+20
+],
+"field_70547_e": [
+18,
+18
+],
+"field_187129_i": [
+20,
+21
+],
+"field_187130_j": [
+25,
+28
+],
+"field_187131_k": [
+22,
+25
+],
+"func_189213_a": [
+6,
+6
+],
+"field_187123_c": [
+8,
+8
+],
+"field_187126_f": [
+10,
+10
+],
+"field_187124_d": [
+8,
+8
+],
+"field_187127_g": [
+13,
+13
+],
+"field_187125_e": [
+8,
+8
+],
+"field_187128_h": [
+10,
+10
+],
+"field_70546_d": [
+12,
+12
+],
+"func_187112_i": [
+6,
+6
+],
+"func_187110_a": [
+5,
+6
+],
+"field_187132_l": [
+5,
+5
+],
+"func_70537_b": [
+6,
+6
+],
+"field_187136_p": [
+2,
+2
+],
+"field_70553_i": [
+3,
+3
+],
+"field_70551_j": [
+3,
+3
+],
+"func_187108_a": [
+1,
+1
+],
+"func_187116_l": [
+1,
+1
+],
+"func_72317_d": [
+1,
+1
+],
+"func_187118_j": [
+1,
+1
+],
+"func_189214_a": [
+2,
+2
+],
+"field_70552_h": [
+1,
+1
+],
+"func_82338_g": [
+1,
+1
+],
+"field_70545_g": [
+5,
+5
+],
+"func_70543_e": [
+2,
+2
+],
+"func_187115_a": [
+1,
+1
+],
+"func_180434_a": [
+2,
+2
+],
+"func_76131_a": [
+62,
+62
+],
+"func_70536_a": [
+1,
+1
+],
+"field_187122_b": [
+1,
+1
+],
+"func_184137_a": [
+1,
+1
+],
+"func_174813_aQ": [
+88,
+88
+],
+"field_72338_b": [
+27,
+27
+],
+"func_187109_b": [
+1,
+1
+],
+"func_71410_x": [
+3,
+4
+],
+"func_175606_aa": [
+2,
+2
+],
+"field_71441_e": [
+8,
+8
+],
+"field_71452_i": [
+1,
+1
+],
+"func_78873_a": [
+1,
+1
+],
+"field_78095_p": [
+1,
+1
+],
+"func_77040_d": [
+1,
+1
+],
+"func_184218_aH": [
+6,
+7
+],
+"func_184187_bx": [
+14,
+14
+],
+"field_78093_q": [
+3,
+3
+],
+"field_78091_s": [
+1,
+1
+],
+"func_70631_g_": [
+3,
+3
+],
+"func_77034_a": [
+3,
+3
+],
+"field_70761_aq": [
+39,
+42
+],
+"field_70759_as": [
+3,
+4
+],
+"field_70760_ar": [
+4,
+4
+],
+"func_76142_g": [
+3,
+3
+],
+"func_77039_a": [
+1,
+1
+],
+"func_77044_a": [
+1,
+1
+],
+"func_77043_a": [
+84,
+84
+],
+"func_78086_a": [
+1,
+1
+],
+"func_177090_c": [
+1,
+1
+],
+"func_98034_c": [
+1,
+1
+],
+"func_179139_a": [
+1,
+1
+],
+"func_110623_a": [
+1,
+1
+],
+"func_110624_b": [
+1,
+1
+],
+"func_110775_a": [
+1,
+1
+],
+"field_177186_d": [
+1,
+1
+],
+"func_177141_a": [
+1,
+1
+],
+"func_185083_B_": [
+1,
+1
+],
+"func_177087_b": [
+1,
+1
+],
+"func_82814_b": [
+1,
+1
+],
+"func_179131_c": [
+2,
+3
+],
+"field_78806_j": [
+10,
+10
+],
+"field_70126_B": [
+2,
+2
+],
+"field_70177_z": [
+102,
+102
+],
+"func_179109_b": [
+9,
+9
+],
+"func_76126_a": [
+72,
+72
+],
+"func_76134_b": [
+17,
+17
+],
+"func_78088_a": [
+2,
+2
+],
+"func_179147_l": [
+2,
+3
+],
+"func_179152_a": [
+60,
+60
+],
+"field_70170_p": [
+1319,
+1401
+],
+"func_82737_E": [
+4,
+4
+],
+"func_70047_e": [
+85,
+111
+],
+"func_178788_d": [
+2,
+2
+],
+"func_72433_c": [
+2,
+2
+],
+"func_72432_b": [
+2,
+2
+],
+"field_72448_b": [
+17,
+17
+],
+"field_72449_c": [
+46,
+46
+],
+"field_72450_a": [
+47,
+47
+],
+"field_70142_S": [
+4,
+4
+],
+"field_70137_T": [
+4,
+4
+],
+"field_70136_U": [
+4,
+4
+],
+"func_177094_a": [
+7,
+7
+],
+"func_110776_a": [
+1,
+1
+],
+"field_76989_e": [
+2,
+2
+],
+"func_179142_g": [
+1,
+1
+],
+"func_187431_e": [
+1,
+1
+],
+"func_188298_c": [
+1,
+1
+],
+"func_179132_a": [
+1,
+1
+],
+"func_179101_C": [
+1,
+1
+],
+"func_110646_a": [
+3,
+3
+],
+"func_179121_F": [
+1,
+1
+],
+"func_78087_a": [
+2,
+2
+],
+"func_76129_c": [
+4,
+4
+],
+"func_177071_a": [
+1,
+1
+],
+"func_70105_a": [
+10,
+12
+],
+"func_70071_h_": [
+115,
+116
+],
+"func_70634_a": [
+9,
+15
+],
+"field_70704_bt": [
+10,
+10
+],
+"func_76364_f": [
+7,
+11
+],
+"func_145782_y": [
+50,
+50
+],
+"func_72839_b": [
+2,
+2
+],
+"field_72340_a": [
+1,
+1
+],
+"field_72336_d": [
+1,
+1
+],
+"field_72339_c": [
+1,
+1
+],
+"field_72334_f": [
+1,
+1
+],
+"func_70024_g": [
+7,
+7
+],
+"func_76358_a": [
+9,
+9
+],
+"func_70067_L": [
+9,
+10
+],
+"func_70046_E": [
+6,
+6
+],
+"func_70037_a": [
+80,
+80
+],
+"func_70014_b": [
+77,
+77
+],
+"func_70088_a": [
+109,
+110
+],
+"func_70028_i": [
+2,
+2
+],
+"func_180426_a": [
+2,
+2
+],
+"field_70180_af": [
+315,
+315
+],
+"func_187214_a": [
+90,
+90
+],
+"field_70758_at": [
+3,
+3
+],
+"field_184618_aE": [
+2,
+2
+],
+"field_70721_aZ": [
+2,
+2
+],
+"field_184619_aG": [
+2,
+2
+],
+"field_70737_aN": [
+1,
+2
+],
+"field_70725_aQ": [
+12,
+12
+],
+"func_187227_b": [
+116,
+116
+],
+"func_110124_au": [
+2,
+2
+],
+"func_175733_a": [
+2,
+2
+],
+"func_186857_a": [
+1,
+1
+],
+"func_186854_a": [
+2,
+2
+],
+"func_76128_c": [
+28,
+28
+],
+"func_175655_b": [
+2,
+2
+],
+"field_70165_t": [
+19,
+19
+],
+"func_70089_S": [
+110,
+110
+],
+"func_190530_aW": [
+1,
+1
+],
+"func_184191_r": [
+2,
+2
+],
+"func_70652_k": [
+148,
+148
+],
+"func_76133_a": [
+37,
+37
+],
+"func_70068_e": [
+116,
+116
+],
+"func_175149_v": [
+11,
+11
+],
+"func_184812_l_": [
+9,
+12
+],
+"field_70146_Z": [
+639,
+639
+],
+"func_70638_az": [
+484,
+486
+],
+"func_70624_b": [
+74,
+74
+],
+"func_184148_a": [
+16,
+17
+],
+"func_184176_by": [
+13,
+13
+],
+"func_175642_b": [
+4,
+4
+],
+"func_180425_c": [
+93,
+93
+],
+"func_70011_f": [
+8,
+8
+],
+"func_184144_a": [
+11,
+11
+],
+"func_72321_a": [
+1,
+1
+],
+"func_72960_a": [
+103,
+103
+],
+"func_150297_b": [
+98,
+98
+],
+"func_74771_c": [
+7,
+7
+],
+"func_74762_e": [
+71,
+73
+],
+"func_74767_n": [
+30,
+31
+],
+"func_74774_a": [
+7,
+7
+],
+"func_74768_a": [
+55,
+55
+],
+"func_74757_a": [
+31,
+31
+],
+"func_175649_E": [
+7,
+7
+],
+"func_70606_j": [
+14,
+14
+],
+"func_110138_aP": [
+56,
+62
+],
+"func_74779_i": [
+7,
+8
+],
+"func_74760_g": [
+27,
+27
+],
+"func_74778_a": [
+8,
+9
+],
+"func_74776_a": [
+27,
+27
+],
+"func_70103_a": [
+61,
+61
+],
+"func_187225_a": [
+124,
+124
+],
+"field_70130_N": [
+1,
+2
+],
+"func_184811_cZ": [
+2,
+2
+],
+"field_71071_by": [
+7,
+7
+],
+"field_70462_a": [
+4,
+4
+],
+"func_185145_a": [
+3,
+3
+],
+"func_70108_f": [
+6,
+6
+],
+"func_175688_a": [
+26,
+26
+],
+"func_187226_a": [
+5,
+8
+],
+"func_145748_c_": [
+11,
+11
+],
+"func_186741_a": [
+2,
+2
+],
+"func_186735_a": [
+8,
+8
+],
+"func_96094_a": [
+29,
+30
+],
+"func_186739_a": [
+8,
+8
+],
+"func_184178_b": [
+10,
+10
+],
+"func_186760_a": [
+7,
+7
+],
+"func_184203_c": [
+18,
+18
+],
+"func_186761_b": [
+8,
+8
+],
+"func_184212_Q": [
+15,
+15
+],
+"func_190523_a": [
+4,
+4
+],
+"func_185170_a": [
+1,
+1
+],
+"func_188419_a": [
+7,
+7
+],
+"func_76459_b": [
+3,
+3
+],
+"func_76458_c": [
+7,
+7
+],
+"func_82720_e": [
+1,
+1
+],
+"func_188418_e": [
+1,
+1
+],
+"func_184603_cC": [
+1,
+1
+],
+"func_76403_b": [
+1,
+1
+],
+"func_180793_a": [
+1,
+1
+],
+"func_185187_c": [
+1,
+1
+],
+"func_150295_c": [
+29,
+29
+],
+"func_74745_c": [
+44,
+44
+],
+"func_82722_b": [
+1,
+1
+],
+"func_150305_b": [
+21,
+21
+],
+"field_185229_a": [
+1,
+1
+],
+"func_74742_a": [
+17,
+17
+],
+"func_82719_a": [
+1,
+1
+],
+"func_74782_a": [
+29,
+29
+],
+"func_184206_a": [
+11,
+11
+],
+"func_75250_a": [
+70,
+70
+],
+"func_75249_e": [
+25,
+25
+],
+"func_75251_c": [
+40,
+41
+],
+"func_75246_d": [
+65,
+65
+],
+"func_70685_l": [
+89,
+89
+],
+"func_70090_H": [
+14,
+15
+],
+"func_70671_ap": [
+21,
+21
+],
+"func_75651_a": [
+3,
+3
+],
+"func_70092_e": [
+20,
+20
+],
+"func_70032_d": [
+5,
+5
+],
+"func_181159_b": [
+50,
+50
+],
+"func_75248_a": [
+38,
+39
+],
+"func_70661_as": [
+78,
+78
+],
+"func_75494_a": [
+5,
+5
+],
+"func_70681_au": [
+21,
+21
+],
+"func_75253_b": [
+36,
+36
+],
+"func_75500_f": [
+8,
+8
+],
+"func_75484_a": [
+4,
+4
+],
+"func_75499_g": [
+38,
+38
+],
+"func_70635_at": [
+5,
+5
+],
+"func_75522_a": [
+5,
+5
+],
+"func_75505_d": [
+6,
+6
+],
+"func_75870_c": [
+1,
+1
+],
+"field_75839_a": [
+1,
+1
+],
+"field_75837_b": [
+1,
+1
+],
+"field_75838_c": [
+1,
+1
+],
+"func_75497_a": [
+11,
+11
+],
+"func_70676_i": [
+15,
+15
+],
+"func_82196_d": [
+7,
+7
+],
+"func_76141_d": [
+2,
+2
+],
+"func_184609_a": [
+1,
+1
+],
+"func_175647_a": [
+2,
+2
+],
+"func_75461_b": [
+1,
+2
+],
+"func_75488_a": [
+1,
+1
+],
+"func_75489_a": [
+1,
+1
+],
+"func_70013_c": [
+1,
+1
+],
+"field_76439_r": [
+2,
+2
+],
+"func_82736_K": [
+4,
+4
+],
+"func_82766_b": [
+3,
+3
+],
+"func_75492_a": [
+12,
+12
+],
+"func_177986_g": [
+3,
+3
+],
+"func_175715_c": [
+1,
+1
+],
+"func_185904_a": [
+16,
+16
+],
+"func_185906_d": [
+1,
+1
+],
+"field_151594_q": [
+1,
+1
+],
+"func_177954_c": [
+2,
+2
+],
+"func_185913_b": [
+81,
+81
+],
+"func_70686_a": [
+11,
+11
+],
+"func_179445_a": [
+2,
+2
+],
+"func_73045_a": [
+14,
+14
+],
+"func_70012_b": [
+24,
+24
+],
+"field_70125_A": [
+24,
+24
+],
+"func_70027_ad": [
+11,
+14
+],
+"func_70015_d": [
+9,
+9
+],
+"func_74764_b": [
+21,
+25
+],
+"field_70702_br": [
+8,
+8
+],
+"field_76421_d": [
+22,
+22
+],
+"func_70605_aq": [
+34,
+34
+],
+"func_75642_a": [
+64,
+64
+],
+"func_177979_c": [
+47,
+47
+],
+"field_180132_d": [
+1,
+1
+],
+"func_75296_a": [
+1,
+1
+],
+"field_75299_d": [
+12,
+12
+],
+"func_111175_f": [
+2,
+2
+],
+"func_70093_af": [
+1,
+1
+],
+"func_82150_aj": [
+1,
+1
+],
+"func_82243_bO": [
+1,
+1
+],
+"func_70692_ba": [
+13,
+15
+],
+"func_184643_a": [
+1,
+1
+],
+"func_184644_a": [
+5,
+5
+],
+"func_70646_bf": [
+1,
+1
+],
+"func_179693_d": [
+1,
+1
+],
+"func_192877_c": [
+1,
+1
+],
+"func_180799_ab": [
+3,
+3
+],
+"func_70683_ar": [
+1,
+1
+],
+"func_75660_a": [
+1,
+1
+],
+"func_70654_ax": [
+1,
+1
+],
+"func_191377_b": [
+3,
+3
+],
+"func_75463_a": [
+5,
+5
+],
+"func_70653_a": [
+6,
+6
+],
+"field_70715_bh": [
+158,
+158
+],
+"func_75776_a": [
+603,
+603
+],
+"field_70714_bg": [
+508,
+508
+],
+"field_70728_aV": [
+35,
+35
+],
+"func_70636_d": [
+167,
+167
+],
+"func_70623_bb": [
+2,
+2
+],
+"func_104002_bU": [
+1,
+1
+],
+"field_70708_bq": [
+7,
+8
+],
+"func_72890_a": [
+1,
+1
+],
+"func_180430_e": [
+52,
+52
+],
+"field_70158_ak": [
+26,
+26
+],
+"func_191301_a": [
+5,
+6
+],
+"func_85156_a": [
+38,
+38
+],
+"func_70074_a": [
+42,
+42
+],
+"func_145818_k_": [
+2,
+2
+],
+"func_95999_t": [
+12,
+24
+],
+"func_174805_g": [
+6,
+6
+],
+"func_174833_aM": [
+2,
+2
+],
+"func_180498_a": [
+8,
+8
+],
+"func_184645_a": [
+10,
+11
+],
+"field_70128_L": [
+2,
+2
+],
+"func_110143_aJ": [
+48,
+54
+],
+"func_76346_g": [
+26,
+26
+],
+"field_76380_i": [
+8,
+8
+],
+"field_76368_d": [
+5,
+5
+],
+"field_76372_a": [
+2,
+2
+],
+"field_76370_b": [
+2,
+2
+],
+"func_76355_l": [
+2,
+2
+],
+"func_70599_aP": [
+30,
+30
+],
+"func_145747_a": [
+30,
+55
+],
+"field_75098_d": [
+8,
+10
+],
+"func_174869_p": [
+3,
+3
+],
+"field_70729_aU": [
+11,
+11
+],
+"func_71020_j": [
+1,
+1
+],
+"func_185143_a": [
+1,
+1
+],
+"func_70684_aJ": [
+1,
+1
+],
+"func_70693_a": [
+3,
+3
+],
+"field_70717_bb": [
+2,
+2
+],
+"func_70527_a": [
+1,
+1
+],
+"field_76441_p": [
+8,
+8
+],
+"field_71068_ca": [
+4,
+4
+],
+"func_71023_q": [
+4,
+4
+],
+"field_71106_cc": [
+4,
+4
+],
+"func_180482_a": [
+87,
+88
+],
+"func_184596_c": [
+7,
+7
+],
+"func_175446_cd": [
+13,
+13
+],
+"field_70169_q": [
+27,
+27
+],
+"field_70122_E": [
+38,
+38
+],
+"func_82167_n": [
+34,
+34
+],
+"func_96092_aw": [
+3,
+3
+],
+"field_70156_m": [
+1,
+2
+],
+"field_70159_w": [
+9,
+13
+],
+"field_70167_r": [
+15,
+15
+],
+"field_70166_s": [
+26,
+26
+],
+"func_110147_ax": [
+99,
+115
+],
+"func_110148_a": [
+424,
+486
+],
+"field_111265_b": [
+2,
+2
+],
+"func_111128_a": [
+116,
+141
+],
+"func_74777_a": [
+4,
+4
+],
+"func_74765_d": [
+4,
+4
+],
+"func_184651_r": [
+124,
+124
+],
+"field_111264_e": [
+8,
+8
+],
+"func_70664_aZ": [
+2,
+2
+],
+"func_70687_e": [
+8,
+8
+],
+"func_85033_bc": [
+2,
+2
+],
+"func_72973_f": [
+73,
+73
+],
+"func_70645_a": [
+78,
+78
+],
+"func_184639_G": [
+80,
+80
+],
+"func_184601_bQ": [
+94,
+94
+],
+"func_184615_bR": [
+80,
+80
+],
+"field_76377_j": [
+16,
+16
+],
+"func_180429_a": [
+55,
+55
+],
+"field_70765_h": [
+71,
+71
+],
+"func_189654_d": [
+21,
+21
+],
+"func_70091_d": [
+39,
+39
+],
+"func_145775_I": [
+18,
+18
+],
+"func_75641_c": [
+19,
+19
+],
+"field_188491_h": [
+32,
+32
+],
+"field_75646_b": [
+19,
+19
+],
+"field_75647_c": [
+19,
+19
+],
+"field_75644_d": [
+19,
+19
+],
+"func_72320_b": [
+13,
+13
+],
+"func_75640_a": [
+24,
+24
+],
+"func_177982_a": [
+51,
+51
+],
+"func_175623_d": [
+16,
+16
+],
+"func_75650_a": [
+18,
+18
+],
+"func_174824_e": [
+20,
+20
+],
+"func_72326_a": [
+7,
+7
+],
+"func_152377_a": [
+2,
+2
+],
+"func_184614_ca": [
+5,
+5
+],
+"func_70668_bt": [
+2,
+2
+],
+"field_76436_u": [
+19,
+19
+],
+"func_184210_p": [
+3,
+3
+],
+"field_70179_y": [
+6,
+6
+],
+"field_70123_F": [
+10,
+10
+],
+"func_70617_f_": [
+15,
+15
+],
+"func_175447_b": [
+13,
+13
+],
+"func_70647_i": [
+24,
+24
+],
+"field_72337_e": [
+2,
+2
+],
+"field_111267_a": [
+11,
+11
+],
+"func_111125_b": [
+4,
+4
+],
+"func_70619_bc": [
+20,
+20
+],
+"func_184649_cE": [
+7,
+7
+],
+"func_179917_d": [
+5,
+5
+],
+"func_179919_e": [
+5,
+5
+],
+"func_179918_f": [
+5,
+5
+],
+"func_74780_a": [
+1,
+1
+],
+"func_74769_h": [
+1,
+1
+],
+"field_145812_b": [
+1,
+1
+],
+"field_70138_W": [
+8,
+8
+],
+"field_70131_O": [
+7,
+12
+],
+"field_76369_e": [
+5,
+5
+],
+"field_111263_d": [
+10,
+10
+],
+"func_94060_bK": [
+1,
+1
+],
+"func_70005_c_": [
+1,
+2
+],
+"field_187939_hm": [
+16,
+17
+],
+"func_180626_a": [
+1,
+1
+],
+"func_150559_j": [
+1,
+1
+],
+"field_187524_aN": [
+2,
+2
+],
+"field_187526_aP": [
+2,
+2
+],
+"field_187823_fN": [
+2,
+2
+],
+"func_70033_W": [
+2,
+2
+],
+"func_180484_a": [
+1,
+1
+],
+"func_189884_a": [
+3,
+3
+],
+"func_111124_b": [
+3,
+3
+],
+"func_180374_a": [
+3,
+3
+],
+"func_111121_a": [
+3,
+3
+],
+"func_174814_R": [
+2,
+2
+],
+"func_184134_a": [
+2,
+2
+],
+"field_187533_aW": [
+2,
+2
+],
+"field_70703_bu": [
+3,
+3
+],
+"field_76379_h": [
+4,
+4
+],
+"func_184595_k": [
+7,
+7
+],
+"func_175667_e": [
+3,
+3
+],
+"func_76230_c": [
+3,
+3
+],
+"func_72953_d": [
+3,
+3
+],
+"func_180431_b": [
+3,
+3
+],
+"func_76363_c": [
+3,
+3
+],
+"field_187605_cG": [
+1,
+1
+],
+"func_70609_aI": [
+27,
+27
+],
+"func_70042_X": [
+2,
+3
+],
+"field_82727_n": [
+3,
+3
+],
+"field_76428_l": [
+2,
+2
+],
+"func_184483_a": [
+3,
+3
+],
+"func_184495_b": [
+2,
+2
+],
+"func_184485_d": [
+3,
+3
+],
+"func_184486_b": [
+1,
+1
+],
+"func_184489_o": [
+4,
+4
+],
+"func_184487_c": [
+1,
+1
+],
+"func_184490_j": [
+3,
+3
+],
+"func_184496_a": [
+5,
+5
+],
+"field_187566_ao": [
+2,
+3
+],
+"field_187534_aX": [
+2,
+2
+],
+"field_187869_gK": [
+2,
+3
+],
+"func_82160_b": [
+1,
+1
+],
+"field_187765_eK": [
+1,
+1
+],
+"func_70648_aU": [
+2,
+2
+],
+"func_70601_bi": [
+3,
+3
+],
+"func_70058_J": [
+4,
+4
+],
+"func_70627_aG": [
+2,
+2
+],
+"func_70030_z": [
+4,
+4
+],
+"func_70086_ai": [
+4,
+4
+],
+"func_70050_g": [
+6,
+6
+],
+"field_151586_h": [
+4,
+4
+],
+"func_184724_a": [
+1,
+2
+],
+"func_70110_aj": [
+1,
+1
+],
+"field_82731_v": [
+3,
+3
+],
+"func_72820_D": [
+3,
+4
+],
+"field_188791_g": [
+1,
+1
+],
+"field_70178_ae": [
+2,
+2
+],
+"func_70041_e_": [
+2,
+2
+],
+"func_189652_ae": [
+3,
+3
+],
+"func_70072_I": [
+2,
+2
+],
+"func_175674_a": [
+1,
+1
+],
+"func_188442_a": [
+1,
+1
+],
+"func_180263_c": [
+1,
+1
+],
+"field_191291_g": [
+1,
+1
+],
+"field_187539_bB": [
+3,
+3
+],
+"func_76356_a": [
+21,
+22
+],
+"field_70127_C": [
+1,
+1
+],
+"field_150349_c": [
+6,
+6
+],
+"func_177974_f": [
+44,
+44
+],
+"func_177976_e": [
+44,
+44
+],
+"func_177968_d": [
+43,
+43
+],
+"func_184563_j": [
+12,
+12
+],
+"func_70227_a": [
+12,
+12
+],
+"field_72308_g": [
+3,
+3
+],
+"field_76433_i": [
+1,
+1
+],
+"func_188802_a": [
+1,
+1
+],
+"func_188803_a": [
+1,
+1
+],
+"func_82341_c": [
+1,
+1
+],
+"field_70233_c": [
+1,
+1
+],
+"func_74775_l": [
+2,
+2
+],
+"func_186860_b": [
+2,
+2
+],
+"func_70112_a": [
+1,
+1
+],
+"func_175739_a": [
+2,
+2
+],
+"field_187777_eQ": [
+1,
+1
+],
+"field_70232_b": [
+2,
+2
+],
+"field_70230_d": [
+2,
+2
+],
+"field_70235_a": [
+1,
+1
+],
+"func_184193_aE": [
+1,
+1
+],
+"func_77984_f": [
+3,
+3
+],
+"func_77972_a": [
+3,
+3
+],
+"func_77958_k": [
+1,
+1
+],
+"func_85052_h": [
+1,
+1
+],
+"func_191197_a": [
+2,
+2
+],
+"field_190927_a": [
+2,
+2
+],
+"func_70302_i_": [
+4,
+4
+],
+"func_191420_l": [
+1,
+1
+],
+"func_145839_a": [
+4,
+4
+],
+"func_184283_b": [
+1,
+1
+],
+"func_191283_b": [
+1,
+1
+],
+"func_189515_b": [
+3,
+3
+],
+"func_184282_c": [
+1,
+1
+],
+"func_191282_a": [
+1,
+1
+],
+"func_70297_j_": [
+1,
+1
+],
+"func_145836_u": [
+1,
+1
+],
+"field_174879_c": [
+31,
+31
+],
+"field_145850_b": [
+27,
+27
+],
+"field_71070_bA": [
+2,
+2
+],
+"func_85151_d": [
+1,
+1
+],
+"func_90010_a": [
+1,
+1
+],
+"field_190931_a": [
+3,
+3
+],
+"func_96631_a": [
+1,
+1
+],
+"func_190918_g": [
+9,
+9
+],
+"func_179545_c": [
+1,
+1
+],
+"func_145842_c": [
+2,
+2
+],
+"func_174889_b": [
+1,
+1
+],
+"func_175641_c": [
+2,
+2
+],
+"func_175685_c": [
+2,
+2
+],
+"func_145838_q": [
+2,
+2
+],
+"func_174886_c": [
+1,
+1
+],
+"func_73660_a": [
+1,
+1
+],
+"func_174877_v": [
+2,
+2
+],
+"field_151576_e": [
+2,
+2
+],
+"func_70660_b": [
+3,
+4
+],
+"func_77655_b": [
+3,
+4
+],
+"func_77624_a": [
+16,
+16
+],
+"func_77644_a": [
+16,
+16
+],
+"func_77659_a": [
+6,
+6
+],
+"func_180614_a": [
+1,
+1
+],
+"func_177972_a": [
+1,
+1
+],
+"func_178782_a": [
+1,
+1
+],
+"func_175660_a": [
+1,
+1
+],
+"func_175151_a": [
+1,
+1
+],
+"func_71029_a": [
+4,
+4
+],
+"func_185085_a": [
+1,
+1
+],
+"func_82839_y": [
+1,
+1
+],
+"func_82836_z": [
+1,
+1
+],
+"func_76569_d": [
+1,
+1
+],
+"func_191273_b": [
+3,
+3
+],
+"func_188207_b": [
+1,
+1
+],
+"func_188209_b": [
+1,
+1
+],
+"func_176736_b": [
+1,
+1
+],
+"field_187511_aA": [
+1,
+1
+],
+"field_77697_d": [
+2,
+2
+],
+"func_184538_a": [
+1,
+1
+],
+"func_77978_p": [
+4,
+7
+],
+"func_77663_a": [
+6,
+6
+],
+"func_77622_d": [
+3,
+3
+],
+"func_111205_h": [
+1,
+1
+],
+"field_111210_e": [
+1,
+1
+],
+"field_185050_h": [
+1,
+1
+],
+"func_111108_a": [
+1,
+1
+],
+"func_77615_a": [
+1,
+1
+],
+"func_77506_a": [
+4,
+4
+],
+"field_185312_x": [
+1,
+1
+],
+"field_151032_g": [
+2,
+2
+],
+"func_185059_b": [
+1,
+1
+],
+"func_185052_a": [
+1,
+1
+],
+"func_184547_a": [
+1,
+1
+],
+"func_70243_d": [
+1,
+1
+],
+"field_185309_u": [
+1,
+1
+],
+"func_70239_b": [
+2,
+2
+],
+"func_70242_d": [
+2,
+2
+],
+"field_185310_v": [
+1,
+1
+],
+"func_70240_a": [
+1,
+1
+],
+"field_185311_w": [
+1,
+1
+],
+"field_185166_h": [
+1,
+1
+],
+"field_70251_a": [
+1,
+1
+],
+"field_187737_v": [
+1,
+1
+],
+"func_184437_d": [
+1,
+1
+],
+"func_77619_b": [
+1,
+1
+],
+"func_130014_f_": [
+1,
+1
+],
+"func_188429_b": [
+1,
+1
+],
+"func_152344_a": [
+2,
+2
+],
+"func_184825_o": [
+1,
+1
+],
+"func_76365_a": [
+1,
+1
+],
+"func_71059_n": [
+1,
+1
+],
+"field_187730_dW": [
+1,
+1
+],
+"func_184810_cG": [
+1,
+1
+],
+"func_76397_a": [
+1,
+1
+],
+"func_76394_a": [
+1,
+1
+],
+"field_76376_m": [
+2,
+2
+],
+"func_72876_a": [
+1,
+1
+],
+"field_190929_cY": [
+2,
+2
+],
+"func_77946_l": [
+1,
+1
+],
+"field_193130_A": [
+1,
+1
+],
+"func_193187_a": [
+1,
+1
+],
+"func_70674_bp": [
+1,
+1
+],
+"field_76444_x": [
+1,
+1
+],
+"func_146110_a": [
+2,
+2
+],
+"func_110434_K": [
+1,
+1
+],
+"field_151588_w": [
+1,
+1
+],
+"func_175726_f": [
+1,
+1
+],
+"func_76605_m": [
+1,
+1
+],
+"func_185362_a": [
+1,
+1
+],
+"field_76772_c": [
+1,
+1
+],
+"func_175694_M": [
+2,
+2
+],
+"func_175724_o": [
+1,
+1
+],
+"field_150343_Z": [
+1,
+1
+],
+"field_151585_k": [
+1,
+1
+],
+"field_151575_d": [
+1,
+1
+],
+"func_179680_a": [
+2,
+2
+],
+"field_75511_d": [
+2,
+2
+],
+"func_75501_e": [
+2,
+2
+],
+"field_75515_a": [
+8,
+8
+],
+"field_70460_b": [
+1,
+1
+],
+"field_76373_n": [
+1,
+1
+],
+"func_77982_d": [
+1,
+1
+],
+"func_174942_a": [
+2,
+3
+],
+"func_150255_a": [
+3,
+3
+],
+"field_71439_g": [
+2,
+2
+],
+"func_73868_f": [
+1,
+1
+],
+"field_75100_b": [
+2,
+2
+],
+"func_76123_f": [
+2,
+2
+],
+"func_184201_a": [
+3,
+3
+],
+"func_72912_H": [
+1,
+1
+],
+"func_72441_c": [
+1,
+1
+],
+"func_77278_a": [
+1,
+1
+],
+"field_151579_a": [
+5,
+5
+],
+"func_180428_a": [
+1,
+1
+],
+"func_174816_a": [
+1,
+1
+],
+"func_180427_aV": [
+1,
+1
+],
+"func_94539_a": [
+1,
+1
+],
+"func_92092_a": [
+1,
+1
+],
+"func_77277_b": [
+1,
+1
+],
+"func_77279_a": [
+1,
+1
+],
+"field_150480_ab": [
+1,
+1
+],
+"func_75745_a": [
+1,
+2
+],
+"func_76185_a": [
+18,
+18
+],
+"func_76184_a": [
+2,
+2
+],
+"func_189551_b": [
+2,
+2
+],
+"func_175723_af": [
+2,
+2
+],
+"func_177730_a": [
+1,
+1
+],
+"field_77276_a": [
+2,
+2
+],
+"field_77275_b": [
+1,
+1
+],
+"func_185915_l": [
+1,
+1
+],
+"func_76143_f": [
+1,
+1
+],
+"func_181079_c": [
+8,
+8
+],
+"func_175636_b": [
+1,
+1
+],
+"func_180109_a": [
+1,
+1
+],
+"field_76300_b": [
+1,
+1
+],
+"func_72964_e": [
+1,
+1
+],
+"func_154354_b": [
+1,
+1
+],
+"func_76625_h": [
+1,
+1
+],
+"func_76271_a": [
+1,
+1
+],
+"func_177746_a": [
+1,
+1
+],
+"field_185425_a": [
+1,
+1
+],
+"func_76730_b": [
+1,
+1
+],
+"func_72800_K": [
+8,
+8
+],
+"func_177981_b": [
+38,
+38
+],
+"func_175903_a": [
+48,
+48
+],
+"field_151584_j": [
+2,
+2
+],
+"field_176308_b": [
+16,
+16
+],
+"func_150523_a": [
+1,
+2
+],
+"func_175921_a": [
+1,
+1
+],
+"field_150346_d": [
+1,
+1
+],
+"func_184163_y": [
+1,
+1
+],
+"func_189942_b": [
+1,
+1
+],
+"func_184138_a": [
+1,
+1
+],
+"func_186218_a": [
+1,
+1
+],
+"func_186222_a": [
+1,
+1
+],
+"func_186220_a": [
+1,
+1
+],
+"func_186260_a": [
+1,
+1
+]
+},
+"cls": {
+"PropertyInteger": "IntegerProperty",
+"EnumPushReaction": "PushReaction",
+"IBlockState": "BlockState",
+"EntityPlayer": "PlayerEntity",
+"EnumHand": "Hand",
+"PotionEffect": "EffectInstance",
+"MobEffects": "Effects",
+"IBlockAccess": "BlockState",
+"AxisAlignedBB": "VoxelShape",
+"TALL_GRASS_AABB": "BUSH_SHAPE",
+"EntityItem": "ItemEntity",
+"PropertyEnum": "EnumProperty",
+"TextComponentTranslation": "TranslationTextComponent",
+"EIGHT": "ONE",
+"FOUR": "SIX",
+"SIX": "EIGHT",
+"EntityLivingBase": "LivingEntity",
+"REED_AABB": "REED_SHAPE",
+"BlockBush": "BushBlock",
+"EnumDifficulty": "Difficulty",
+"BlockContainer": "ContainerBlock",
+"World": "ClientWorld",
+"EnumBlockRenderType": "BlockRenderType",
+"Block": "BlockState",
+"BlockStairs": "StairsBlock",
+"RenderManager": "EntityRendererManager",
+"Particle": "SpriteTexturedParticle",
+"Minecraft": "ParticleSpawner",
+"SideOnly": "OnlyIn",
+"Side": "Dist",
+"RenderLiving": "MobRenderer",
+"ItemArmor": "ArmorItem",
+"EntityEquipmentSlot": "EquipmentSlotType",
+"Render": "EntityRenderer",
+"Vec3d": "Vector3d",
+"Loader": "ModList",
+"NBTTagCompound": "CompoundNBT",
+"WorldServer": "ServerWorld",
+"EntityWaterMob": "WaterMobEntity",
+"EntityCreeper": "CreeperEntity",
+"EnumSkyBlock": "LightType",
+"TextComponentString": "StringTextComponent",
+"EnumParticleTypes": "ParticleTypes",
+"EXPLOSION_LARGE": "EXPLOSION",
+"BossInfoServer": "ServerBossInfo",
+"EntityPlayerMP": "ServerPlayerEntity",
+"PART": "DATA_COLOR",
+"RADIUS": "DATA_RADIUS",
+"HEIG": "DATA_HEIGHT",
+"IGNORE_RADIUS": "DATA_WAITING",
+"PARTICLE": "DATA_PARTICLE",
+"SPELL_MOB": "ENTITY_EFFECT",
+"NBTTagList": "ListNBT",
+"EntityAIBase": "Goal",
+"PathNavigate": "PathNavigator",
+"BlockLiquid": "FlowingFluidBlock",
+"EntityLiving": "LivingEntity",
+"EntityAnimal": "AnimalEntity",
+"EntityAITarget": "PLAYER_TARGET_PREDICATE",
+"Potion": "ForgeRegistries",
+"EntitySelectors": "EntityPredicates",
+"PathNavigateGround": "GroundPathNavigator",
+"PathNavigateFlying": "FlyingPathNavigator",
+"EntityVillager": "VillagerEntity",
+"EntityMob": "MonsterEntity",
+"String": "ResourceLocation",
+"EntityXPOrb": "ExperienceOrbEntity",
+"SharedMonsterAttributes": "Attributes",
+"EntityAIAttackMelee": "MeleeAttackGoal",
+"EntityAIHurtByTarget": "HurtByTargetGoal",
+"IEntityLivingData": "ILivingEntityData",
+"EntityFireball": "DamagingProjectileEntity",
+"EntityMoveHelper": "MovementController",
+"EntityAIWanderAvoidWater": "WaterAvoidingRandomWalkingGoal",
+"EntityFallingBlock": "FallingBlockEntity",
+"EntityAILookIdle": "LookRandomlyGoal",
+"IAttributeInstance": "ModifiableAttributeInstance",
+"EntityDamageSourceIndirect": "IndirectEntityDamageSource",
+"EntityAILeapAtTarget": "LeapAtTargetGoal",
+"PathNavigateClimber": "ClimberPathNavigator",
+"CLIMBING": "DATA_FLAGS_ID",
+"EntityAreaEffectCloud": "AreaEffectCloudEntity",
+"AbstractSkeleton": "AbstractSkeletonEntity",
+"PathNavigateSwimmer": "SwimmerPathNavigator",
+"Class": "EntityType",
+"EntityInhooM": "SRPEntities",
+"SMOKE_NORMAL": "SMOKE",
+"SMOKE_LARGE": "LARGE_SMOKE",
+"EXPLOSION_NORMAL": "POOF",
+"SLIME": "ITEM_SLIME",
+"ITickable": "ITickableTileEntity",
+"ContainerChest": "ChestContainer",
+"InventoryLargeChest": "DoubleSidedInventory",
+"EnumFacing": "Direction",
+"SRPBiomes": "BiomeDictionary",
+"SRPBlocks": "SRPFluids",
+"Material": "SRPBlocks",
+"DeadBloodFluid": "ResourceLocation",
+"EnumActionResult": "ActionResultType",
+"StatList": "Stats",
+"EntityItemFrame": "ItemFrameEntity",
+"ItemArrow": "ArrowItem",
+"IMessage": "Context",
+"Gui": "AbstractGui",
+"BlockBreakable": "BreakableBlock",
+"WorldGenAbstractTree": "WorldGenParasiteTreeAbstract",
+"IAttribute": "Attribute",
+"EntityCreature": "CreatureEntity",
+"Item": "ForgeRegistries",
+"RayTraceResult": "Entity",
+"MutableBlockPos": "Mutable",
+"SpawnListEntry": "Spawners",
+"Biome": "MobSpawnInfo",
+"DeadBlood": "DEADBLOOD_BLOCK",
+"EnumHalf": "Half",
+"EnumBlockHalf": "SlabType"
+}
+}

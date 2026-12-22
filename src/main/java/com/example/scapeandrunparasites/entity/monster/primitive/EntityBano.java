@@ -17,6 +17,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -50,6 +51,10 @@ public class EntityBano extends EntityPPrimitive {
 
    public EntityBano(World worldIn) {
       this(SRPEntities.BANO.get(), worldIn);
+   }
+
+   protected boolean canRandomBlock() {
+      return false;
    }
 
    @Override
@@ -92,7 +97,7 @@ public class EntityBano extends EntityPPrimitive {
    }
 
    @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity && this.getSkin() == 5) {
          SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 40, 0);

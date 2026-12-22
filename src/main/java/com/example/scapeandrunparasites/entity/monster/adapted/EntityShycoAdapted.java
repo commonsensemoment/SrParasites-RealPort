@@ -30,7 +30,9 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -43,6 +45,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -94,20 +97,18 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
       return 51;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11D));
-      this.goalSelector.addGoal(2, new EntityAISkill(this, 80, (int) (SRPConfig.adaptedFollow * 0.7D), 2, false, 1));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 8.0D, 4.0D));
-      this.goalSelector.addGoal(7, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11));
+      this.goalSelector.addGoal(2, new EntityAISkill(this, 80, (int)(SRPConfig.adaptedFollow * 0.7), 2, false, 1));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)8.0F, (double)4.0F));
       if (SRPConfig.parasiteGenResidue) {
          this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 2));
       }
 
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 3, 32));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, 4));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, (double)4.0F));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -119,6 +120,30 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
                   SRPAttributes.SHYCO_KD_RESISTANCE + SRPAttributes.SHYCO_A_KD_RESISTANCE)
             .add(Attributes.ATTACK_DAMAGE, SRPAttributes.SHYCO_ATTACK_DAMAGE + SRPAttributes.SHYCO_A_ATTACK_DAMAGE)
             .add(Attributes.FOLLOW_RANGE, SRPConfig.adaptedFollow);
+   }
+
+   private void maybeLaunchTarget(Entity target) {
+      if (!this.level.isClientSide && target instanceof LivingEntity) {
+         if (!(this.getRandom().nextFloat() >= 0.1F)) {
+            boolean isPlayer = target instanceof PlayerEntity;
+            double BASE_Y = 1.05;
+            double VERT = isPlayer ? 0.525 : 1.05;
+            double HORIZ = 0.4;
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double len = Math.sqrt(dx * dx + dz * dz);
+            if (len < 1.0E-4) {
+               dx = this.getRandom().nextDouble() - (double)0.5F;
+               dz = this.getRandom().nextDouble() - (double)0.5F;
+               len = Math.sqrt(dx * dx + dz * dz);
+            }
+
+            dx /= len;
+            dz /= len;
+            target.push(dx * 0.4, VERT, dz * 0.4);
+            target.hurtMarked = true;
+         }
+      }
    }
 
    @Override
@@ -200,15 +225,13 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
       return new PathNavigateClimberStatus(this, worldIn);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag) {
-         this.currentDamage = this.extraDamage
-               * (1.0D - (double) (this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_A_I_DAMAGE);
+         this.currentDamage = this.extraDamage * ((double)1.0F - (double)(this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_A_I_DAMAGE);
       }
 
-      this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
       return flag;
    }
 
@@ -260,21 +283,24 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
       }
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
-      if (flag && entityIn instanceof LivingEntity) {
-         entityIn.hurt(DamageSource.mobAttack(this), (float) this.currentDamage);
-         switch (this.getSkin()) {
-            case 5:
-               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 100, 0);
-               break;
-            case 6:
-               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
-               break;
+      if (flag) {
+         if (entityIn instanceof LivingEntity) {
+            entityIn.hurt(DamageSource.mobAttack(this), (float)this.currentDamage);
+            switch (this.getSkin()) {
+               case 5:
+                  SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 100, 0);
+                  break;
+               case 6:
+                  SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
+            }
          }
+
+         this.maybeLaunchTarget(entityIn);
       }
-      this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
+
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
       return flag;
    }
 
@@ -322,9 +348,8 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
       return flag;
    }
 
-   @Override
-   protected void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.HEAVY_STEPS.get(), 0.15F, 1.0F);
    }
 
    @Override
@@ -496,13 +521,14 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
          this.setParasiteStatus(10);
          this.getNavigation().stop();
          if (this.border == 0) {
-            float v = (this.random.nextFloat() - this.random.nextFloat()) * 0.4F + 2.0F;
-            this.playSound(this.getHurtSound(DamageSource.GENERIC), 4.0F, v);
+            float v = this.random.nextFloat() * 0.4F + 1.0F;
+            this.playSound(SRPSounds.ATTACKSHYCO.get(), 4.0F, v);
             ++this.border;
          } else {
             if (this.border <= 2) {
-               this.level.broadcastEntityEvent(this, (byte) 100);
+               this.level.broadcastEntityEvent(this, (byte)100);
             }
+
             if (this.tickCount % 20 == 0) {
                ++this.border;
                if (this.getTarget() == null) {
@@ -513,20 +539,21 @@ public class EntityShycoAdapted extends EntityPAdapted implements EntityCutomAtt
                   this.skillshockwave = true;
                   this.setParasiteStatus(0);
                   this.border = 0;
-               } else if (!(this.getTarget().getY() >= this.getY() + 4.0D)
-                     && !(this.getTarget().getY() < this.getY() - 2.0D)) {
+               } else if (!(this.getTarget().getY() >= this.getY() + (double)4.0F) && !(this.getTarget().getY() < this.getY() - (double)2.0F)) {
                   if (this.border == 3) {
                      this.spawnShock();
                      this.up = true;
                      this.attackTimer = 0.0F;
-                     this.level.broadcastEntityEvent(this, (byte) 12);
+                     this.level.broadcastEntityEvent(this, (byte)12);
                      this.playSound(SRPSounds.SWIPE.get(), 2.0F, 1.0F);
                   }
+
                   if (this.border > 4) {
                      this.skillshockwave = true;
                      this.setParasiteStatus(0);
                      this.border = 0;
                   }
+
                } else {
                   this.skillshockwave = true;
                   this.setParasiteStatus(0);

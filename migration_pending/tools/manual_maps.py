@@ -1,0 +1,105 @@
+CLS={
+'EntityLivingBase':'LivingEntity','EntityLiving':'MobEntity','EntityCreature':'CreatureEntity','EntityMob':'MonsterEntity',
+'EntityPlayer':'PlayerEntity','EntityPlayerMP':'ServerPlayerEntity','EntityAnimal':'AnimalEntity','EntityWaterMob':'WaterMobEntity',
+'EntityVillager':'VillagerEntity','EntityCreeper':'CreeperEntity','EntityItem':'ItemEntity','EntityXPOrb':'ExperienceOrbEntity',
+'EntityFallingBlock':'FallingBlockEntity','EntityItemFrame':'ItemFrameEntity','EntityAreaEffectCloud':'AreaEffectCloudEntity',
+'EntityFireball':'DamagingProjectileEntity','AbstractSkeleton':'AbstractSkeletonEntity','IBlockState':'BlockState',
+'BlockBush':'BushBlock','BlockBreakable':'BreakableBlock','BlockContainer':'ContainerBlock','BlockLiquid':'FlowingFluidBlock',
+'BlockStairs':'StairsBlock','EnumFacing':'Direction','EnumHand':'Hand','EnumActionResult':'ActionResultType',
+'EnumDifficulty':'Difficulty','EnumSkyBlock':'LightType','EnumParticleTypes':'ParticleTypes','EnumPushReaction':'PushReaction',
+'EnumBlockRenderType':'BlockRenderType','EntityEquipmentSlot':'EquipmentSlotType','NBTTagCompound':'CompoundNBT','NBTTagList':'ListNBT',
+'NBTBase':'INBT','Vec3d':'Vector3d','EntityDamageSourceIndirect':'IndirectEntityDamageSource','PotionEffect':'EffectInstance',
+'Potion':'Effect','MobEffects':'Effects','SharedMonsterAttributes':'Attributes','IAttribute':'Attribute','IAttributeInstance':'ModifiableAttributeInstance',
+'IEntityLivingData':'ILivingEntityData','PropertyEnum':'EnumProperty','PropertyInteger':'IntegerProperty','PropertyBool':'BooleanProperty',
+'MutableBlockPos':'BlockPos.Mutable','WorldServer':'ServerWorld','IBlockAccess':'IBlockReader','PathNavigate':'PathNavigator',
+'PathNavigateGround':'GroundPathNavigator','PathNavigateClimber':'ClimberPathNavigator','PathNavigateFlying':'FlyingPathNavigator',
+'PathNavigateSwimmer':'SwimmerPathNavigator','EntityAIBase':'Goal','EntityAIAttackMelee':'MeleeAttackGoal','EntityAIHurtByTarget':'HurtByTargetGoal',
+'EntityAILeapAtTarget':'LeapAtTargetGoal','EntityAILookIdle':'LookRandomlyGoal','EntityAIWanderAvoidWater':'WaterAvoidingRandomWalkingGoal',
+'EntityAINearestAttackableTarget':'NearestAttackableTargetGoal','EntityAISwimming':'SwimGoal','EntityAIWatchClosest':'LookAtGoal','EntityAIWander':'RandomWalkingGoal',
+'BossInfoServer':'ServerBossInfo','EntityMoveHelper':'MovementController','TextComponentString':'StringTextComponent',
+'TextComponentTranslation':'TranslationTextComponent','ItemArmor':'ArmorItem','ItemArrow':'ArrowItem','ItemBlock':'BlockItem','ItemSword':'SwordItem',
+'InventoryLargeChest':'DoubleSidedInventory','ContainerChest':'ChestContainer','EntitySelectors':'EntityPredicates','StatList':'Stats',
+'Gui':'AbstractGui','RenderManager':'EntityRendererManager','RenderLiving':'MobRenderer','Side':'Dist','SideOnly':'OnlyIn',
+'DataParameter':'DataParameter','EntityDataManager':'EntityDataManager','ITickable':'ITickableTileEntity','SoundCategory':'SoundCategory',
+'EnumDyeColor':'DyeColor','EnumCreatureAttribute':'CreatureAttribute','EnumAction':'UseAction','CreativeTabs':'ItemGroup','EntityArrow':'AbstractArrowEntity',
+'EntityThrowable':'ThrowableEntity','EntityTameable':'TameableEntity','EntityZombie':'ZombieEntity','EntitySkeleton':'SkeletonEntity','EntityWolf':'WolfEntity',
+'EntityFlying':'FlyingEntity','EntityLargeFireball':'FireballEntity','EntitySmallFireball':'SmallFireballEntity','EntityEnderman':'EndermanEntity',
+'EntityHorse':'HorseEntity','EntityPig':'PigEntity','EntityCow':'CowEntity','EntitySheep':'SheepEntity','EntityChicken':'ChickenEntity','EntityBat':'BatEntity',
+'EntityPolarBear':'PolarBearEntity','EntitySquid':'SquidEntity','EntityBlaze':'BlazeEntity','EntityCaveSpider':'CaveSpiderEntity','EntitySpider':'SpiderEntity',
+'EntityGhast':'GhastEntity','EntityIronGolem':'IronGolemEntity','EntitySlime':'SlimeEntity','EntityWitherSkeleton':'WitherSkeletonEntity','EntityStray':'StrayEntity',
+'EntityHusk':'HuskEntity','EntityZombieVillager':'ZombieVillagerEntity','EntityPigZombie':'ZombifiedPiglinEntity','EntityEvoker':'EvokerEntity','EntityVindicator':'VindicatorEntity',
+'EntityLlama':'LlamaEntity','EntityRabbit':'RabbitEntity','EntityOcelot':'OcelotEntity','EntityParrot':'ParrotEntity','EntityMooshroom':'MooshroomEntity',
+'EntityArmorStand':'ArmorStandEntity','EntityBoat':'BoatEntity','EntityMinecart':'AbstractMinecartEntity','EntityTNTPrimed':'TNTEntity','EntityEnderCrystal':'EnderCrystalEntity',
+'EntityLightningBolt':'LightningBoltEntity','EntityDragon':'EnderDragonEntity','EntityWither':'WitherEntity','TileEntityChest':'ChestTileEntity','TileEntityFurnace':'FurnaceTileEntity',
+'ItemTool':'ToolItem','ItemFood':'Item','ItemPickaxe':'PickaxeItem','ItemAxe':'AxeItem','ItemSpade':'ShovelItem','ItemHoe':'HoeItem','ItemSpawnEgg':'SpawnEggItem',
+'BlockFence':'FenceBlock','BlockSlab':'SlabBlock','BlockDoor':'DoorBlock','BlockFalling':'FallingBlock','BlockGlass':'GlassBlock','BlockLeaves':'LeavesBlock','BlockLog':'RotatedPillarBlock',
+'BlockPane':'PaneBlock','BlockSlime':'SlimeBlock','BlockSnow':'SnowBlock','BlockTorch':'TorchBlock','BlockWeb':'WebBlock','BlockCrops':'CropsBlock','BlockReed':'SugarCaneBlock',
+'BlockFlower':'FlowerBlock','BlockGrass':'GrassBlock','BlockMycelium':'MyceliumBlock','BlockPumpkin':'PumpkinBlock','BlockHorizontal':'HorizontalBlock','BlockDirectional':'DirectionalBlock',
+'BlockRotatedPillar':'RotatedPillarBlock','BlockFarmland':'FarmlandBlock','BlockSand':'FallingBlock','BlockVine':'VineBlock','BlockLadder':'LadderBlock','BlockTallGrass':'TallGrassBlock',
+'Tessellator':'Tessellator','BufferBuilder':'BufferBuilder','TextureManager':'TextureManager','FontRenderer':'FontRenderer','GuiScreen':'Screen','GuiButton':'Button','ScaledResolution':'MainWindow',
+'RenderGlobal':'WorldRenderer','EntityRenderer':'GameRenderer','Biome':'Biome','BiomeDictionary':'BiomeDictionary',
+}
+MAN={
+'func_70097_a':'hurt','func_70636_d':'aiStep','func_70071_h_':'tick','func_70652_k':'doHurtTarget','func_70645_a':'die','func_184651_r':'registerGoals',
+'func_70088_a':'defineSynchedData','func_70014_b':'addAdditionalSaveData','func_70037_a':'readAdditionalSaveData','func_70106_y':'remove',
+'field_70170_p':'level','field_70146_Z':'random','field_70173_aa':'tickCount','field_70128_L':'removed','field_70122_E':'onGround','field_70737_aN':'hurtTime',
+'field_70165_t':'getX()','field_70163_u':'getY()','field_70161_v':'getZ()',
+'field_187191_a':'BYTE','field_187192_b':'INT','field_187193_c':'FLOAT','field_187194_d':'STRING','field_187195_e':'COMPONENT','field_187196_f':'ITEM_STACK','field_187198_h':'BOOLEAN',
+'field_187199_i':'ROTATIONS','field_187200_j':'BLOCK_POS','field_187201_k':'OPTIONAL_BLOCK_POS','field_187202_l':'DIRECTION','field_187203_m':'OPTIONAL_UUID','field_187204_n':'BLOCK_STATE','field_192734_n':'COMPOUND_TAG',
+'func_187226_a':'defineId','func_187214_a':'define','func_187225_a':'get','func_187227_b':'set','func_135052_a':'get','func_82150_aj':'isInvisible',
+'field_72995_K':'isClientSide','field_70159_w':'xd','field_70179_y':'zd','field_70181_x':'yd',
+}
+# regex rewrites applied BEFORE srg replacement: (pattern, replacement)
+FIELD_RX=[
+ (r'\.field_70165_t\b','.getX()'),(r'\.field_70163_u\b','.getY()'),(r'\.field_70161_v\b','.getZ()'),
+ (r'\b(this\.)?field_70165_t\b',r'\1getX()'),
+]
+KEEP_IMPORT=[]
+IMP_EXTRA={'Dist':'net.minecraftforge.api.distmarker','OnlyIn':'net.minecraftforge.api.distmarker','ForgeRegistries':'net.minecraftforge.registries'}
+MOD_OVERRIDE={}
+
+MAN.update({'func_177716_a':'create','func_150898_a':'byBlock','func_111126_e':'getValue','func_186678_a':'scale','func_76125_a':'clamp','func_70296_d':'setChanged',
+ 'field_70133_I':'hurtMarked','field_70143_R':'fallDistance','func_73866_w_':'init','func_73863_a':'render','func_71517_b':'getName','func_71518_a':'getUsage',
+ 'func_184881_a':'execute','func_179984_a':'getDimension'})
+
+MAN.update({'func_176223_P':'defaultBlockState','func_177230_c':'getBlock','func_176203_a':'func_176203_a'})
+
+MAN.update({
+ 'func_179147_l':'enableBlend','func_179084_k':'disableBlend','func_179098_w':'enableTexture','func_179090_x':'disableTexture','func_179140_f':'disableLighting',
+ 'func_179145_e':'enableLighting','func_179129_p':'disableCull','func_179089_o':'enableCull','func_179126_j':'enableDepthTest','func_179097_i':'disableDepthTest',
+ 'func_179132_a':'depthMask','func_179141_d':'enableAlphaTest','func_179118_c':'disableAlphaTest','func_179120_a':'blendFuncSeparate','func_187401_a':'blendFunc',
+ 'func_179131_c':'color4f','func_179109_b':'translatef','func_179114_b':'rotatef','func_179152_a':'scalef','func_179094_E':'pushMatrix','func_179121_F':'popMatrix',
+ 'func_179092_a':'alphaFunc','func_179138_g':'activeTexture','func_179124_c':'color3f','func_181662_b':'vertex','func_187315_a':'uv','func_181666_a':'color','func_181669_b':'color',
+ 'func_181675_d':'endVertex','func_181668_a':'begin','func_78381_a':'end','func_178180_c':'getBuilder','func_73734_a':'fill','func_73731_b':'drawString','func_73732_a':'drawCenteredString',
+ 'func_73864_a':'mouseClicked','func_73869_a':'charTyped','func_147108_a':'setScreen','func_110577_a':'bind','func_78276_b':'draw','func_78256_a':'width','func_78271_c':'split',
+ 'field_146289_q':'font','field_146294_l':'width','field_146295_m':'height','field_146297_k':'minecraft','field_146292_n':'buttons',
+ 'func_184133_a':'playSound','func_73046_m':'getServer','func_184103_al':'getPlayerList','func_181057_v':'getPlayers','field_73010_i':'players','func_175672_r':'getHeightmapPos',
+ 'func_175645_m':'getHeightmapPos','func_74763_f':'getLong','func_74772_a':'putLong','func_70691_i':'heal','func_70604_c':'setLastHurtByMob','func_184589_d':'removeEffect',
+ 'func_176734_d':'getOpposite','func_174811_aO':'getDirection','func_149684_b':'byName','func_76224_d':'isLiquid','func_179120_b':'blendFuncSeparate',
+ 'field_150348_b':'STONE','field_150349_c':'GRASS_BLOCK','field_150346_d':'DIRT','field_150347_e':'COBBLESTONE','field_150344_f':'OAK_PLANKS','field_150357_h':'BEDROCK',
+ 'field_150358_i':'WATER','field_150355_j':'WATER','field_150356_k':'LAVA','field_150353_l':'LAVA','field_150354_m':'SAND','field_150351_n':'GRAVEL','field_150364_r':'OAK_LOG',
+ 'field_150362_t':'OAK_LEAVES','field_150363_s':'ACACIA_LOG','field_150361_u':'ACACIA_LEAVES','field_150329_H':'GRASS','field_150330_I':'DEAD_BUSH','field_150431_aC':'SNOW',
+ 'field_150433_aE':'SNOW_BLOCK','field_150432_aD':'ICE','field_150435_aG':'CLAY','field_150436_aH':'SUGAR_CANE','field_150391_bh':'MYCELIUM','field_150398_cm':'TALL_GRASS',
+ 'field_150451_bX':'REDSTONE_BLOCK','field_189880_di':'BONE_BLOCK','field_150359_w':'GLASS','field_150360_v':'SPONGE','field_150341_Y':'MOSSY_COBBLESTONE',
+ 'field_151578_c':'DIRT','field_151576_e':'STONE','field_151575_d':'WOOD','field_151577_b':'GRASS','field_151585_k':'PLANT','field_151584_j':'LEAVES','field_151582_l':'REPLACEABLE_PLANT',
+ 'field_151595_p':'SAND','field_151592_s':'GLASS','field_151588_w':'ICE','field_151597_y':'TOP_SNOW','field_151596_z':'SNOW','field_151571_B':'CLAY','field_151579_a':'AIR','field_151586_h':'WATER',
+ 'field_151587_i':'LAVA','field_151573_f':'METAL','field_151580_n':'WOOL','field_151569_G':'WEB','field_151570_A':'CACTUS',
+ 'field_76437_t':'WEAKNESS','field_76436_u':'POISON','field_76440_q':'BLINDNESS','field_76431_k':'CONFUSION','field_76419_f':'DIG_SLOWDOWN','field_76424_c':'MOVEMENT_SPEED',
+ 'field_76421_d':'MOVEMENT_SLOWDOWN','field_76433_i':'HARM','field_76432_h':'HEAL','field_76428_l':'HUNGER','field_76426_n':'FIRE_RESISTANCE','field_76441_p':'INVISIBILITY',
+ 'field_76439_r':'NIGHT_VISION','field_82731_v':'WITHER','field_76429_m':'DAMAGE_RESISTANCE','field_76420_g':'DAMAGE_BOOST','field_76422_e':'DIG_SPEED','field_76430_j':'JUMP',
+ 'field_76428_l':'HUNGER','field_76443_y':'SATURATION','field_180152_w':'ABSORPTION','field_76434_w':'HEALTH_BOOST','field_188424_y':'GLOWING','field_188423_x':'LEVITATION',
+ 'field_76438_s':'REGENERATION','field_76427_o':'WATER_BREATHING',
+})
+IMP_EXTRA.update({'RenderSystem':'com.mojang.blaze3d.systems','BackgroundMusicSelector':'net.minecraft.client.audio','ForgeSoundType':'net.minecraftforge.common.util'})
+CLS.update({'GlStateManager':'RenderSystem'})
+FIELD_RX+=[
+ (r'SRPSaveData\.get\(([\w.()]+), \d+\)',r'SRPSaveData.get(\1)'),
+ (r'SRPWorldData\.get\(([\w.()]+), \d+\)',r'SRPWorldData.get(\1)'),
+ (r'\b([A-Za-z_]\w*(?:\.[A-Za-z_]\w*(?:\(\))?)*)\.field_73011_w\.getDimension\(\)',r'SRPSaveData.getDimId(\1)'),
+ (r'\.field_73011_w\.getDimension\(\)','.dimension()'),
+]
+
+MAN.update({'field_185848_a':'WOOD','field_185849_b':'GRAVEL','field_185850_c':'GRASS','field_185851_d':'STONE','field_185852_e':'METAL','field_185853_f':'GLASS','field_185854_g':'WOOL','field_185855_h':'SAND','field_185856_i':'SNOW','field_185857_j':'LADDER'})
+CLS.update({'BlockSlab':'SlabBlock'})
+
+MAN.update({'func_110148_a':'getAttribute','func_111128_a':'setBaseValue','func_70075_an':'isAttackable','func_85031_j':'skipAttackInteraction','func_184230_a':'interact'})

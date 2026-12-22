@@ -1,5 +1,30 @@
 package com.example.scapeandrunparasites;
 
+import com.example.scapeandrunparasites.client.renderer.entity.pure.RenderRond;
+import com.example.scapeandrunparasites.client.renderer.entity.projectile.RenderKirinSlash;
+import com.example.scapeandrunparasites.client.renderer.entity.projectile.RenderHebluLight;
+import com.example.scapeandrunparasites.client.renderer.entity.primitive.RenderZaa;
+import com.example.scapeandrunparasites.client.renderer.entity.primitive.RenderGim;
+import com.example.scapeandrunparasites.client.renderer.entity.misc.RenderOrbVoid;
+import com.example.scapeandrunparasites.client.renderer.entity.misc.RenderOrbBoom;
+import com.example.scapeandrunparasites.client.renderer.entity.misc.RenderMeteor;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeVillager;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeSheep;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeHuman;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeEnderman;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeCow;
+import com.example.scapeandrunparasites.client.renderer.entity.infected.special.RenderSpeBear;
+import com.example.scapeandrunparasites.client.renderer.entity.inborn.RenderViin;
+import com.example.scapeandrunparasites.client.renderer.entity.crude.RenderLeer;
+import com.example.scapeandrunparasites.client.renderer.entity.crude.RenderDone;
+import com.example.scapeandrunparasites.client.renderer.entity.crude.RenderCruxB;
+import com.example.scapeandrunparasites.client.renderer.entity.adapted.RenderZaaAdapted;
+import com.example.scapeandrunparasites.client.renderer.entity.adapted.RenderWymoAdapted;
+import com.example.scapeandrunparasites.client.renderer.entity.adapted.RenderLumAdapted;
+import com.example.scapeandrunparasites.client.renderer.entity.adapted.RenderIkiAdapted;
+import com.example.scapeandrunparasites.client.renderer.entity.adapted.RenderGimAdapted;
+import com.example.scapeandrunparasites.client.renderer.entity.abomination.RenderAboFaces;
+import com.example.scapeandrunparasites.client.SRPProjectile;
 import com.example.scapeandrunparasites.client.renderer.entity.RenderDamage;
 import com.example.scapeandrunparasites.client.renderer.entity.RenderProjectileHomming;
 import com.example.scapeandrunparasites.client.renderer.entity.RenderScent;
@@ -39,6 +64,31 @@ public class SRPClientInit {
         });
 
         // --- Inborn ---
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.VIIN.get(), RenderViin::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ABOBODIES.get(), RenderAboFaces::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.LEER.get(), RenderLeer::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.DONE.get(), RenderDone::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPEVILLAGER.get(), RenderSpeVillager::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPEHUMAN.get(), RenderSpeHuman::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPECOW.get(), RenderSpeCow::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPEENDERMAN.get(), RenderSpeEnderman::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPESHEEP.get(), RenderSpeSheep::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.SPEBEAR.get(), RenderSpeBear::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.LUMADAPTED.get(), RenderLumAdapted::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.WYMOADAPTED.get(), RenderWymoAdapted::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.IKIADAPTED.get(), RenderIkiAdapted::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ZAA.get(), RenderZaa::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ZAAADAPTED.get(), RenderZaaAdapted::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.GIM.get(), RenderGim::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.GIMADAPTED.get(), RenderGimAdapted::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ROND.get(), RenderRond::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.CRUXB.get(), RenderCruxB::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.PROJECTILEHEBLULIGHT.get(), RenderHebluLight::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.PROJECTILEEFFECTS.get(), SRPProjectile::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.PROJECTILEKIRINSLASH.get(), RenderKirinSlash::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ORBVOID.get(), RenderOrbVoid::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ORBBOOM.get(), RenderOrbBoom::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.METEOR.get(), RenderMeteor::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.BUGLIN.get(), RenderLodo::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.RUPTER.get(), RenderMudo::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ATA.get(), RenderAta::new);
@@ -93,7 +143,7 @@ public class SRPClientInit {
         registerEmptyRenderer(SRPEntities.FER_WOLF.get());
 
         // --- Crude & Derived ---
-        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.CRUXA.get(), RenderCrux::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.CRUXA.get(), RenderCruxA::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.HEED.get(), RenderHeed::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.HOST.get(), RenderHost::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.HOST_II.get(), RenderHostII::new);
@@ -179,7 +229,7 @@ public class SRPClientInit {
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ENTITY_BODY.get(), RenderEntityBody::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ENTITY_BODY_MODEL.get(), RenderEntityBodyModel::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ENTITY_REMAIN.get(), RenderRemain::new);
-        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ORB.get(), RenderScaryOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(SRPEntities.ORBSCARY.get(), RenderScaryOrb::new);
 // --- Projectiles ---
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.HOMMING.get(), RenderProjectileHomming::new);
         RenderingRegistry.registerEntityRenderingHandler(SRPEntities.GORE.get(), RenderGore::new);

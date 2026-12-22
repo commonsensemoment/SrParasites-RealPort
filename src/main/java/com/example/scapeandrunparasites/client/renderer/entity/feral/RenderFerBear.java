@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.feral;
 
 import com.example.scapeandrunparasites.client.model.entity.feral.ModelFerBear;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.feral.EntityFerBear;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,12 +9,22 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderFerBear extends MobRenderer<EntityFerBear, ModelFerBear> {
+public class RenderFerBear extends RenderSRP<EntityFerBear> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/ferbear.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderFerBear(EntityRendererManager manager) {
         super(manager, new ModelFerBear(), 0.5F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityFerBear entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURE;
+      }
+   }
 
     @Override
     protected void scale(EntityFerBear entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

@@ -1,13 +1,14 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.ModelInfDragonE;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.EntityInfDragonE;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
-public class RenderInfDragonE extends MobRenderer<EntityInfDragonE, ModelInfDragonE> {
+public class RenderInfDragonE extends RenderSRP<EntityInfDragonE> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/infdragone.png");
 
     public RenderInfDragonE(EntityRendererManager manager) {

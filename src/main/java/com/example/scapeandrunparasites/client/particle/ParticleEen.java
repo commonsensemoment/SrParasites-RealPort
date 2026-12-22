@@ -1,40 +1,38 @@
 package com.example.scapeandrunparasites.client.particle;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleRenderType;
 import net.minecraft.client.particle.SpriteTexturedParticle;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class ParticleEen extends SpriteTexturedParticle {
-    public static final ResourceLocation PARTICLES_TEXTURE = new ResourceLocation("srparasites", "particle/spore");
     private final double coordX;
     private final double coordY;
     private final double coordZ;
 
-    protected ParticleEen(ClientWorld worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn) {
-        super(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
-        this.setSprite(ParticleSpawner.getParticleSprite(PARTICLES_TEXTURE));
-        this.xd = xSpeedIn;
-        this.yd = ySpeedIn;
-        this.zd = zSpeedIn;
-        this.coordX = xCoordIn;
-        this.coordY = yCoordIn;
-        this.coordZ = zCoordIn;
-        this.xo = xCoordIn + xSpeedIn;
-        this.yo = yCoordIn + ySpeedIn;
-        this.zo = zCoordIn + zSpeedIn;
-        this.x = this.xo;
-        this.y = this.yo;
-        this.z = this.zo;
-        float f = this.random.nextFloat() * 0.6F + 0.4F;
-        this.rCol = 0.9F * f;
-        this.gCol = 0.9F * f;
-        this.bCol = f;
-        this.lifetime = (int) (Math.random() * 10.0D) + 30;
-    }
+   protected ParticleEen(World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn) {
+      super(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+      this.setSprite(Minecraft.getInstance().func_147117_R().func_110572_b(RED.toString()));
+      this.xd = xSpeedIn;
+      this.yd = ySpeedIn;
+      this.zd = zSpeedIn;
+      this.coordX = xCoordIn;
+      this.coordY = yCoordIn;
+      this.coordZ = zCoordIn;
+      this.xo = xCoordIn + xSpeedIn;
+      this.yo = yCoordIn + ySpeedIn;
+      this.zo = zCoordIn + zSpeedIn;
+      this.x = this.xo;
+      this.y = this.yo;
+      this.z = this.zo;
+      this.oSize = this.quadSize;
+      this.lifetime = (int)(Math.random() * (double)10.0F) + 30;
+   }
 
     @Override
     public void move(double x, double y, double z) {
@@ -79,4 +77,5 @@ public class ParticleEen extends SpriteTexturedParticle {
     public IParticleRenderType getRenderType() {
         return IParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
+   public static final ResourceLocation RED = new ResourceLocation("srparasites", "particle/spore/spore_red1");
 }

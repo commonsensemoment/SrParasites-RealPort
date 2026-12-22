@@ -7,6 +7,7 @@ import com.example.scapeandrunparasites.entity.monster.primitive.EntityEmana;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.ArrayList;
 import java.util.Collections;
 import net.minecraft.entity.Entity;
@@ -108,10 +109,12 @@ public class EntityProjectileSpineball extends EntitySRPProjectile {
 
             if (!off.isEmpty()) {
                 for (ItemStack part : off) {
+               if ((double)part.getMaxDamage() * SRPConfigSystems.corrNot < (double)(part.getMaxDamage() - part.func_77952_i())) {
                     part.hurtAndBreak((int) ((double) part.getMaxDamage() * percen), target, (p) -> p.broadcastBreakEvent(EquipmentSlotType.CHEST));
                 }
             }
         }
     }
+   }
 }
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "srparasites:block/consumed_pressure_plate_up"
+    },
+    "powered=true": {
+      "model": "srparasites:block/consumed_pressure_plate_down"
+    }
+  }
+}

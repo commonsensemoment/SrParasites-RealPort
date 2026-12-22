@@ -6,10 +6,12 @@ import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import java.util.function.Consumer;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particles.IParticleData;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.potion.EffectInstance;
@@ -20,6 +22,7 @@ import net.minecraft.util.math.EntityRayTraceResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
 
 public class EntityProjectileWebball extends EntitySRPProjectile {
     private byte type;
@@ -48,40 +51,32 @@ public class EntityProjectileWebball extends EntitySRPProjectile {
         return ParticleTypes.POOF;
     }
 
-    @Override
-    protected void onHit(RayTraceResult result) {
-        if (!this.level.isClientSide) {
-            Entity owner = this.getOwner();
-            if (SRPConfigMobs.dorpaWeb) {
-                this.setWebsAround();
-            } else if (result.getType() == RayTraceResult.Type.ENTITY) {
-                Entity hit = ((EntityRayTraceResult) result).getEntity();
-                if (hit instanceof LivingEntity) {
-                    LivingEntity target = (LivingEntity) hit;
-                    if (target instanceof EntityParasiteBase) {
-                        this.remove();
-                        return;
-                    }
-
-                    int i = 3;
-                    if (this.level.getDifficulty() == Difficulty.NORMAL) {
-                        i = 6;
-                    } else if (this.level.getDifficulty() == Difficulty.HARD) {
-                        i = 9;
-                    }
-
-                    DamageSource damagesource = owner == null ? DamageSource.indirectMagic(this, this) : DamageSource.indirectMagic(this, owner);
-                    target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, i * 20, 1));
-                    target.hurt(damagesource, SRPAttributes.DORPA_RANGED_DAMAGE);
-                    if (owner instanceof EntityParasiteBase) {
-                        this.attackEntityAsMobMinimum(target, (EntityParasiteBase) owner);
-                    }
-                }
+   protected void onHit(RayTraceResult result) {
+      if (!this.level.isClientSide) {
+         boolean griefing = ForgeEventFactory.getMobGriefingEvent(this.level, this);
+         Consumer<BlockPos> tryPlaceWeb = (pos) -> {
+            if (griefing && this.level.isEmptyBlock(pos)) {
+               this.level.setBlock(pos, Blocks.COBWEB.defaultBlockState(), 3);
             }
 
-            this.remove();
-        }
-    }
+         };
+         if (result.Type instanceof LivingEntity) {
+            LivingEntity target = (LivingEntity)result.Type;
+            if (target instanceof PlayerEntity && !target.hasEffect(Effects.BLINDNESS) && this.random.nextFloat() < 0.3F) {
+               target.addEffect(new EffectInstance(Effects.BLINDNESS, 60, 0, false, true));
+            }
+
+            BlockPos feet = new BlockPos(target.getX(), Math.floor(target.getBoundingBox().minY), target.getZ());
+            tryPlaceWeb.accept(feet);
+         } else if (result.getType() == Type.BLOCK) {
+            BlockPos placePos = result.getBlockPos().getCollisionShape(result.field_178784_b);
+            tryPlaceWeb.accept(placePos);
+         }
+
+         this.level.broadcastEntityEvent(this, (byte)3);
+         this.remove();
+      }
+   }
 
     @Override
     public void tick() {
@@ -116,5 +111,8 @@ public class EntityProjectileWebball extends EntitySRPProjectile {
             }
         }
     }
+   private static final float WEB_BLIND_CHANCE = 0.3F;
+   private static final int WEB_BLIND_TICKS = 60;
+   private static final int WEB_BLIND_AMPLIFIER = 0;
 }
 

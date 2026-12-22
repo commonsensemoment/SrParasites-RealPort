@@ -5,14 +5,17 @@ import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
 import com.example.scapeandrunparasites.entity.ai.EntityAIGetFollowers;
 import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanMelt;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPFeral;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected;
 import com.example.scapeandrunparasites.entity.monster.crude.EntityLesh;
+import com.example.scapeandrunparasites.entity.monster.feral.EntityFerBear;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -156,6 +159,10 @@ public class EntityInfBear extends EntityPInfected implements EntityCanMelt {
         return this.entityData.get(HEIGH);
     }
 
+   public EntityPFeral getFeral(World world) {
+      return new EntityFerBear(world);
+   }
+
     @Override
     public void setTHeigh(float in) {
         in += this.getTHeigh();
@@ -181,7 +188,7 @@ public class EntityInfBear extends EntityPInfected implements EntityCanMelt {
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.infcowmob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.infcowmob}, 0, false, this.getCustomName());
     }
 
     @Override

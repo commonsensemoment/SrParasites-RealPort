@@ -2,6 +2,8 @@ package com.example.scapeandrunparasites.entity.monster;
 
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -42,6 +44,9 @@ public class EntityWave extends EntityParasiteBase {
    @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
+   }
+
+   public void applyBonuses(SRPSaveData saveData, World world) {
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -113,7 +118,7 @@ public class EntityWave extends EntityParasiteBase {
 
          for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
             if (!(mob instanceof EntityParasiteBase)) {
-               this.attackEntityAsMobMinimum(mob);
+               this.attackEntityAsMobMinimum(mob, this.MiniDamage);
             }
          }
       }
@@ -124,8 +129,7 @@ public class EntityWave extends EntityParasiteBase {
       this.remove();
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       return false;
    }
 
@@ -134,8 +138,7 @@ public class EntityWave extends EntityParasiteBase {
       return false;
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       return false;
    }
 

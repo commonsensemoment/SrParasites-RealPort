@@ -40,7 +40,7 @@ public class WorldGenCustomStructures {
         return y;
     }
 
-    public static void generateInPosition(WorldGenStructure generator, Random random, World world, BlockPos pos, int offset) {
-        generator.generate(world, random, new BlockPos(pos.getX() - offset, pos.getY(), pos.getZ() - offset));
-    }
+   public static void generateInPosition(WorldGenStructure generator, Random random, World world, BlockPos pos, int offsetX, int offsetY, int offsetZ) {
+      generator.generate(world, random, new BlockPos(pos.getX() + offsetX, pos.getY() + offsetY, pos.getZ() + offsetZ));
+   }
 }

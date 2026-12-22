@@ -1,5 +1,7 @@
 package com.example.scapeandrunparasites.init;
 
+import com.example.scapeandrunparasites.potion.EffectDodSmokeTrail;
+import com.example.scapeandrunparasites.potion.PotionDistortedEnlightenment;
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.potion.SRPEffectBase;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
@@ -162,4 +164,12 @@ public class SRPPotions {
 
         return false;
     }
+
+    // --- Added in SRP 1.10.9 ---
+    public static final RegistryObject<Effect> DOD_SMOKE_TRAIL_E = EFFECTS.register("dod_smoke_trail",
+            () -> new EffectDodSmokeTrail());
+    public static final RegistryObject<Effect> THORNSHADE_THORNS_E = EFFECTS.register("thornshade_thorns",
+            () -> new SRPEffectBase("thornshade_thorns", false, 4333438, 1, 0));
+    public static final RegistryObject<Effect> DISTORTED_ENLIGHTENMENT_E = EFFECTS.register("distorted_enlightenment",
+            () -> new PotionDistortedEnlightenment("distorted_enlightenment", true, 8970751, 0, 0));
 }

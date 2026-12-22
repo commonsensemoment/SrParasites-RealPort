@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.ancient;
 
 import com.example.scapeandrunparasites.client.model.entity.projectile.ModelDropPod;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.projectile.EntityDropPod;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,7 +9,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderAncientPod extends MobRenderer<EntityDropPod, ModelDropPod> {
+public class RenderAncientPod extends RenderSRP<EntityDropPod> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/ancientpod.png");
 
     public RenderAncientPod(EntityRendererManager manager) {

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/locs_block_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/locs_block_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/locs_block_slab_double"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "srparasites:block/goth_ladder"
+    },
+    "facing=east": {
+      "model": "srparasites:block/goth_ladder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "srparasites:block/goth_ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "srparasites:block/goth_ladder",
+      "y": 270
+    }
+  }
+}

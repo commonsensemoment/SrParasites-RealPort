@@ -1,14 +1,18 @@
 package com.example.scapeandrunparasites.entity.tile;
 
+import net.minecraftforge.fml.network.PacketDistributor;
+import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.block.BlockParasiteCanister;
 import com.example.scapeandrunparasites.block.BlockParasiteCanisterC;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.network.SRPPacketParticle;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -37,8 +41,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
-import com.example.scapeandrunparasites.SRPMain;
-import com.example.scapeandrunparasites.network.SRPPacketParticle;
 
 public class TileEntityCanister extends LockableLootTileEntity implements ITickableTileEntity {
     private NonNullList<ItemStack> chestContents;
@@ -170,6 +172,70 @@ public class TileEntityCanister extends LockableLootTileEntity implements ITicka
             }
         }
     }
+
+   public void tick() {
+      int i = this.worldPosition.getX();
+      int j = this.worldPosition.getY();
+      int k = this.worldPosition.getZ();
+      ++this.ticksSinceSync;
+      if (!this.level.isClientSide && this.numPlayersUsing != 0 && (this.ticksSinceSync + i + j + k) % 200 == 0) {
+         this.numPlayersUsing = 0;
+
+         for(PlayerEntity entityplayer : this.level.getEntitiesOfClass(PlayerEntity.class, new AxisAlignedBB((double)((float)i - 5.0F), (double)((float)j - 5.0F), (double)((float)k - 5.0F), (double)((float)(i + 1) + 5.0F), (double)((float)(j + 1) + 5.0F), (double)((float)(k + 1) + 5.0F)))) {
+            if (entityplayer.containerMenu instanceof ChestContainer) {
+               IInventory iinventory = ((ChestContainer)entityplayer.containerMenu).getContainer();
+               if (iinventory == this || iinventory instanceof DoubleSidedInventory && ((DoubleSidedInventory)iinventory).contains(this)) {
+                  ++this.numPlayersUsing;
+               }
+            }
+         }
+      }
+
+      if (!this.level.isClientSide && this.ticksSinceSync % 20 == 0 && this.ticksSinceSync > 20 * SRPConfig.cystDelay) {
+         int ccc = 0;
+
+         for(int in = 0; in < this.getContainerSize(); ++in) {
+            if (((IItemHandler)Objects.requireNonNull(this.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, (Direction)null))).getStackInSlot(in).getItem() != Items.AIR) {
+               ItemStack stack = ((IItemHandler)Objects.requireNonNull(this.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, (Direction)null))).getStackInSlot(in);
+               if (!ParasiteEventEntity.checkName(((ResourceLocation)Objects.requireNonNull(stack.getItem().getRegistryName())).toString(), SRPConfig.cystItemBlackList, false)) {
+                  if (stack.isDamageableItem()) {
+                     if (stack.hurt(5, this.level.random, (ServerPlayerEntity)null)) {
+                        stack.shrink(1);
+                        if (SRPConfigSystems.useEvolution) {
+                           SRPSaveData data = SRPSaveData.get(this.level);
+                           data.setTotalKills(SRPSaveData.getDimId(this.level), SRPConfig.cystConsumePoint, true, this.level, true, 43);
+                        }
+                     }
+                  } else {
+                     stack.shrink(1);
+                     if (SRPConfigSystems.useEvolution) {
+                        SRPSaveData data = SRPSaveData.get(this.level);
+                        data.setTotalKills(SRPSaveData.getDimId(this.level), SRPConfig.cystConsumePoint, true, this.level, true, 44);
+                     }
+                  }
+
+                  if (this.level.random.nextBoolean()) {
+                     this.level.playSound((PlayerEntity)null, (double)this.worldPosition.getX(), (double)this.worldPosition.getY(), (double)this.worldPosition.getZ(), SRPSounds.CYST_EATING.get(), SoundCategory.HOSTILE, 0.25F, 1.0F);
+                  }
+
+                  SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)this.worldPosition.getX() + (double)0.5F, (double)this.worldPosition.getY() + 0.7, (double)this.worldPosition.getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+                  return;
+               }
+            } else {
+               ++ccc;
+            }
+         }
+
+         if (ccc == this.getContainerSize()) {
+            if (this.level.getBlockState(this.worldPosition.below()).getBlock() != Blocks.AIR) {
+               this.level.setBlock(this.worldPosition, SRPBlocks.ParasiteCanister.get().defaultBlockState().setValue(BlockParasiteCanister.VARIANT, BlockParasiteCanister.EnumType.CYST));
+            } else {
+               this.level.setBlock(this.worldPosition, Blocks.AIR.defaultBlockState());
+            }
+         }
+      }
+
+   }
 
     public boolean addStack(List<ItemStack> moblist2) {
         IItemHandler handler = this.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, (Direction) null).orElse(null);

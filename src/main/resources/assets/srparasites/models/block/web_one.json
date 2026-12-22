@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "block/cross",
   "textures": {
-    "cross": "srparasites:item/web_one"
+    "cross": "SRParasites:blocks/web_one"
   }
 }

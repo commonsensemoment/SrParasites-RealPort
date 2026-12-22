@@ -13,6 +13,8 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -87,23 +89,23 @@ public class EntityDorpa extends EntityPInfected implements EntityCanShoot {
         return 1.75F;
     }
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        if (this.getSkin() == 1) {
-            boolean flag = super.doHurtTarget(entityIn);
-            if (flag && entityIn instanceof LivingEntity) {
-                ((LivingEntity) entityIn).addEffect(new EffectInstance(Effects.POISON, 40));
-            }
-            return flag;
-        } else {
-            return super.doHurtTarget(entityIn);
-        }
-    }
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      if (this.getSkin() == 1) {
+         boolean flag = super.doHurtTarget(entityIn);
+         if (flag && entityIn instanceof LivingEntity) {
+            ((LivingEntity)entityIn).addEffect(new EffectInstance(Effects.POISON, 40));
+         }
+
+         return flag;
+      } else {
+         return super.doHurtTarget(entityIn);
+      }
+   }
 
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.dorpamob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.dorpamob}, 0, false, this.getCustomName());
     }
 
     @Override

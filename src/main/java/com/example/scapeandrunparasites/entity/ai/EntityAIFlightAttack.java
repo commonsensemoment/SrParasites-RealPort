@@ -36,67 +36,69 @@ public class EntityAIFlightAttack extends Goal {
         this.fromF = floorS;
     }
 
-    @Override
-    public boolean canUse() {
-        return this.parent.getWait() == 0 && this.parent.tickCount % 20 == 0;
-    }
+   public boolean canUse() {
+      return this.parent.getWait() == 0 && this.parent.srpTicks <= 10;
+   }
 
-    @Override
-    public void tick() {
-        if (this.parent.getTarget() != null) {
-            if (this.parent.getTarget() instanceof EntityParasiteBase) {
-                this.parent.setTarget((LivingEntity) null);
-                this.delay = 0;
-                this.parent.setParasiteStatus(0);
-                if (this.parent.getParasiteType() != 61) {
-                    this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), 1.0D);
-                }
-                return;
+   public void tick() {
+      this.parent.reduceIdleChance(2, 1);
+      if (this.parent.getTarget() != null) {
+         if (this.parent.getTarget() instanceof EntityParasiteBase) {
+            this.parent.setTarget((LivingEntity)null);
+            this.delay = 0;
+            this.parent.setParasiteStatus(0);
+            if (this.parent.getParasiteType() != 61) {
+               this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), (double)1.0F);
             }
 
-            if (this.parent.level.getEntity(this.parent.getTarget().getId()) == null) {
-                this.parent.setTarget((LivingEntity) null);
-                this.delay = 0;
-                this.parent.setParasiteStatus(0);
-                if (this.parent.getParasiteType() != 61) {
-                    this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), 1.0D);
-                }
-                return;
+            return;
+         }
+
+         if (this.parent.level.getEntity(this.parent.getTarget().getId()) == null) {
+            this.parent.setTarget((LivingEntity)null);
+            this.delay = 0;
+            this.parent.setParasiteStatus(0);
+            if (this.parent.getParasiteType() != 61) {
+               this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), (double)1.0F);
             }
 
-            LivingEntity target = this.parent.getTarget();
-            if (target instanceof PlayerEntity && !this.canAttackPlayer((PlayerEntity) target)) {
-                this.parent.setTarget((LivingEntity) null);
-                this.delay = 0;
-                this.parent.setParasiteStatus(0);
-            }
+            return;
+         }
 
-            if (!this.parent.canSee(target)) {
-                if (this.xRay) {
-                    if (this.parent.level.random.nextInt(5) == 0) {
-                        ++this.delay;
-                    }
-                } else {
-                    ++this.delay;
-                }
-            } else if (target.distanceToSqr(this.parent) >= this.distance) {
-                ++this.delay;
+         LivingEntity target = this.parent.getTarget();
+         if (target instanceof PlayerEntity && !this.canAttackPlayer((PlayerEntity)target)) {
+            this.parent.setTarget((LivingEntity)null);
+            this.delay = 0;
+            this.parent.setParasiteStatus(0);
+         }
+
+         if (!this.parent.canSee(target)) {
+            if (this.xRay) {
+               if (this.parent.level.random.nextInt(5) == 0) {
+                  ++this.delay;
+               }
             } else {
-                this.delay = 0;
+               ++this.delay;
             }
+         } else if (target.distanceToSqr(this.parent) >= this.distance) {
+            ++this.delay;
+         } else {
+            this.delay = 0;
+         }
 
-            if (this.delay >= 6) {
-                this.parent.setTarget((LivingEntity) null);
-                this.parent.setParasiteStatus(0);
-                this.delay = 0;
-                if (this.parent.getParasiteType() != 61) {
-                    this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), 1.0D);
-                }
+         if (this.delay >= 6) {
+            this.parent.setTarget((LivingEntity)null);
+            this.parent.setParasiteStatus(0);
+            this.delay = 0;
+            if (this.parent.getParasiteType() != 61) {
+               this.parent.getMoveControl().setWantedPosition(this.parent.getX(), this.parent.getY(), this.parent.getZ(), (double)1.0F);
             }
-        } else {
-            this.attackSurr();
-        }
-    }
+         }
+      } else {
+         this.attackSurr();
+      }
+
+   }
 
     protected void attackSurr() {
         BlockPos posi = this.parent.blockPosition();

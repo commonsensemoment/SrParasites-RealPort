@@ -13,6 +13,7 @@ public class RenderBano extends RenderMalleable<EntityBano, ModelBano> {
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/banov.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/banoh.png");
     public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sbano.png");
+   public static final ResourceLocation FROZEN_TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/primitivebolsterfrozen.png");
 
     public RenderBano(EntityRendererManager manager) {
         super(manager, new ModelBano(), 0.5F);

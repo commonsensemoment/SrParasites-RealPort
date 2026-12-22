@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.ModelInfBear;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.EntityInfBear;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,7 +9,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderInfBear extends MobRenderer<EntityInfBear, ModelInfBear> {
+public class RenderInfBear extends RenderSRP<EntityInfBear> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/infbear.png");
 
     public RenderInfBear(EntityRendererManager manager) {

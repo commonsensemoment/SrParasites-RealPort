@@ -13,6 +13,7 @@ public class RenderHull extends RenderMalleable<EntityHull, ModelHull> {
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/hullh.png");
     private float secShadow = 0.8F;
     public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/shull.png");
+   public static final ResourceLocation FROZEN_TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/primitivemanducatorfrozen.png");
 
     public RenderHull(EntityRendererManager manager) {
         super(manager, new ModelHull(), 0.8F);

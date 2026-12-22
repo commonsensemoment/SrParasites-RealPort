@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "srp_assimilated_blossom",
+  "ingredients": [
+    {
+      "item": "srparasites:infestedbush"
+    },
+    {
+      "item": "srparasites:infestedbush"
+    }
+  ],
+  "result": {
+    "item": "srparasites:assimilated_blossom",
+    "count": 1
+  }
+}

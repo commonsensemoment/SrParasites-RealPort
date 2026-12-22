@@ -5,6 +5,7 @@ import com.example.scapeandrunparasites.entity.monster.infected.EntityInfPig;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelInfPig extends ModelSRP<EntityInfPig> {
@@ -333,8 +334,31 @@ public class ModelInfPig extends ModelSRP<EntityInfPig> {
             this.popX2.x = -4.0F + f1 * 16.0F;
             this.popX3.x = -4.0F + f23 * 16.0F;
             this.popX4.x = 4.0F + f3 * 16.0F;
-        } else if (i != 1) {
-            if (i == 2) {
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.0F;
+                 float GD = 2.0F;
+                 this.swingX(this.jointFLL, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointFRL, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointBLL, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointBRL, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.mainbody.xRot = 0.0F;
+             }
+
+             float f22 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
+             this.jointM.xRot = f22;
+             float f1 = MathHelper.cos(ageInTicks * 0.0998F) * 0.0215F;
+             float f23 = MathHelper.cos(ageInTicks * 0.19112F) * 0.0261F;
+             float f3 = MathHelper.cos(ageInTicks * 0.27955F) * 0.0262F;
+             float f4 = MathHelper.cos(ageInTicks * 0.35222F) * 0.0265F;
+             this.popY1.y = 1.0F + f4 * 16.0F;
+             this.popY2.y = 5.0F + f1 * 16.0F;
+             this.popX1.x = -4.0F + f4 * 16.0F;
+             this.popX2.x = -4.0F + f1 * 16.0F;
+             this.popX3.x = -4.0F + f23 * 16.0F;
+             this.popX4.x = 4.0F + f3 * 16.0F;
+         } else if (i == 2) {
                 if (!parasite.getStillAni()) {
                     float GS = 1.4F;
                     float GD = 0.2F;
@@ -382,7 +406,6 @@ public class ModelInfPig extends ModelSRP<EntityInfPig> {
                 this.popX3.x = -4.0F + f2 * 16.0F;
                 this.popX4.x = 4.0F + f3 * 16.0F;
             }
-        }
 
         this.underground(parasite, ageInTicks, this.mainbody);
     }

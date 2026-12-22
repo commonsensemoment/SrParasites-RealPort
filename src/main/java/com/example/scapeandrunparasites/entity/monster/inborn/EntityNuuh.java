@@ -18,6 +18,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -54,33 +55,33 @@ import net.minecraft.world.World;
 public class EntityNuuh extends EntityPMalleable {
     private static final DataParameter<Byte> DATA_FLAGS_ID = EntityDataManager.defineId(EntityNuuh.class, DataSerializers.BYTE);
 
-    public EntityNuuh(EntityType<? extends EntityNuuh> type, World worldIn) {
-        super(type, worldIn);
-        this.borderOrb = -1;
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate<LivingEntity>) null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        }
+   public EntityNuuh(EntityType<? extends EntityNuuh> type, World worldIn) {
+      super(type, worldIn);
+      this.borderOrb = -1;
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate)null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      }
 
-        this.xpReward = SRPAttributes.XP_PURE;
-        this.type = 51;
-        this.foodSteal = SRPConfig.pureFoodSteal;
-        this.pointCap = SRPConfig.purePointCap;
-        this.pointReduction = SRPConfig.purePointRed;
-        this.chanceLearn = SRPConfig.pureChanceLe;
-        this.chanceLearnFire = SRPConfig.pureChanceLeFire;
-        this.DamageTypeCap = SRPConfig.purePointDamCap;
-        this.MiniDamage = SRPConfigMobs.nuuhMinDamage;
-        this.regen = SRPConfig.pureRegen * SRPConfig.globalHealthMultiplier;
-        this.oneMindDeathValue = SRPConfig.pureOneMindDeathV;
-        this.regenEff = 3;
-        this.adaptationCap = 0.95F;
-    }
+      this.xpReward = SRPAttributes.XP_PURE;
+      this.type = 51;
+      this.foodSteal = SRPConfig.pureFoodSteal;
+      this.pointCap = SRPConfig.purePointCap;
+      this.pointReduction = SRPConfig.purePointRed;
+      this.chanceLearn = SRPConfig.pureChanceLe;
+      this.chanceLearnFire = SRPConfig.pureChanceLeFire;
+      this.DamageTypeCap = SRPConfig.purePointDamCap;
+      this.MiniDamage = SRPConfigMobs.nuuhMinDamage;
+      this.regen = SRPConfig.pureRegen * SRPConfig.globalHealthMultiplier;
+      this.oneMindDeathValue = SRPConfig.pureOneMindDeathV;
+      this.regenEff = 3;
+      this.adaptationCap = 0.95F;
+      this.attackSpeedT = 6;
+   }
 
     public EntityNuuh(World worldIn) {
         this(SRPEntities.NUUH.get(), worldIn);
@@ -91,17 +92,36 @@ public class EntityNuuh extends EntityPMalleable {
         return 76;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new EntityAISkill(this, 20, 100, 5, true, 14));
-        this.setskillLeapValues(0.8F, 2.0D, 0);
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12D));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, -1.0D, 6));
-        this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-        this.goalSelector.addGoal(2, new EntityAIEvadeDash(this, 10, 2, 1, 1.0D, 15));
-    }
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      LivingEntity src = source.getEntity() instanceof LivingEntity ? (LivingEntity)source.getEntity() : null;
+      boolean took = super.hurt(source, amount);
+      if (this.level.isClientSide) {
+         return took;
+      } else {
+         if (src instanceof PlayerEntity && this.isAlive()) {
+            PlayerEntity player = (PlayerEntity)src;
+            this.setLastHurtByMob(player);
+            this.setTarget(player);
+         }
+
+         return took;
+      }
+   }
+
+   public void aiStep() {
+      super.aiStep();
+   }
+
+   protected void registerGoals() {
+      this.goalSelector.addGoal(0, new EntityAISkill(this, 20, 100, 5, true, 14));
+      this.setskillLeapValues(0.8F, (double)2.0F, 0);
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
+      this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+      this.goalSelector.addGoal(2, new EntityAIEvadeDash(this, 10, 2, 1, (double)1.0F, 15));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
+   }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return EntityParasiteBase.createDefaultParasiteAttributes()
@@ -113,35 +133,9 @@ public class EntityNuuh extends EntityPMalleable {
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag && entityIn instanceof LivingEntity) {
-            LivingEntity target = (LivingEntity) entityIn;
-            switch (this.getSkin()) {
-                case 5:
-                    SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), target, 100, 0);
-                    break;
-                case 6:
-                    SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), target, 100, 0);
-                    break;
-            }
-
-            target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 40, 3));
-            if ((double) SRPConfigSystems.cothPure > this.random.nextDouble()) {
-                if (!target.hasEffect(SRPPotions.COTH_E.get())) {
-                    if (target.hasEffect(SRPPotions.EPEL_E.get())) {
-                        if (this.random.nextDouble() >= SRPConfigSystems.epelChanceCOTH) {
-                            target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                        }
-                    } else {
-                        target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                    }
-                }
-            }
-        }
-        return flag;
-    }
+   public boolean doHurtTarget(@Nonnull Entity target) {
+      return super.doHurtTarget(target);
+   }
 
     @Override
     public boolean causeFallDamage(float distance, float damageMultiplier) {
@@ -250,18 +244,18 @@ public class EntityNuuh extends EntityPMalleable {
         }
         return floo;
     }
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return SRPSounds.MOBSILENCE.get();
-    }
-    @Override
-    protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-        return SRPSounds.MOBSILENCE.get();
-    }
-    @Override
-    protected SoundEvent getDeathSound() {
-        return SRPSounds.MOBSILENCE.get();
-    }
+
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.NUUH_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return SRPSounds.NUUH_HURT.get();
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.NUUH_DEATH.get();
+   }
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(this.getStepSound(), this.getSoundVolume(), this.getVoicePitch());

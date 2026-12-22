@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.util;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import java.util.ArrayList;
 
 public class SRPAttributes {
    public static long lastTimeD1;
@@ -16,10 +17,11 @@ public class SRPAttributes {
    public static int XP_ANCIENT;
    public static int XP_PURE;
    public static int XP_PREE;
+   public static int XP_DERIVED;
    public static int XP_LiTTLE;
    public static double INFSQUID_HEALTH = (double)15.0F;
    public static double INFSQUID_ARMOR = (double)5.0F;
-   public static double INFSQUID_ATTACK_DAMAGE = (double)11.0F;
+   public static double INFSQUID_ATTACK_DAMAGE = (double)7.0F;
    public static double INFSQUID_KD_RESISTANCE = 0.1;
    public static int INFSQUID_V;
    public static double INFBEAR_HEALTH = (double)40.0F;
@@ -34,6 +36,7 @@ public class SRPAttributes {
    public static float DORPA_RANGED_DAMAGE = 4.0F;
    public static double INFENDERMAN_HEALTH = (double)55.0F;
    public static double INFENDERMAN_ARMOR = (double)5.0F;
+   public static double INFENDERMAN_TP_DIST = (double)8.0F;
    public static double INFENDERMAN_ATTACK_DAMAGE = (double)11.0F;
    public static double INFENDERMAN_KD_RESISTANCE = 0.1;
    public static double INFENDERMAN_HEADHEALTH;
@@ -125,6 +128,7 @@ public class SRPAttributes {
    public static double FERHUMAN_KD_RESISTANCE = 0.3;
    public static double FERENDERMAN_HEALTH = (double)80.0F;
    public static double FERENDERMAN_ARMOR = (double)6.0F;
+   public static double FERENDERMAN_TP_DIST = (double)7.0F;
    public static double FERENDERMAN_ATTACK_DAMAGE = (double)21.0F;
    public static double FERENDERMAN_KD_RESISTANCE = (double)0.5F;
    public static double FERHORSE_HEALTH = (double)37.0F;
@@ -147,17 +151,53 @@ public class SRPAttributes {
    public static double FERWOLF_ARMOR = (double)4.0F;
    public static double FERWOLF_ATTACK_DAMAGE = (double)15.0F;
    public static double FERWOLF_KD_RESISTANCE = 0.4;
+   public static double MARBEAR_HEALTH = (double)38.0F;
+   public static double MARBEAR_ARMOR = (double)8.0F;
+   public static double MARBEAR_ATTACK_DAMAGE = (double)15.0F;
+   public static double MARBEAR_KD_RESISTANCE = 0.8;
+   public static double MARCOW_HEALTH = (double)38.0F;
+   public static double MARCOW_ARMOR = (double)8.0F;
+   public static double MARCOW_ATTACK_DAMAGE = (double)15.0F;
+   public static double MARCOW_KD_RESISTANCE = 0.8;
+   public static double MARHUMAN_HEALTH = (double)24.0F;
+   public static double MARHUMAN_ARMOR = (double)7.0F;
+   public static double MARHUMAN_ATTACK_DAMAGE = (double)15.0F;
+   public static double MARHUMAN_KD_RESISTANCE = 0.3;
+   public static double MARENDERMAN_HEALTH = (double)80.0F;
+   public static double MARENDERMAN_ARMOR = (double)6.0F;
+   public static double MARENDERMAN_ATTACK_DAMAGE = (double)21.0F;
+   public static double MARENDERMAN_KD_RESISTANCE = (double)0.5F;
+   public static double MARHORSE_HEALTH = (double)37.0F;
+   public static double MARHORSE_ARMOR = (double)3.0F;
+   public static double MARHORSE_ATTACK_DAMAGE = (double)16.0F;
+   public static double MARHORSE_KD_RESISTANCE = 0.6;
+   public static double MARPIG_HEALTH = (double)16.0F;
+   public static double MARPIG_ARMOR = (double)8.0F;
+   public static double MARPIG_ATTACK_DAMAGE = (double)13.0F;
+   public static double MARPIG_KD_RESISTANCE = 0.7;
+   public static double MARSHEEP_HEALTH = (double)21.0F;
+   public static double MARSHEEP_ARMOR = (double)5.0F;
+   public static double MARSHEEP_ATTACK_DAMAGE = (double)12.0F;
+   public static double MARSHEEP_KD_RESISTANCE = 0.7;
+   public static double MARVILLAGER_HEALTH = (double)27.0F;
+   public static double MARVILLAGER_ARMOR = (double)8.0F;
+   public static double MARVILLAGER_ATTACK_DAMAGE = (double)17.0F;
+   public static double MARVILLAGER_KD_RESISTANCE = 0.9;
+   public static double MARWOLF_HEALTH = (double)16.0F;
+   public static double MARWOLF_ARMOR = (double)4.0F;
+   public static double MARWOLF_ATTACK_DAMAGE = (double)15.0F;
+   public static double MARWOLF_KD_RESISTANCE = 0.4;
    public static double HIGOLEM_HEALTH = (double)150.0F;
    public static double HIGOLEM_ARMOR = (double)16.0F;
    public static double HIGOLEM_ATTACK_DAMAGE = (double)40.0F;
    public static double HIGOLEM_KD_RESISTANCE = 0.8;
-   public static double HIBLAZE_HEALTH = (double)15.0F;
+   public static double HIBLAZE_HEALTH = (double)30.0F;
    public static double HIBLAZE_ARMOR = (double)5.0F;
-   public static double HIBLAZE_ATTACK_DAMAGE = (double)9.0F;
+   public static double HIBLAZE_ATTACK_DAMAGE = (double)14.0F;
    public static double HIBLAZE_KD_RESISTANCE = 0.1;
-   public static double HISKELETON_HEALTH = (double)15.0F;
-   public static double HISKELETON_ARMOR = (double)5.0F;
-   public static double HISKELETON_ATTACK_DAMAGE = (double)9.0F;
+   public static double HISKELETON_HEALTH = (double)26.0F;
+   public static double HISKELETON_ARMOR = (double)3.0F;
+   public static double HISKELETON_ATTACK_DAMAGE = (double)7.0F;
    public static double HISKELETON_KD_RESISTANCE = 0.1;
    public static double RATHOL_HEALTH = (double)30.0F;
    public static double RATHOL_DAMAGE = (double)25.0F;
@@ -188,6 +228,10 @@ public class SRPAttributes {
    public static double ATA_ARMOR = (double)2.0F;
    public static double ATA_ATTACK_DAMAGE = (double)5.0F;
    public static double ATA_KD_RESISTANCE = 0.6;
+   public static double VIIN_HEALTH = (double)12.0F;
+   public static double VIIN_ARMOR = (double)5.0F;
+   public static double VIIN_ATTACK_DAMAGE = (double)11.0F;
+   public static double VIIN_KD_RESISTANCE = 0.4;
    public static double KOL_HEALTH = (double)10.0F;
    public static double KOL_ARMOR = (double)5.0F;
    public static double KOL_ATTACK_DAMAGE = (double)5.0F;
@@ -223,16 +267,16 @@ public class SRPAttributes {
    public static double DODSIV_HEALTH = (double)250.0F;
    public static double DODSIV_ARMOR = (double)28.0F;
    public static double DODSIV_ATTACK_DAMAGE = (double)22.0F;
-   public static double LEEM_HEALTH = (double)33.0F;
+   public static double LEEM_HEALTH = (double)40.0F;
    public static double LEEM_ARMOR = (double)7.0F;
    public static double LEEM_ATTACK_DAMAGE = (double)3.0F;
-   public static double LEEMSII_HEALTH = (double)70.0F;
+   public static double LEEMSII_HEALTH = (double)80.0F;
    public static double LEEMSII_ARMOR = (double)14.0F;
    public static double LEEMSII_ATTACK_DAMAGE = (double)7.0F;
-   public static double LEEMSIII_HEALTH = (double)130.0F;
+   public static double LEEMSIII_HEALTH = (double)150.0F;
    public static double LEEMSIII_ARMOR = (double)21.0F;
    public static double LEEMSIII_ATTACK_DAMAGE = (double)14.0F;
-   public static double LEEMSIV_HEALTH = (double)250.0F;
+   public static double LEEMSIV_HEALTH = (double)300.0F;
    public static double LEEMSIV_ARMOR = (double)28.0F;
    public static double LEEMSIV_ATTACK_DAMAGE = (double)22.0F;
    public static double NAK_HEALTH = (double)15.0F;
@@ -277,6 +321,10 @@ public class SRPAttributes {
    public static double FLOG_ARMOR = (double)7.0F;
    public static double FLOG_ATTACK_DAMAGE = (double)13.0F;
    public static double FLOG_KD_RESISTANCE = 0.4;
+   public static double ROND_HEALTH = (double)20.0F;
+   public static double ROND_ARMOR = (double)7.0F;
+   public static double ROND_ATTACK_DAMAGE = (double)13.0F;
+   public static double ROND_KD_RESISTANCE = 0.4;
    public static double JINJO_HEALTH = (double)420.0F;
    public static double JINJO_ARMOR = (double)15.5F;
    public static double JINJO_ATTACK_DAMAGE = (double)33.0F;
@@ -335,6 +383,17 @@ public class SRPAttributes {
    public static double INHOOM_ARMOR = (double)0.0F;
    public static double INHOOM_ATTACK_DAMAGE = (double)11.0F;
    public static double INHOOM_KD_RESISTANCE = 0.3;
+   public static double DONE_HEALTH = (double)50.0F;
+   public static double DONE_ARMOR = (double)9.0F;
+   public static double DONE_ATTACK_DAMAGE = (double)15.0F;
+   public static double DONE_KD_RESISTANCE = 0.7;
+   public static double LEER_HEALTH = (double)50.0F;
+   public static double LEER_ARMOR = (double)9.0F;
+   public static double LEER_ATTACK_DAMAGE = (double)15.0F;
+   public static double LEER_KD_RESISTANCE = 0.7;
+   public static double QUAC_HEALTH = (double)50.0F;
+   public static double QUAC_ARMOR = (double)9.0F;
+   public static double QUAC_ATTACK_DAMAGE = (double)15.0F;
    public static double LUM_HEALTH = (double)60.0F;
    public static double LUM_ARMOR = (double)4.0F;
    public static double LUM_ATTACK_DAMAGE = (double)20.0F;
@@ -369,6 +428,22 @@ public class SRPAttributes {
    public static double SHYCO_A_ATTACK_DAMAGE;
    public static double SHYCO_A_KD_RESISTANCE;
    public static double SHYCO_A_I_DAMAGE;
+   public static double GIM_HEALTH = (double)45.0F;
+   public static double GIM_ARMOR = (double)9.0F;
+   public static double GIM_ATTACK_DAMAGE = (double)15.0F;
+   public static double GIM_KD_RESISTANCE = 0.7;
+   public static double GIM_A_HEALTH;
+   public static double GIM_A_ARMOR;
+   public static double GIM_A_ATTACK_DAMAGE;
+   public static double GIM_A_KD_RESISTANCE;
+   public static double ZAA_HEALTH = (double)45.0F;
+   public static double ZAA_ARMOR = (double)9.0F;
+   public static double ZAA_ATTACK_DAMAGE = (double)15.0F;
+   public static double ZAA_KD_RESISTANCE = 0.7;
+   public static double ZAA_A_HEALTH;
+   public static double ZAA_A_ARMOR;
+   public static double ZAA_A_ATTACK_DAMAGE;
+   public static double ZAA_A_KD_RESISTANCE;
    public static double EMANA_HEALTH = (double)30.0F;
    public static double EMANA_ARMOR = (double)3.5F;
    public static double EMANA_KD_RESISTANCE = 0.2;
@@ -433,15 +508,34 @@ public class SRPAttributes {
    public static double TERLA_HEALTH = (double)250.0F;
    public static double TERLA_ARMOR = (double)15.0F;
    public static double TERLA_ATTACK_DAMAGE = (double)20.0F;
-   public static double HEBLU_HEALTH = (double)666.0F;
-   public static double HEBLU_ARMOR = (double)22.0F;
-   public static double HEBLU_ATTACK_DAMAGE = (double)180.0F;
+   public static double HEBLU_HEALTH = (double)525.0F;
+   public static double HEBLU_ARMOR = (double)30.0F;
+   public static double HEBLU_ATTACK_DAMAGE = (double)210.0F;
    public static double HEBLU_KD_RESISTANCE = (double)1.0F;
+   public static double KIRIN_HEALTH = (double)410.0F;
+   public static double KIRIN_ARMOR = (double)30.0F;
+   public static double KIRIN_ATTACK_DAMAGE = (double)155.0F;
+   public static double KIRIN_KD_RESISTANCE = (double)1.0F;
+   public static ArrayList<Byte> EVENTRIGHTCLICKBLOCK = new ArrayList();
+   public static ArrayList<Byte> EVENTXPPICKUP = new ArrayList();
+   public static ArrayList<Byte> EVENTITEMPICKUP = new ArrayList();
+   public static ArrayList<Byte> EVENTHEALING = new ArrayList();
+   public static ArrayList<Byte> EVENTUSEITEM = new ArrayList();
+   public static ArrayList<Byte> EVENTMENUCLOSE = new ArrayList();
+   public static ArrayList<Byte> EVENTPARADEATH = new ArrayList();
+   public static ArrayList<Byte> EVENTPARABLOCKBR = new ArrayList();
+   public static ArrayList<Byte> EVENTPARANEXUSID = new ArrayList();
+   public static ArrayList<Byte> EVENTPARANEXUSIID = new ArrayList();
+   public static ArrayList<Byte> EVENTPARANEXUSIIID = new ArrayList();
+   public static ArrayList<Byte> EVENTPARANEXUSIVD = new ArrayList();
+   public static ArrayList<Byte> EVENTPARAPURIFIER = new ArrayList();
+   public static ArrayList<Byte> EVENTPARANODEC = new ArrayList();
+   public static ArrayList<Byte> EVENTPARACOLONYC = new ArrayList();
 
    public static void reset() {
       INFSQUID_HEALTH = (double)15.0F;
       INFSQUID_ARMOR = (double)5.0F;
-      INFSQUID_ATTACK_DAMAGE = (double)11.0F;
+      INFSQUID_ATTACK_DAMAGE = (double)7.0F;
       INFSQUID_KD_RESISTANCE = 0.1;
       INFBEAR_HEALTH = (double)40.0F;
       INFBEAR_ARMOR = (double)5.0F;
@@ -455,6 +549,7 @@ public class SRPAttributes {
       DORPA_RANGED_DAMAGE = 4.0F;
       INFENDERMAN_HEALTH = (double)55.0F;
       INFENDERMAN_ARMOR = (double)5.0F;
+      INFENDERMAN_TP_DIST = (double)8.0F;
       INFENDERMAN_ATTACK_DAMAGE = (double)11.0F;
       INFENDERMAN_KD_RESISTANCE = 0.1;
       INFENDERMAN_HEADHEALTH = (double)0.0F;
@@ -539,6 +634,7 @@ public class SRPAttributes {
       FERHUMAN_KD_RESISTANCE = 0.3;
       FERENDERMAN_HEALTH = (double)80.0F;
       FERENDERMAN_ARMOR = (double)6.0F;
+      FERENDERMAN_TP_DIST = (double)7.0F;
       FERENDERMAN_ATTACK_DAMAGE = (double)21.0F;
       FERENDERMAN_KD_RESISTANCE = (double)0.5F;
       FERHORSE_HEALTH = (double)37.0F;
@@ -561,10 +657,50 @@ public class SRPAttributes {
       FERWOLF_ARMOR = (double)4.0F;
       FERWOLF_ATTACK_DAMAGE = (double)15.0F;
       FERWOLF_KD_RESISTANCE = 0.4;
+      MARCOW_HEALTH = (double)38.0F;
+      MARCOW_ARMOR = (double)8.0F;
+      MARCOW_ATTACK_DAMAGE = (double)15.0F;
+      MARCOW_KD_RESISTANCE = 0.8;
+      MARHUMAN_HEALTH = (double)24.0F;
+      MARHUMAN_ARMOR = (double)7.0F;
+      MARHUMAN_ATTACK_DAMAGE = (double)15.0F;
+      MARHUMAN_KD_RESISTANCE = 0.3;
+      MARENDERMAN_HEALTH = (double)80.0F;
+      MARENDERMAN_ARMOR = (double)6.0F;
+      MARENDERMAN_ATTACK_DAMAGE = (double)21.0F;
+      MARENDERMAN_KD_RESISTANCE = (double)0.5F;
+      MARHORSE_HEALTH = (double)37.0F;
+      MARHORSE_ARMOR = (double)3.0F;
+      MARHORSE_ATTACK_DAMAGE = (double)16.0F;
+      MARHORSE_KD_RESISTANCE = 0.6;
+      MARPIG_HEALTH = (double)16.0F;
+      MARPIG_ARMOR = (double)8.0F;
+      MARPIG_ATTACK_DAMAGE = (double)13.0F;
+      MARPIG_KD_RESISTANCE = 0.7;
+      MARSHEEP_HEALTH = (double)21.0F;
+      MARSHEEP_ARMOR = (double)5.0F;
+      MARSHEEP_ATTACK_DAMAGE = (double)12.0F;
+      MARSHEEP_KD_RESISTANCE = 0.7;
+      MARVILLAGER_HEALTH = (double)27.0F;
+      MARVILLAGER_ARMOR = (double)8.0F;
+      MARVILLAGER_ATTACK_DAMAGE = (double)17.0F;
+      MARVILLAGER_KD_RESISTANCE = 0.9;
+      MARWOLF_HEALTH = (double)16.0F;
+      MARWOLF_ARMOR = (double)4.0F;
+      MARWOLF_ATTACK_DAMAGE = (double)15.0F;
+      MARWOLF_KD_RESISTANCE = 0.4;
       HIGOLEM_HEALTH = (double)150.0F;
       HIGOLEM_ARMOR = (double)16.0F;
       HIGOLEM_ATTACK_DAMAGE = (double)40.0F;
       HIGOLEM_KD_RESISTANCE = 0.8;
+      HIBLAZE_HEALTH = (double)30.0F;
+      HIBLAZE_ARMOR = (double)5.0F;
+      HIBLAZE_ATTACK_DAMAGE = (double)14.0F;
+      HIBLAZE_KD_RESISTANCE = 0.1;
+      HISKELETON_HEALTH = (double)26.0F;
+      HISKELETON_ARMOR = (double)3.0F;
+      HISKELETON_ATTACK_DAMAGE = (double)7.0F;
+      HISKELETON_KD_RESISTANCE = 0.1;
       RATHOL_HEALTH = (double)30.0F;
       RATHOL_DAMAGE = (double)25.0F;
       RATHOL_ARMOR = (double)5.0F;
@@ -586,6 +722,14 @@ public class SRPAttributes {
       NUUH_ARMOR = (double)10.0F;
       NUUH_ATTACK_DAMAGE = (double)9.0F;
       NUUH_KD_RESISTANCE = 0.6;
+      ATA_HEALTH = (double)5.0F;
+      ATA_ARMOR = (double)2.0F;
+      ATA_ATTACK_DAMAGE = (double)5.0F;
+      ATA_KD_RESISTANCE = 0.6;
+      VIIN_HEALTH = (double)12.0F;
+      VIIN_ARMOR = (double)5.0F;
+      VIIN_ATTACK_DAMAGE = (double)11.0F;
+      VIIN_KD_RESISTANCE = 0.4;
       KOL_HEALTH = (double)10.0F;
       KOL_ARMOR = (double)5.0F;
       KOL_ATTACK_DAMAGE = (double)5.0F;
@@ -614,6 +758,18 @@ public class SRPAttributes {
       DODSIV_HEALTH = (double)250.0F;
       DODSIV_ARMOR = (double)28.0F;
       DODSIV_ATTACK_DAMAGE = (double)22.0F;
+      LEEM_HEALTH = (double)40.0F;
+      LEEM_ARMOR = (double)7.0F;
+      LEEM_ATTACK_DAMAGE = (double)3.0F;
+      LEEMSII_HEALTH = (double)80.0F;
+      LEEMSII_ARMOR = (double)14.0F;
+      LEEMSII_ATTACK_DAMAGE = (double)7.0F;
+      LEEMSIII_HEALTH = (double)150.0F;
+      LEEMSIII_ARMOR = (double)21.0F;
+      LEEMSIII_ATTACK_DAMAGE = (double)14.0F;
+      LEEMSIV_HEALTH = (double)300.0F;
+      LEEMSIV_ARMOR = (double)28.0F;
+      LEEMSIV_ATTACK_DAMAGE = (double)22.0F;
       NAK_HEALTH = (double)15.0F;
       NAK_ARMOR = (double)10.0F;
       NAK_ATTACK_DAMAGE = (double)6.0F;
@@ -714,6 +870,17 @@ public class SRPAttributes {
       INHOOM_ARMOR = (double)0.0F;
       INHOOM_ATTACK_DAMAGE = (double)11.0F;
       INHOOM_KD_RESISTANCE = 0.3;
+      DONE_HEALTH = (double)50.0F;
+      DONE_ARMOR = (double)9.0F;
+      DONE_ATTACK_DAMAGE = (double)15.0F;
+      DONE_KD_RESISTANCE = 0.7;
+      LEER_HEALTH = (double)120.0F;
+      LEER_ARMOR = (double)19.0F;
+      LEER_ATTACK_DAMAGE = (double)30.0F;
+      LEER_KD_RESISTANCE = 0.7;
+      QUAC_HEALTH = (double)77.0F;
+      QUAC_ARMOR = (double)20.0F;
+      QUAC_ATTACK_DAMAGE = (double)22.0F;
       LUM_HEALTH = (double)60.0F;
       LUM_ARMOR = (double)4.0F;
       LUM_ATTACK_DAMAGE = (double)20.0F;
@@ -722,6 +889,22 @@ public class SRPAttributes {
       LUM_A_ARMOR = (double)0.0F;
       LUM_A_ATTACK_DAMAGE = (double)0.0F;
       LUM_A_KD_RESISTANCE = (double)0.0F;
+      IKI_HEALTH = (double)45.0F;
+      IKI_ARMOR = (double)9.0F;
+      IKI_ATTACK_DAMAGE = (double)15.0F;
+      IKI_KD_RESISTANCE = 0.7;
+      IKI_A_HEALTH = (double)0.0F;
+      IKI_A_ARMOR = (double)0.0F;
+      IKI_A_ATTACK_DAMAGE = (double)0.0F;
+      IKI_A_KD_RESISTANCE = (double)0.0F;
+      WYMO_HEALTH = (double)45.0F;
+      WYMO_ARMOR = (double)9.0F;
+      WYMO_ATTACK_DAMAGE = (double)15.0F;
+      WYMO_KD_RESISTANCE = 0.7;
+      WYMO_A_HEALTH = (double)0.0F;
+      WYMO_A_ARMOR = (double)0.0F;
+      WYMO_A_ATTACK_DAMAGE = (double)0.0F;
+      WYMO_A_KD_RESISTANCE = (double)0.0F;
       SHYCO_HEALTH = (double)45.0F;
       SHYCO_ARMOR = (double)9.0F;
       SHYCO_ATTACK_DAMAGE = (double)15.0F;
@@ -732,6 +915,22 @@ public class SRPAttributes {
       SHYCO_A_ATTACK_DAMAGE = (double)0.0F;
       SHYCO_A_KD_RESISTANCE = (double)0.0F;
       SHYCO_A_I_DAMAGE = (double)0.0F;
+      GIM_HEALTH = (double)45.0F;
+      GIM_ARMOR = (double)9.0F;
+      GIM_ATTACK_DAMAGE = (double)15.0F;
+      GIM_KD_RESISTANCE = 0.7;
+      GIM_A_HEALTH = (double)0.0F;
+      GIM_A_ARMOR = (double)0.0F;
+      GIM_A_ATTACK_DAMAGE = (double)0.0F;
+      GIM_A_KD_RESISTANCE = (double)0.0F;
+      ZAA_HEALTH = (double)45.0F;
+      ZAA_ARMOR = (double)9.0F;
+      ZAA_ATTACK_DAMAGE = (double)15.0F;
+      ZAA_KD_RESISTANCE = 0.7;
+      ZAA_A_HEALTH = (double)0.0F;
+      ZAA_A_ARMOR = (double)0.0F;
+      ZAA_A_ATTACK_DAMAGE = (double)0.0F;
+      ZAA_A_KD_RESISTANCE = (double)0.0F;
       EMANA_HEALTH = (double)30.0F;
       EMANA_ARMOR = (double)3.5F;
       EMANA_KD_RESISTANCE = 0.2;
@@ -796,10 +995,14 @@ public class SRPAttributes {
       TERLA_HEALTH = (double)250.0F;
       TERLA_ARMOR = (double)15.0F;
       TERLA_ATTACK_DAMAGE = (double)20.0F;
-      HEBLU_HEALTH = (double)666.0F;
-      HEBLU_ARMOR = (double)22.0F;
-      HEBLU_ATTACK_DAMAGE = (double)180.0F;
+      HEBLU_HEALTH = (double)525.0F;
+      HEBLU_ARMOR = (double)30.0F;
+      HEBLU_ATTACK_DAMAGE = (double)210.0F;
       HEBLU_KD_RESISTANCE = (double)1.0F;
+      KIRIN_HEALTH = (double)410.0F;
+      KIRIN_ARMOR = (double)30.0F;
+      KIRIN_ATTACK_DAMAGE = (double)155.0F;
+      KIRIN_KD_RESISTANCE = (double)1.0F;
    }
 
    public static void init() {
@@ -812,6 +1015,7 @@ public class SRPAttributes {
       rsBlockI = SRPConfigSystems.rsBlockI;
       XP_INFECTED = SRPConfig.infectedXPValue;
       XP_FERAL = SRPConfig.feralXPValue;
+      XP_HIJACKED = SRPConfig.hijackedXPValue;
       XP_PRIMITIVE = SRPConfig.primitiveXPValue;
       XP_ADAPTED = SRPConfig.adaptedXPValue;
       XP_ANCIENT = SRPConfig.ancientXPValue;
@@ -877,6 +1081,7 @@ public class SRPAttributes {
       INFHUMAN_HEADCHANCE = (double)SRPConfigMobs.infhumanheadchance;
       INFENDERMAN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.infendermanHealthMultiplier);
       INFENDERMAN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.infendermanArmorMultiplier);
+      INFENDERMAN_TP_DIST = (double)SRPConfigMobs.infendermanTeleDist;
       INFENDERMAN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.infendermanDamageMultiplier);
       INFENDERMAN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.infendermanKDResistanceMultiplier);
       INFENDERMAN_HEADHEALTH = INFENDERMAN_HEALTH * (double)SRPConfigMobs.infendermanHealthHead;
@@ -948,6 +1153,7 @@ public class SRPAttributes {
       FERHUMAN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ferhumanKDResistanceMultiplier);
       FERENDERMAN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.ferendermanHealthMultiplier);
       FERENDERMAN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.ferendermanArmorMultiplier);
+      FERENDERMAN_TP_DIST = (double)SRPConfigMobs.ferendermanTeleDist;
       FERENDERMAN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.ferendermanDamageMultiplier);
       FERENDERMAN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ferendermanKDResistanceMultiplier);
       FERHORSE_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.ferhorseHealthMultiplier);
@@ -970,6 +1176,50 @@ public class SRPAttributes {
       FERWOLF_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.ferwolfArmorMultiplier);
       FERWOLF_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.ferwolfDamageMultiplier);
       FERWOLF_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ferwolfKDResistanceMultiplier);
+      MARCOW_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marcowHealthMultiplier);
+      MARCOW_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marcowArmorMultiplier);
+      MARCOW_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marcowDamageMultiplier);
+      MARCOW_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marcowKDResistanceMultiplier);
+      MARHUMAN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marhumanHealthMultiplier);
+      MARHUMAN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marhumanArmorMultiplier);
+      MARHUMAN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marhumanDamageMultiplier);
+      MARHUMAN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marhumanKDResistanceMultiplier);
+      MARENDERMAN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marendermanHealthMultiplier);
+      MARENDERMAN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marendermanArmorMultiplier);
+      MARENDERMAN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marendermanDamageMultiplier);
+      MARENDERMAN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marendermanKDResistanceMultiplier);
+      MARHORSE_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marhorseHealthMultiplier);
+      MARHORSE_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marhorseArmorMultiplier);
+      MARHORSE_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marhorseDamageMultiplier);
+      MARHORSE_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marhorseKDResistanceMultiplier);
+      MARPIG_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marpigHealthMultiplier);
+      MARPIG_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marpigArmorMultiplier);
+      MARPIG_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marpigDamageMultiplier);
+      MARPIG_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marpigKDResistanceMultiplier);
+      MARSHEEP_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marsheepHealthMultiplier);
+      MARSHEEP_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marsheepArmorMultiplier);
+      MARSHEEP_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marsheepDamageMultiplier);
+      MARSHEEP_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marsheepKDResistanceMultiplier);
+      MARVILLAGER_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marvillagerHealthMultiplier);
+      MARVILLAGER_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marvillagerArmorMultiplier);
+      MARVILLAGER_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marvillagerDamageMultiplier);
+      MARVILLAGER_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marvillagerKDResistanceMultiplier);
+      MARWOLF_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.marwolfHealthMultiplier);
+      MARWOLF_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.marwolfArmorMultiplier);
+      MARWOLF_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.marwolfDamageMultiplier);
+      MARWOLF_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.marwolfKDResistanceMultiplier);
+      HIGOLEM_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.higolemHealthMultiplier);
+      HIGOLEM_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.higolemArmorMultiplier);
+      HIGOLEM_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.higolemDamageMultiplier);
+      HIGOLEM_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.higolemKDResistanceMultiplier);
+      HIBLAZE_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.hiblazeHealthMultiplier);
+      HIBLAZE_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.hiblazeArmorMultiplier);
+      HIBLAZE_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.hiblazeDamageMultiplier);
+      HIBLAZE_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.hiblazeKDResistanceMultiplier);
+      HISKELETON_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.hiskeletonHealthMultiplier);
+      HISKELETON_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.hiskeletonArmorMultiplier);
+      HISKELETON_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.hiskeletonDamageMultiplier);
+      HISKELETON_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.hiskeletonKDResistanceMultiplier);
       HEED_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.heedHealthMultiplier);
       HEED_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.heedArmorMultiplier);
       HEED_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.heedDamageMultiplier);
@@ -1000,6 +1250,17 @@ public class SRPAttributes {
       INHOOM_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.inhooMArmorMultiplier);
       INHOOM_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.inhooMDamageMultiplier);
       INHOOM_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.inhooMKDResistanceMultiplier);
+      DONE_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.doneHealthMultiplier);
+      DONE_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.doneArmorMultiplier);
+      DONE_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.doneDamageMultiplier);
+      DONE_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.doneKDResistanceMultiplier);
+      LEER_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.leerHealthMultiplier);
+      LEER_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.leerArmorMultiplier);
+      LEER_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.leerDamageMultiplier);
+      LEER_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.leerKDResistanceMultiplier);
+      QUAC_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.quacHealthMultiplier);
+      QUAC_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.quacArmorMultiplier);
+      QUAC_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.quacDamageMultiplier);
       RATHOL_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.ratholHealthMultiplier);
       RATHOL_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.ratholDamageMultiplier);
       RATHOL_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.ratholArmorMultiplier);
@@ -1023,6 +1284,14 @@ public class SRPAttributes {
       NUUH_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.nuuhArmorMultiplier);
       NUUH_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.nuuhDamageMultiplier);
       NUUH_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.nuuhKDResistanceMultiplier);
+      ATA_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.ataHealthMultiplier);
+      ATA_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.ataArmorMultiplier);
+      ATA_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.ataDamageMultiplier);
+      ATA_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ataKDResistanceMultiplier);
+      VIIN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.viinHealthMultiplier);
+      VIIN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.viinArmorMultiplier);
+      VIIN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.viinDamageMultiplier);
+      VIIN_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.viinKDResistanceMultiplier);
       VENKROL_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.venkrolHealthMultiplier);
       VENKROL_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.venkrolArmorMultiplier);
       VENKROL_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.venkrolDamageMultiplier);
@@ -1114,6 +1383,18 @@ public class SRPAttributes {
       DODSIV_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.dodsivHealthMultiplier);
       DODSIV_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.dodsivArmorMultiplier);
       DODSIV_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.dodsivDamageMultiplier);
+      LEEM_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.leemHealthMultiplier);
+      LEEM_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.leemArmorMultiplier);
+      LEEM_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.leemDamageMultiplier);
+      LEEMSII_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.leemsiiHealthMultiplier);
+      LEEMSII_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.leemsiiArmorMultiplier);
+      LEEMSII_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.leemsiiDamageMultiplier);
+      LEEMSIII_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.leemsiiiHealthMultiplier);
+      LEEMSIII_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.leemsiiiArmorMultiplier);
+      LEEMSIII_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.leemsiiiDamageMultiplier);
+      LEEMSIV_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.leemsivHealthMultiplier);
+      LEEMSIV_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.leemsivArmorMultiplier);
+      LEEMSIV_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.leemsivDamageMultiplier);
       ANGED_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.angedHealthMultiplier);
       ANGED_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.angedArmorMultiplier);
       ANGED_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.angedDamageMultiplier);
@@ -1188,6 +1469,22 @@ public class SRPAttributes {
       LUM_A_ARMOR = (double)(SRPConfigMobs.lumadaptedarmor * SRPConfig.globalArmorMultiplier * SRPConfigMobs.lumArmorMultiplier);
       LUM_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.lumadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.lumDamageMultiplier);
       LUM_A_KD_RESISTANCE = (double)(SRPConfigMobs.lumadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.lumKDResistanceMultiplier);
+      IKI_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.ikiHealthMultiplier);
+      IKI_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.ikiArmorMultiplier);
+      IKI_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.ikiDamageMultiplier);
+      IKI_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ikiKDResistanceMultiplier);
+      IKI_A_HEALTH = (double)(SRPConfigMobs.ikiadaptedhealth * SRPConfig.globalHealthMultiplier * SRPConfigMobs.ikiHealthMultiplier);
+      IKI_A_ARMOR = (double)(SRPConfigMobs.ikiadaptedarmor * SRPConfig.globalArmorMultiplier * SRPConfigMobs.ikiArmorMultiplier);
+      IKI_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.ikiadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.ikiDamageMultiplier);
+      IKI_A_KD_RESISTANCE = (double)(SRPConfigMobs.ikiadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.ikiKDResistanceMultiplier);
+      WYMO_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.wymoHealthMultiplier);
+      WYMO_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.wymoArmorMultiplier);
+      WYMO_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.wymoDamageMultiplier);
+      WYMO_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.wymoKDResistanceMultiplier);
+      WYMO_A_HEALTH = (double)(SRPConfigMobs.wymoadaptedhealth * SRPConfig.globalHealthMultiplier * SRPConfigMobs.wymoHealthMultiplier);
+      WYMO_A_ARMOR = (double)(SRPConfigMobs.wymoadaptedarmor * SRPConfig.globalArmorMultiplier * SRPConfigMobs.wymoArmorMultiplier);
+      WYMO_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.wymoadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.wymoDamageMultiplier);
+      WYMO_A_KD_RESISTANCE = (double)(SRPConfigMobs.wymoadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.wymoKDResistanceMultiplier);
       SHYCO_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.shycoHealthMultiplier);
       SHYCO_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.shycoArmorMultiplier);
       SHYCO_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.shycoDamageMultiplier);
@@ -1198,6 +1495,22 @@ public class SRPAttributes {
       SHYCO_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.shycoadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.shycoDamageMultiplier);
       SHYCO_A_KD_RESISTANCE = (double)(SRPConfigMobs.shycoadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.shycoKDResistanceMultiplier);
       SHYCO_A_I_DAMAGE = SRPConfigMobs.shycoadapteddamageincrease;
+      GIM_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.gimHealthMultiplier);
+      GIM_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.gimArmorMultiplier);
+      GIM_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.gimDamageMultiplier);
+      GIM_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.gimKDResistanceMultiplier);
+      GIM_A_HEALTH = (double)(SRPConfigMobs.gimadaptedhealth * SRPConfig.globalHealthMultiplier * SRPConfigMobs.gimHealthMultiplier);
+      GIM_A_ARMOR = (double)(SRPConfigMobs.gimadaptedarmor * SRPConfig.globalArmorMultiplier * SRPConfigMobs.gimArmorMultiplier);
+      GIM_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.gimadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.gimDamageMultiplier);
+      GIM_A_KD_RESISTANCE = (double)(SRPConfigMobs.gimadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.gimKDResistanceMultiplier);
+      ZAA_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.zaaHealthMultiplier);
+      ZAA_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.zaaArmorMultiplier);
+      ZAA_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.zaaDamageMultiplier);
+      ZAA_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.zaaKDResistanceMultiplier);
+      ZAA_A_HEALTH = (double)(SRPConfigMobs.zaaadaptedhealth * SRPConfig.globalHealthMultiplier * SRPConfigMobs.zaaHealthMultiplier);
+      ZAA_A_ARMOR = (double)(SRPConfigMobs.zaaadaptedarmor * SRPConfig.globalArmorMultiplier * SRPConfigMobs.zaaArmorMultiplier);
+      ZAA_A_ATTACK_DAMAGE = (double)(SRPConfigMobs.zaaadapteddamage * SRPConfig.globalDamageMultiplier * SRPConfigMobs.zaaDamageMultiplier);
+      ZAA_A_KD_RESISTANCE = (double)(SRPConfigMobs.zaaadaptedkdresistance * SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.zaaKDResistanceMultiplier);
       EMANA_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.emanaHealthMultiplier);
       EMANA_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.emanaArmorMultiplier);
       EMANA_KD_RESISTANCE *= (double)(SRPConfig.globalKDResistanceMultiplier * SRPConfigMobs.emanaKDResistanceMultiplier);
@@ -1268,5 +1581,100 @@ public class SRPAttributes {
       HEBLU_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.hebluArmorMultiplier);
       HEBLU_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.hebluDamageMultiplier);
       HEBLU_KD_RESISTANCE = (double)1.0F;
+      KIRIN_HEALTH *= (double)(SRPConfig.globalHealthMultiplier * SRPConfigMobs.kirinHealthMultiplier);
+      KIRIN_ARMOR *= (double)(SRPConfig.globalArmorMultiplier * SRPConfigMobs.kirinArmorMultiplier);
+      KIRIN_ATTACK_DAMAGE *= (double)(SRPConfig.globalDamageMultiplier * SRPConfigMobs.kirinDamageMultiplier);
+      KIRIN_KD_RESISTANCE = (double)1.0F;
+      addDislosEvents(SRPConfigSystems.disloCOTHIgnoreAmpEH, 0);
+      addDislosEvents(SRPConfigSystems.disloCOTHTiersEH, 1);
+      addDislosEvents(SRPConfigSystems.disloSummonByDeathEH, 2);
+      addDislosEvents(SRPConfigSystems.disloPotiEffEH, 3);
+      addDislosEvents(SRPConfigSystems.dislostatsEH, 4);
+      addDislosEvents(SRPConfigSystems.disloDeathRaidEH, 5);
+      addDislosEvents(SRPConfigSystems.disloItemDuraEH, 6);
+      addDislosEvents(SRPConfigSystems.disloHealingDeathEH, 7);
+      addDislosEvents(SRPConfigSystems.disloDamageDeathEH, 8);
+      addDislosEvents(SRPConfigSystems.disloFoodDeathEH, 9);
+      addDislosEvents(SRPConfigSystems.disloDeathHighVerionsEH, 10);
+      addDislosEvents(SRPConfigSystems.disloParasiteNoPotionEH, 11);
+      addDislosEvents(SRPConfigSystems.disloHealthDrainingEH, 12);
+      addDislosEvents(SRPConfigSystems.disloFoodDrainingEH, 13);
+      addDislosEvents(SRPConfigSystems.disloNextPhaseLEH, 14);
+      addDislosEvents(SRPConfigSystems.disloGrowlNoiseEH, 15);
+      addDislosEvents(SRPConfigSystems.disloWalkNoiseEH, 16);
+      addDislosEvents(SRPConfigSystems.disloShieldFoodEH, 17);
+      addDislosEvents(SRPConfigSystems.disloLootXpCancEH, 18);
+      addDislosEvents(SRPConfigSystems.disloKillcountIncEH, 19);
+      addDislosEvents(SRPConfigSystems.disloGiveBodiesEH, 20);
+      addDislosEvents(SRPConfigSystems.disloPhasePobyteEH, 21);
+      addDislosEvents(SRPConfigSystems.disloNodeColoNoLimitEH, 22);
+      addDislosEvents(SRPConfigSystems.disloColonyNoLimitEH, 23);
+      addDislosEvents(SRPConfigSystems.disloNexusGrowthEH, 24);
+      addDislosEvents(SRPConfigSystems.disloParasiteBlockEH, 25);
+   }
+
+   private static void addDislosEvents(byte[] list, int disloId) {
+      for(int i = 0; i < list.length; ++i) {
+         if (list[i] == 0) {
+            EVENTRIGHTCLICKBLOCK.add((byte)disloId);
+         }
+
+         if (list[i] == 1) {
+            EVENTXPPICKUP.add((byte)disloId);
+         }
+
+         if (list[i] == 2) {
+            EVENTITEMPICKUP.add((byte)disloId);
+         }
+
+         if (list[i] == 3) {
+            EVENTHEALING.add((byte)disloId);
+         }
+
+         if (list[i] == 4) {
+            EVENTUSEITEM.add((byte)disloId);
+         }
+
+         if (list[i] == 5) {
+            EVENTMENUCLOSE.add((byte)disloId);
+         }
+
+         if (list[i] == 10) {
+            EVENTPARADEATH.add((byte)disloId);
+         }
+
+         if (list[i] == 11) {
+            EVENTPARABLOCKBR.add((byte)disloId);
+         }
+
+         if (list[i] == 12) {
+            EVENTPARANEXUSID.add((byte)disloId);
+         }
+
+         if (list[i] == 13) {
+            EVENTPARANEXUSIID.add((byte)disloId);
+         }
+
+         if (list[i] == 14) {
+            EVENTPARANEXUSIIID.add((byte)disloId);
+         }
+
+         if (list[i] == 15) {
+            EVENTPARANEXUSIVD.add((byte)disloId);
+         }
+
+         if (list[i] == 16) {
+            EVENTPARAPURIFIER.add((byte)disloId);
+         }
+
+         if (list[i] == 17) {
+            EVENTPARANODEC.add((byte)disloId);
+         }
+
+         if (list[i] == 18) {
+            EVENTPARACOLONYC.add((byte)disloId);
+         }
+      }
+
    }
 }

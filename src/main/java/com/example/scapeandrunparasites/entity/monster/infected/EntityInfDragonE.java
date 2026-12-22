@@ -21,6 +21,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import java.util.EnumSet;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -81,24 +82,25 @@ public class EntityInfDragonE extends EntityPInfected implements EntityCutomAtta
     private double tttH;
     private double tttHH;
 
-    public EntityInfDragonE(EntityType<? extends EntityInfDragonE> type, World worldIn) {
-        super(type, worldIn);
-        this.bossEvent = (ServerBossInfo) (new ServerBossInfo(this.getDisplayName(), BossInfo.Color.RED, BossInfo.Overlay.PROGRESS)).setDarkenScreen(false);
-        this.maxUpStep = 1.0F;
-        this.canModRender = 0;
-        this.type = 14;
-        this.killcount = -10.0D;
-        this.goalSelector.removeGoal(this.folow);
-        this.flying = 0;
-        this.skillFlame = false;
-        this.leftTendril = new EntityBody(this, 2.6F, 2.5F, 1.0F, 3.1F, 2.8F, 1, 1, true);
-        this.rightTendril = new EntityBody(this, 2.6F, 2.5F, 1.0F, 3.1F, 2.8F, -1, 2, true);
-        this.head = new EntityBody(this, 2.2F, 2.2F, 1.0F, 4.0F, 2.0F, -1, 3, false, 0.2F);
-        this.leftTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-        this.rightTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-        this.headlHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-        this.noCulling = true;
-    }
+   public EntityInfDragonE(EntityType<? extends EntityInfDragonE> type, World worldIn) {
+      super(type, worldIn);
+      this.bossInfo = (ServerBossInfo)(new ServerBossInfo(this.getDisplayName(), Color.RED, Overlay.PROGRESS)).setDarkenScreen(false);
+      this.maxUpStep = 1.0F;
+      this.canModRender = 0;
+      this.type = 14;
+      this.killcount = (double)-10.0F;
+      this.goalSelector.removeGoal(this.folow);
+      this.flying = 0;
+      this.skillFlame = false;
+      this.leftTendril = new EntityBody(this, 2.6F, 2.5F, 1.0F, 3.1F, 2.8F, 1, 1, true);
+      this.rightTendril = new EntityBody(this, 2.6F, 2.5F, 1.0F, 3.1F, 2.8F, -1, 2, true);
+      this.head = new EntityBody(this, 2.2F, 2.2F, 1.0F, 4.0F, 2.0F, -1, 3, false, 0.2F);
+      this.leftTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.rightTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.headlHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.noCulling = true;
+      this.moveControl = new AIMoveControl(this);
+   }
 
     public EntityInfDragonE(World worldIn) {
         this(SRPEntities.INF_DRAGONE.get(), worldIn);
@@ -135,53 +137,55 @@ public class EntityInfDragonE extends EntityPInfected implements EntityCutomAtta
                 .add(Attributes.FOLLOW_RANGE, 64.0D);
     }
 
-    @Override
-    public void aiStep() {
-        if (!this.isNoAi()) {
-            super.aiStep();
-            this.killcount = -10.0D;
-            if (this.headlHealth > 0.0F) {
-                this.head.tick();
-            }
-            if (this.leftTendrilHealth > 0.0F) {
-                this.leftTendril.tick();
-            }
-            if (this.rightTendrilHealth > 0.0F) {
-                this.rightTendril.tick();
+   public void aiStep() {
+      if (!this.isNoAi()) {
+         super.aiStep();
+         this.killcount = (double)-10.0F;
+         if (this.headlHealth > 0.0F) {
+            this.head.tick();
+         }
+
+         if (this.leftTendrilHealth > 0.0F) {
+            this.leftTendril.tick();
+         }
+
+         if (this.rightTendrilHealth > 0.0F) {
+            this.rightTendril.tick();
+         }
+
+         if (!this.level.isClientSide && this.srpTicks == 10) {
+            if ((this.level.getBlockState(this.blockPosition().below(1)).getBlock() != Blocks.AIR || this.level.getBlockState(this.blockPosition().below(2)).getBlock() != Blocks.AIR) && this.getFlyingState() && this.random.nextInt(3) == 0) {
+               this.yd = (double)0.5F;
             }
 
-            if (!this.level.isClientSide && this.srpTicks == 10) {
-                if ((this.level.getBlockState(this.blockPosition().below(1)).getBlock() != Blocks.AIR || this.level.getBlockState(this.blockPosition().below(2)).getBlock() != Blocks.AIR) && this.getFlyingState() && this.getTarget() != null) {
-                    this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 2.5D, 0.0D));
-                }
+            if (this.random.nextInt(9) == 0 && !this.getFlyingState()) {
+               this.changeStateTo(true);
+               return;
+            }
+         }
 
-                if (this.random.nextInt(9) == 0 && !this.getFlyingState()) {
-                    this.changeStateTo(true);
-                    return;
-                }
+         if (this.flying >= 1) {
+            ++this.flying;
+         }
+
+         if (this.getFlyingState()) {
+            this.aaa += 0.08F;
+            this.sss += 0.782F;
+            if (this.sss >= 24.0F) {
+               this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 5.0F, 0.8F + this.random.nextFloat() * 0.3F);
+               this.sss = 0.0F;
             }
 
-            if (this.flying >= 1) {
-                ++this.flying;
+            if (this.onGround && !this.level.isClientSide && this.flying > 40) {
+               this.changeStateTo(false);
             }
+         } else {
+            this.aaa = 0.08F;
+            this.sss = 0.0F;
+         }
 
-            if (this.getFlyingState()) {
-                this.aaa += 0.08F;
-                this.sss += 0.782F;
-                if (this.sss >= 24.0F) {
-                    this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 5.0F, 0.8F + this.random.nextFloat() * 0.3F);
-                    this.sss = 0.0F;
-                }
-
-                if (this.onGround && !this.level.isClientSide && this.flying > 40) {
-                    this.changeStateTo(false);
-                }
-            } else {
-                this.aaa = 0.08F;
-                this.sss = 0.0F;
-            }
-        }
-    }
+      }
+   }
 
     @Override
     public void tick() {
@@ -216,7 +220,7 @@ public class EntityInfDragonE extends EntityPInfected implements EntityCutomAtta
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
         boolean flag = super.hurt(source, amount);
         if (flag) {
             if (source.getEntity() instanceof ServerPlayerEntity) {
@@ -306,39 +310,42 @@ public class EntityInfDragonE extends EntityPInfected implements EntityCutomAtta
     public boolean causeFallDamage(float distance, float damageMultiplier) {
         return false;
     }
-    public void changeStateTo(boolean fly) {
-        if (1 > this.limit) {
-            if (fly) {
-                if (!this.getFlyingState()) {
-                    if (0.0F >= this.leftTendrilHealth || 0.0F >= this.rightTendrilHealth) {
-                        return;
-                    }
-                    this.moveControl = new AIMoveControl(this);
-                    this.setParasiteStatus(3);
-                    this.entityData.set(FLYING, true);
-                    this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 1.0D, 0.0D));
-                    this.aaa += 0.08F;
-                    this.flying = 1;
-                    this.sss = 19.85F;
-                }
-            } else if (this.getFlyingState()) {
-                this.moveControl = new MovementController(this);
-                this.setParasiteStatus(0);
-                this.entityData.set(FLYING, false);
-                this.flying = 0;
-                this.aaa = 0.0F;
-                this.sss = 0.0F;
+
+   public void changeStateTo(boolean fly) {
+      if (this.limit < 1) {
+         if (fly) {
+            if (!this.getFlyingState()) {
+               if (this.leftTendrilHealth <= 0.0F || this.rightTendrilHealth <= 0.0F) {
+                  return;
+               }
+
+               this.moveControl = new AIMoveControl(this);
+               this.setParasiteStatus(3);
+               this.entityData.set(FLYING, true);
+               this.yd = (double)0.5F;
+               this.aaa += 0.08F;
+               this.flying = 1;
+               this.sss = 19.85F;
             }
-        }
-    }
+         } else if (this.getFlyingState()) {
+            this.moveControl = new MovementController(this);
+            this.setParasiteStatus(0);
+            this.entityData.set(FLYING, false);
+            this.flying = 0;
+            this.aaa = 0.0F;
+            this.sss = 0.0F;
+         }
+
+      }
+   }
     @Override
     protected float getStandingEyeHeight(Pose poseIn, net.minecraft.entity.EntitySize sizeIn) {
         return 1.75F;
     }
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        return super.doHurtTarget(entityIn);
-    }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      return super.doHurtTarget(entityIn);
+   }
     @Override
     public boolean attackEntityAsMobAOE(Entity entityIn) {
         return this.doHurtTarget(entityIn);
@@ -432,13 +439,13 @@ public class EntityInfDragonE extends EntityPInfected implements EntityCutomAtta
         super.move(type, pos);
         this.checkInsideBlocks();
     }
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(VEX_FLAGS, (byte) 0);
-        this.entityData.define(FLYING, false);
-        this.entityData.define(ATTACKING, false);
-    }
+
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(VEX_FLAGS, (byte)0);
+      this.entityData.define(FLYING, true);
+      this.entityData.define(ATTACKING, false);
+   }
     @OnlyIn(Dist.CLIENT)
     public boolean isAttacking() {
         return this.entityData.get(ATTACKING);

@@ -22,6 +22,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -36,6 +37,7 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.util.DamageSource;
@@ -94,28 +96,50 @@ public class EntityShyco extends EntityPPrimitive implements EntityCutomAttack {
                 .add(Attributes.FOLLOW_RANGE, SRPConfig.primitiveFollow);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (this.up) {
-            this.attackTimer = (float) ((double) this.attackTimer + 0.3D);
-            if ((double) this.attackTimer > 2.0D) {
-                this.up = false;
+   private void maybeLaunchTarget(Entity target) {
+      if (!this.level.isClientSide && target instanceof LivingEntity) {
+         if (!(this.getRandom().nextFloat() >= 0.1F)) {
+            boolean isPlayer = target instanceof PlayerEntity;
+            double BASE_Y = 1.05;
+            double VERT = isPlayer ? 0.525 : 1.05;
+            double HORIZ = 0.4;
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double len = Math.sqrt(dx * dx + dz * dz);
+            if (len < 1.0E-4) {
+               dx = this.getRandom().nextDouble() - (double)0.5F;
+               dz = this.getRandom().nextDouble() - (double)0.5F;
+               len = Math.sqrt(dx * dx + dz * dz);
             }
-        }
 
-        if (!this.up) {
-            this.attackTimer = (float) ((double) this.attackTimer - 0.15D);
-        }
+            dx /= len;
+            dz /= len;
+            target.push(dx * 0.4, VERT, dz * 0.4);
+            target.hurtMarked = true;
+         }
+      }
+   }
 
-        if (this.hpLeft > this.random.nextDouble() && this.level.isClientSide) {
-            this.spawnParticles(SRPEnumParticle.GCLOUD, 127, 106, 0);
-        }
+   public void aiStep() {
+      super.aiStep();
+      if (this.up) {
+         this.attackTimer = (float)((double)this.attackTimer + 0.3);
+         if ((double)this.attackTimer > (double)2.0F) {
+            this.up = false;
+         }
+      } else {
+         this.attackTimer = (float)((double)this.attackTimer - 0.15);
+      }
 
-        if (!this.level.isClientSide && this.tickCount % 20 == 0 && this.killcount > SRPConfig.adaptedKills && ParasiteEventEntity.canSpawnNext) {
-            ParasiteEventEntity.spawnNext(this, new EntityShycoAdapted(this.level), true, true);
-        }
-    }
+      if (this.random.nextDouble() < this.hpLeft && this.level.isClientSide) {
+         this.spawnParticles(SRPEnumParticle.GCLOUD, 127, 106, 0);
+      }
+
+      if (!this.level.isClientSide && this.tickCount % 20 == 0 && this.killcount > SRPConfig.adaptedKills && ParasiteEventEntity.canSpawnNext) {
+         ParasiteEventEntity.spawnNext(this, new EntityShycoAdapted(this.level), true, true);
+      }
+
+   }
 
     @Override
     protected void doPush(Entity entityIn) {
@@ -144,33 +168,36 @@ public class EntityShyco extends EntityPPrimitive implements EntityCutomAttack {
         }
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean flag = super.hurt(source, amount);
-        if (flag) {
-            this.currentDamage = this.extraDamage * (1.0D - (double) (this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_I_DAMAGE);
-        }
-        this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
-        return flag;
-    }
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      boolean flag = super.hurt(source, amount);
+      if (flag) {
+         this.currentDamage = this.extraDamage * ((double)1.0F - (double)(this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_I_DAMAGE);
+      }
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag && entityIn instanceof LivingEntity) {
-            entityIn.hurt(DamageSource.mobAttack(this), (float) this.currentDamage);
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
+      return flag;
+   }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag) {
+         if (entityIn instanceof LivingEntity) {
+            entityIn.hurt(DamageSource.mobAttack(this), (float)this.currentDamage);
             switch (this.getSkin()) {
-                case 5:
-                    SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 40, 0);
-                    break;
-                case 6:
-                    SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 40, 0);
-                    break;
+               case 5:
+                  SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 40, 0);
+                  break;
+               case 6:
+                  SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 40, 0);
             }
-        }
-        this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
-        return flag;
-    }
+         }
+
+         this.maybeLaunchTarget(entityIn);
+      }
+
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
+      return flag;
+   }
 
     @Override
     public boolean attackEntityAsMobAOE(Entity entityIn) {

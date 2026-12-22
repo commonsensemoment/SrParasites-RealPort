@@ -4,7 +4,7 @@ import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
 import com.example.scapeandrunparasites.init.SRPSounds;
-import com.example.scapeandrunparasites.item.ItemNodeColonyCompass;
+import com.example.scapeandrunparasites.item.ItemCompass;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.util.handlers.SRPEventHandlerBus;
@@ -36,7 +36,7 @@ public class SRPClientPackets {
     }
 
     public static void handleCompass(SRPPacketCompass msg) {
-        ItemNodeColonyCompass.orig = new BlockPos(msg.getPosX(), msg.getPosY(), msg.getPosZ());
+        ItemCompass.orig = new BlockPos(msg.getPosX(), msg.getPosY(), msg.getPosZ());
     }
 
     public static void handleEntityBodyDead(SRPPacketEntityBodyDead msg) {

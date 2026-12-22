@@ -13,6 +13,8 @@ import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanClimb;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPAdapted;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPCosmical;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPFocused;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.EntityTendril;
 import com.example.scapeandrunparasites.init.SRPEntities;
@@ -21,6 +23,7 @@ import com.example.scapeandrunparasites.network.SRPPacketEntityBodyDead;
 import com.example.scapeandrunparasites.util.PathNavigateClimberStatus;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -50,26 +53,18 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.network.PacketDistributor;
 
-public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAttack, EntityBodyParts, EntityCanClimb {
+public class EntityShycoFocused extends EntityPFocused implements EntityCutomAttack, EntityBodyParts, EntityCanClimb {
    private float attackTimer;
    private boolean up;
    private double extraDamage;
    private double currentDamage;
    private double hpLeft;
-   private EntityBody leftTendril;
-   private EntityBody rightTendril;
-   private float leftTendrilHealth;
-   private float rightTendrilHealth;
    private static final DataParameter<Byte> CLIMBING = EntityDataManager.defineId(EntityShycoFocused.class, DataSerializers.BYTE);
 
    public EntityShycoFocused(EntityType<? extends EntityShycoFocused> type, World worldIn) {
       super(type, worldIn);
       this.maxUpStep = 1.0F;
-      this.extraDamage = this.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-      this.leftTendril = new EntityBody(this, 0.6F, 2.0F, 1.0F, 0.7F, 1.4F, 1, 1, true);
-      this.rightTendril = new EntityBody(this, 0.6F, 2.0F, 1.0F, 0.7F, 1.4F, -1, 2, true);
-      this.leftTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-      this.rightTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.extraDamage = this.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue();
    }
 
    public EntityShycoFocused(World worldIn) {
@@ -81,16 +76,14 @@ public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAtt
       return 83;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08D));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 8.0D, 4.0D));
-      this.goalSelector.addGoal(7, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)8.0F, (double)4.0F));
       this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 2));
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 3, 32));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, 4));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, (double)4.0F));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -103,33 +96,25 @@ public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAtt
               .add(Attributes.FOLLOW_RANGE, SRPConfig.adaptedFollow);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
-      if (this.hpLeft > this.random.nextDouble() && this.level.isClientSide) {
+      if (this.random.nextDouble() < this.hpLeft && this.level.isClientSide) {
          this.spawnParticles(SRPEnumParticle.GCLOUD, 127, 106, 0);
       }
 
       if (this.up) {
-         this.attackTimer = (float) ((double) this.attackTimer + 0.2D);
-         if ((double) this.attackTimer > 1.2D) {
+         this.attackTimer = (float)((double)this.attackTimer + 0.2);
+         if ((double)this.attackTimer > 1.2) {
             this.up = false;
          }
       } else {
-         this.attackTimer = (float) ((double) this.attackTimer - 0.1D);
-      }
-
-      if (this.leftTendrilHealth > 0.0F) {
-         this.leftTendril.tick();
-      }
-
-      if (this.rightTendrilHealth > 0.0F) {
-         this.rightTendril.tick();
+         this.attackTimer = (float)((double)this.attackTimer - 0.1);
       }
 
       if (!this.level.isClientSide) {
          this.setBesideClimbableBlock(this.horizontalCollision);
       }
+
    }
 
    @Override
@@ -168,73 +153,38 @@ public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAtt
       return new PathNavigateClimberStatus(this, worldIn);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag) {
-         this.currentDamage = this.extraDamage * (1.0D - (double) (this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_A_I_DAMAGE);
+         this.currentDamage = this.extraDamage * ((double)1.0F - (double)(this.getHealth() / this.getMaxHealth()) * SRPAttributes.SHYCO_A_I_DAMAGE);
       }
 
-      this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
       return flag;
    }
 
-   @Override
    public boolean attackEntityBodyFrom(DamageSource source, float amount, int id, boolean notify) {
       if (this.level.isClientSide) {
          return false;
       } else {
          boolean flag = this.hurt(source, amount);
-         if (!flag) {
-            return false;
-         } else {
-            if (this.leftTendril.getId() == id) {
-               this.leftTendrilHealth -= amount;
-               if (0.0F >= this.leftTendrilHealth) {
-                  EntityTendril tendril = new EntityTendril(this.level);
-                  tendril.setSkin(1);
-                  tendril.copyPosition(this.leftTendril);
-                  this.level.addFreshEntity(tendril);
-                  this.leftTendril.remove();
-                  this.level.broadcastEntityEvent(this, (byte) 11);
-                  this.cutResistances(SRPConfig.adaptedPointDamCap / 2);
-                  SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketEntityBodyDead(this.getId(), id));
-               }
-            } else if (this.rightTendril.getId() == id) {
-               this.rightTendrilHealth -= amount;
-               if (0.0F >= this.rightTendrilHealth) {
-                  EntityTendril tendril = new EntityTendril(this.level);
-                  tendril.setSkin(1);
-                  tendril.copyPosition(this.rightTendril);
-                  this.level.addFreshEntity(tendril);
-                  this.rightTendril.remove();
-                  this.level.broadcastEntityEvent(this, (byte) 22);
-                  this.cutResistances(SRPConfig.adaptedPointDamCap / 2);
-                  SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketEntityBodyDead(this.getId(), id));
-               }
-            }
-
-            return flag;
-         }
+         return !flag ? false : flag;
       }
    }
 
    @Override
    public void setBodyPartDead(int id) {
-      if (this.leftTendril.getId() == id) {
          this.leftTendril.remove();
-      } else if (this.rightTendril.getId() == id) {
-         this.rightTendril.
                  remove();
       }
-   }
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
-         entityIn.hurt(DamageSource.mobAttack(this), (float) this.currentDamage);
+         entityIn.hurt(DamageSource.mobAttack(this), (float)this.currentDamage);
       }
-      this.hpLeft = (double) (1.0F - this.getHealth() / this.getMaxHealth());
+
+      this.hpLeft = (double)(1.0F - this.getHealth() / this.getMaxHealth());
       return flag;
    }
    @Override
@@ -264,14 +214,8 @@ public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAtt
    protected void playStepSound(BlockPos pos, BlockState blockIn) {
       this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
    }
-   @Override
+
    public void remove() {
-      if (this.leftTendril != null) {
-         this.leftTendril.remove();
-      }
-      if (this.rightTendril != null) {
-         this.rightTendril.remove();
-      }
       super.remove();
    }
    @Override
@@ -306,52 +250,31 @@ public class EntityShycoFocused extends EntityPAdapted implements EntityCutomAtt
       }
       return floo;
    }
-   @Override
+
    public void addAdditionalSaveData(CompoundNBT compound) {
       super.addAdditionalSaveData(compound);
-      compound.putFloat("parasiteleftTendril", this.leftTendrilHealth);
-      compound.putFloat("parasiterightTendril", this.rightTendrilHealth);
    }
-   @Override
+
    public void readAdditionalSaveData(CompoundNBT compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("parasiteleftTendril", 99)) {
-         this.leftTendrilHealth = compound.getFloat("parasiteleftTendril");
-         if (0.0F >= this.leftTendrilHealth) {
-            this.level.broadcastEntityEvent(this, (byte) 11);
-         }
-      }
-      if (compound.contains("parasiterightTendril", 99)) {
-         this.rightTendrilHealth = compound.getFloat("parasiterightTendril");
-         if (0.0F >= this.rightTendrilHealth) {
-            this.level.broadcastEntityEvent(this, (byte) 22);
-         }
-      }
    }
    @OnlyIn(Dist.CLIENT)
    public float getAttackTimer() {
       return this.attackTimer;
    }
+
    @OnlyIn(Dist.CLIENT)
-   public float getLeft() {
-      return this.leftTendrilHealth;
-   }
-   @OnlyIn(Dist.CLIENT)
-   public float getRight() {
-      return this.rightTendrilHealth;
-   }
-   @OnlyIn(Dist.CLIENT)
-   @Override
    public void handleEntityEvent(byte id) {
-      if (id == 11) {
-         this.leftTendrilHealth = 0.0F;
-      } else if (id == 12) {
+      if (id == 12) {
          this.up = true;
          this.attackTimer = 0.0F;
-      } else if (id == 22) {
-         this.rightTendrilHealth = 0.0F;
       } else {
          super.handleEntityEvent(id);
       }
+
+   }
+
+   protected EntityPCosmical getThis() {
+      return new EntityShycoFocused(this.level);
    }
 }

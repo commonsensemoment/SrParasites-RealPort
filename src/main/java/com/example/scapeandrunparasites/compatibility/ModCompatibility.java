@@ -7,6 +7,7 @@ import net.minecraftforge.fml.ModList;
 
 public class ModCompatibility {
     public static HashMap<String, Boolean> modCompatModules = new HashMap<>();
+   public static boolean FLUIDLOGGED_API;
 
     public static void preInit() {
         modCompatModules.put("ReachFix", ModList.get().isLoaded("reachfix"));

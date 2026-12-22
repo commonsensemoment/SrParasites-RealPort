@@ -6,6 +6,7 @@ import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -25,7 +26,9 @@ import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.particles.BlockParticleData;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -84,6 +87,9 @@ public class EntityLodo extends EntityParasiteBase {
     }
 
     public boolean buried() {
+      if (this.buried == (double)1.0F) {
+         this.level.playLocalSound(this.x() + (double)0.5F, this.y() + (double)0.5F, this.z() + (double)0.5F, SRPSounds.LODO_EMERGE.get(), SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+      }
         if (0.0D > this.buried) {
             if (this.getParasiteStatus() == 3) {
                 this.setParasiteStatus(0);
@@ -108,13 +114,25 @@ public class EntityLodo extends EntityParasiteBase {
         return true;
     }
 
-    @Override
-    protected void doPush(Entity entityIn) {
-        super.doPush(entityIn);
-        if (entityIn instanceof LivingEntity) {
-            SRPPotions.applyStackPotion(SRPPotions.COTH_E.get(), (LivingEntity) entityIn, 100, 0);
-        }
-    }
+   private double x() {
+      return this.getX();
+   }
+
+   private double y() {
+      return this.getY();
+   }
+
+   private double z() {
+      return this.getZ();
+   }
+
+   protected void doPush(Entity entityIn) {
+      super.doPush(entityIn);
+      if (entityIn instanceof LivingEntity && this.tickCount % 20 == 0) {
+         SRPPotions.applyStackPotion(SRPPotions.COTH_E.get(), (LivingEntity)entityIn, 100, 0);
+      }
+
+   }
 
     protected void growStage() {
         if (!this.level.isClientSide && ((this.actualGrowtime > this.totalGrowtime && ParasiteEventEntity.canSpawnNext) || this.killcount > 1000.0D)) {
@@ -134,6 +152,10 @@ public class EntityLodo extends EntityParasiteBase {
         return 0.3F;
     }
 
+   protected boolean onDeathDislo(DamageSource cause) {
+      return false;
+   }
+
     @Override
     protected SoundEvent getAmbientSound() {
         return SRPSounds.LODO_GROWL.get();
@@ -148,6 +170,14 @@ public class EntityLodo extends EntityParasiteBase {
     protected SoundEvent getDeathSound() {
         return SRPSounds.LODO_DEATH.get();
     }
+
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(this.getStepSound(), this.getSoundVolume(), this.getVoicePitch());
+   }
+
+   protected SoundEvent getStepSound() {
+      return SRPSounds.MOBSILENCE.get();
+   }
 
     @Override
     public void addAdditionalSaveData(CompoundNBT compound) {

@@ -3,6 +3,8 @@ package com.example.scapeandrunparasites.entity.monster.deterrent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationary;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
+import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import net.minecraft.entity.Entity;
@@ -19,6 +21,7 @@ import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
@@ -28,7 +31,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public class EntityRof extends EntityPStationary {
    public LivingEntity targetScent;
-   public byte dangerArea;
    public int minmob;
    public int maxmob;
    private float attackTimer;
@@ -73,61 +75,72 @@ public class EntityRof extends EntityPStationary {
               .add(Attributes.FOLLOW_RANGE, 16.0D);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (this.upT) {
-         this.attackTimer = (float) ((double) this.attackTimer + 0.2D);
+         this.attackTimer += 0.2F;
          if (this.attackTimer > 3.0F) {
             this.upT = false;
          }
       } else {
-         this.attackTimer = (float) ((double) this.attackTimer - 0.1D);
+         this.attackTimer -= 0.1F;
       }
 
       if (!this.level.isClientSide) {
-         if (this.getTarget() != null && this.getTarget().distanceToSqr(this) > 256.0D) {
-            this.level.broadcastEntityEvent(this, (byte) 51);
+         if (this.getTarget() != null && this.getTarget().distanceToSqr(this) > (double)256.0F) {
+            this.level.broadcastEntityEvent(this, (byte)51);
             this.up = true;
          }
 
          if (this.tickCount > 160 && this.targetScent == null) {
-            this.level.broadcastEntityEvent(this, (byte) 51);
+            this.level.broadcastEntityEvent(this, (byte)51);
             this.up = true;
          }
 
          if (this.tickCount == 100) {
             this.upT = true;
             this.attackTimer = 0.0F;
-            this.level.broadcastEntityEvent(this, (byte) 112);
+            this.level.broadcastEntityEvent(this, (byte)112);
          }
 
          if (!this.up && this.tickCount > 120 && !this.buried() && this.targetScent != null) {
-            for (int i = 0; i <= this.maxmob; ++i) {
+            for(int i = 0; i <= this.maxmob; ++i) {
                this.spawnWaves();
                if (i >= this.minmob && this.random.nextInt(3) == 0) {
                   this.targetScent = null;
                }
             }
 
+            this.playSound(SRPSounds.ROF_SPIT_OUT.get(), 1.2F, this.getVoicePitch());
             this.targetScent = null;
          }
       }
+
    }
 
-   @Override
    protected void retreat(boolean dead) {
       if (this.up) {
+         this.playSound(SRPSounds.ROF_EMERGE.get(), 1.0F, this.getVoicePitch() - 0.1F);
          this.setParasiteStatus(3);
          this.buried += this.getBuriedSpeed();
-         if (this.buried > this.buriedT + 0.7D && !this.level.isClientSide) {
+         if (this.buried > this.buriedT + 0.7 && !this.level.isClientSide) {
             this.remove();
          }
       }
+
    }
 
    public double getBuriedSpeed() {
       return 0.12D;
+   }
+
+   public void setMob(String[] in) {
+      this.mobL = in;
+   }
+
+   private MobEntity getMobFromList() {
+      String mob = this.mobL[this.random.nextInt(this.mobL.length)];
+      return (MobEntity)EntityList.create(new ResourceLocation(mob), this.level);
    }
 
    private String getMob() {
@@ -167,23 +180,23 @@ public class EntityRof extends EntityPStationary {
    }
 
    public int spawnWaves() {
-      if (this.targetScent == null) {
+      if (this.mobL == null) {
          return 0;
       } else {
-         String mob = this.getMob();
+         MobEntity out = this.getMobFromList();
+         if (out == null) {
          EntityType<?> entityType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(mob));
-         if (entityType == null) {
             return 0;
          } else {
             Entity rawEntity = entityType.create(this.level);
             if (!(rawEntity instanceof MobEntity)) {
                return 0;
             }
-            MobEntity entityliving = (MobEntity) rawEntity;
             if (this.level instanceof IServerWorld) {
                entityliving.finalizeSpawn((IServerWorld) this.level, this.level.getCurrentDifficultyAt(entityliving.blockPosition()), SpawnReason.MOB_SUMMONED, (ILivingEntityData) null, (CompoundNBT) null);
             }
-            entityliving.setTarget(this.getTarget());
+            out.finalizeSpawn(this.level.finalizeSpawn(new BlockPos(out)), (ILivingEntityData)null);
+            out.setTarget(this.getTarget());
             double d0 = (double) ((float) this.getX() + this.level.random.nextFloat());
             double d1 = (double) ((float) this.getY() + this.level.random.nextFloat());
             double d2 = (double) ((float) this.getZ() + this.level.random.nextFloat());
@@ -199,11 +212,12 @@ public class EntityRof extends EntityPStationary {
             d3 *= d7;
             d4 = d4 * d7 * 6.0D;
             d5 *= d7;
-            entityliving.copyPosition(this);
-            entityliving.setPos(entityliving.getX(), this.getY() + (double) this.getBbHeight() + 0.5D, entityliving.getZ());
-            this.setMotion(entityliving, d3, d4, d5, 0.03D, 1.2D);
-            this.level.addFreshEntity(entityliving);
-            entityliving.addEffect(new EffectInstance(Effects.NIGHT_VISION, 1200, 1, false, false));
+            out.copyPosition(this);
+            out.getY() = this.getY() + (double)this.height + (double)0.5F;
+            this.setMotion(out, d3, d4, d5, 0.03, 1.2);
+            this.level.addFreshEntity(out);
+            out.addEffect(new EffectInstance(SRPPotions.RAGE_E.get(), 1200, 1, false, false));
+            out.addEffect(new EffectInstance(Effects.ABSORPTION, 100, 15, false, false));
             return 1;
          }
       }
@@ -226,6 +240,11 @@ public class EntityRof extends EntityPStationary {
       return this.attackTimer;
    }
 
+   public void setminMax(int minn, int maxx) {
+      this.minmob = minn;
+      this.maxmob = maxx;
+   }
+
    @OnlyIn(Dist.CLIENT)
    @Override
    public void handleEntityEvent(byte id) {
@@ -236,4 +255,5 @@ public class EntityRof extends EntityPStationary {
          super.handleEntityEvent(id);
       }
    }
+   private String[] mobL;
 }

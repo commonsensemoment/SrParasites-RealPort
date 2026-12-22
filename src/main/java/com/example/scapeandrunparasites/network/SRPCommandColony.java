@@ -5,11 +5,15 @@ import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.world.SRPWorldData;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.ISuggestionProvider;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 
 public class SRPCommandColony {
@@ -137,6 +141,150 @@ public class SRPCommandColony {
          source.sendFailure(new StringTextComponent("Colony cannot be removed at " + x + " " + y + " " + z));
          return 0;
       }
+   }
+
+   public void execute(MinecraftServer server, ICommandSender sender, String[] argString) throws CommandException {
+      World world = sender.getLevel();
+      if (!world.isClientSide) {
+         if (!SRPConfigWorld.coloniesActivated) {
+            sender.sendFailure(new StringTextComponent("Colonies are not activated"));
+            return;
+         }
+
+         if (argString.length == 0) {
+            sender.sendFailure(new StringTextComponent("Invalid argument"));
+            return;
+         }
+
+         if (argString[0].equals("viewall")) {
+            ParasiteEventWorld.checkColonyStatus(world);
+            SRPWorldData data = SRPWorldData.get(world);
+            ArrayList<Integer> coloniessX = data.getColonies("x");
+            ArrayList<Integer> coloniessY = data.getColonies("y");
+            ArrayList<Integer> coloniessZ = data.getColonies("z");
+            ArrayList<Integer> coloniessA = data.getColonies("a");
+            String out = "Current colonies in the world (x, y, z, points): \n";
+
+            for(int i = 0; i < coloniessX.size(); ++i) {
+               out = out + "-> [" + coloniessX.get(i) + ", " + coloniessY.get(i) + ", " + coloniessZ.get(i) + ", " + coloniessA.get(i) + "] \n";
+            }
+
+            sender.sendFailure(new StringTextComponent(out));
+            return;
+         }
+
+         if (argString[0].equals("resetglobaladaptation")) {
+            SRPWorldData data = SRPWorldData.get(world);
+            data.resetGlobalAdaptation();
+            sender.sendFailure(new StringTextComponent("Global adaptation has been reset"));
+            return;
+         }
+
+         if (argString[0].equals("viewallglobaladaptation")) {
+            SRPWorldData data = SRPWorldData.get(world);
+            ArrayList<Integer> a = data.getAdaptationI();
+            ArrayList<String> b = data.getAdaptationS();
+            String out = "Current global adaptation (Damage type, points): \n ";
+
+            for(int i = 0; i < a.size(); ++i) {
+               out = out + "-> [" + (String)b.get(i) + ", " + a.get(i) + "] \n";
+            }
+
+            sender.sendFailure(new StringTextComponent(out));
+            return;
+         }
+
+         if (argString[0].equals("clearworld")) {
+            SRPWorldData data = SRPWorldData.get(world);
+            data.clearColonyList();
+            sender.sendFailure(new StringTextComponent("There are no longer colonies in this world"));
+            return;
+         }
+
+         if (argString.length != 4) {
+            sender.sendFailure(new StringTextComponent("Invalid argument"));
+            return;
+         }
+
+         int x;
+         int y;
+         int z;
+         try {
+            x = Integer.parseInt(argString[1]);
+            y = Integer.parseInt(argString[2]);
+            z = Integer.parseInt(argString[3]);
+         } catch (NumberFormatException var12) {
+            sender.sendFailure(new StringTextComponent("Invalid argument"));
+            return;
+         }
+
+         if (argString[0].equals("setcolony")) {
+            switch (ParasiteEventWorld.placeColonyInWorld(world, new BlockPos(x, y, z))) {
+               case 1:
+                  sender.sendFailure(new StringTextComponent("Colony placed at " + x + " " + y + " " + z));
+                  break;
+               case 2:
+                  sender.sendFailure(new StringTextComponent("Colonies cannot be placed in this dimension"));
+                  break;
+               case 3:
+                  sender.sendFailure(new StringTextComponent("Colonies are not activated"));
+                  break;
+               case 4:
+                  sender.sendFailure(new StringTextComponent("Evolution Phase or UD level is not high enough to place a Colony"));
+                  break;
+               case 5:
+                  sender.sendFailure(new StringTextComponent("Unable to find a place for the Colony "));
+                  break;
+               case 6:
+                  sender.sendFailure(new StringTextComponent("Colony too close to another Colony "));
+                  break;
+               case 7:
+                  sender.sendFailure(new StringTextComponent("Maximum number of Colonies reached "));
+                  break;
+               default:
+                  sender.sendFailure(new StringTextComponent("Unknown - Colonies "));
+            }
+
+            return;
+         }
+
+         if (argString[0].equals("removecolony")) {
+            if (ParasiteEventWorld.removeColonyInWorld(world, new BlockPos(x, y, z))) {
+               sender.sendFailure(new StringTextComponent("Colony removed at " + x + " " + y + " " + z));
+            } else {
+               sender.sendFailure(new StringTextComponent("Colony cannot be removed at " + x + " " + y + " " + z));
+            }
+
+            return;
+         }
+      }
+
+   }
+
+   public List<String> func_184883_a(MinecraftServer server, ICommandSender sender, String[] args, BlockPos targetPos) {
+      List<String> atm = new ArrayList();
+      if (args.length == 1) {
+         atm.add("viewall");
+         atm.add("clearworld");
+         atm.add("setcolony");
+         atm.add("removecolony");
+         atm.add("resetglobaladaptation");
+         atm.add("viewallglobaladaptation");
+      }
+
+      if ((args[0].equals("setcolony") || args[0].equals("removecolony")) && args.length == 2) {
+         atm.add("" + sender.blockPosition().getX());
+      }
+
+      if (args.length == 3) {
+         atm.add("" + sender.blockPosition().getY());
+      }
+
+      if (args.length == 4) {
+         atm.add("" + sender.blockPosition().getZ());
+      }
+
+      return args.length == 1 ? CommandBase.func_175762_a(args, atm) : atm;
    }
 }
 

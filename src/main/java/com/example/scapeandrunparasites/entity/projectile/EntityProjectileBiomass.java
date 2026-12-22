@@ -64,25 +64,23 @@ public class EntityProjectileBiomass extends DamagingProjectileEntity {
       return false;
    }
 
-   @Override
    protected void onHit(RayTraceResult result) {
       if (!this.level.isClientSide) {
-         Entity owner = this.getOwner();
-         if (owner instanceof EntityParasiteBase && owner.isAlive()) {
-            EntityBiomass entityout = new EntityBiomass(this.level, (EntityParasiteBase) owner, this.target);
+         if (this.field_70235_a != null && this.field_70235_a.isAlive() && this.field_70235_a instanceof EntityParasiteBase) {
+            EntityBiomass entityout = new EntityBiomass(this.level, (EntityParasiteBase)this.field_70235_a, this.target);
             entityout.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
             entityout.setFuse(80);
             entityout.setParasite(this.parasite, this.point);
             entityout.setSkin(this.kin);
-            if (owner instanceof EntityCanSummon) {
-               EntityCanSummon father = (EntityCanSummon) owner;
-               father.setActualParasites(this.point);
-               father.addID(entityout.getId(), this.point);
-            }
+            EntityCanSummon father = (EntityCanSummon)this.field_70235_a;
+            father.setActualParasites(this.point);
+            father.addID(entityout.getId(), this.point);
             this.level.addFreshEntity(entityout);
          }
+
          this.remove();
       }
+
    }
 
    @Override

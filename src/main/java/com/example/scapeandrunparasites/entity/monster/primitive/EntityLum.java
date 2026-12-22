@@ -1,23 +1,33 @@
 package com.example.scapeandrunparasites.entity.monster.primitive;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeNotGround;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanSwim;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPrimitive;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.EnumSet;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowingFluidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.CreatureAttribute;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.SpawnReason;
@@ -38,13 +48,15 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.IWorldReader;
 import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
 
-public class EntityLum extends EntityPPrimitive implements EntityCanFly, EntityCutomAttack {
+public class EntityLum extends EntityPPrimitive implements EntityCanSwim, EntityCutomAttack {
     protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityLum.class, DataSerializers.BYTE);
 
     public EntityLum(EntityType<? extends EntityLum> type, World worldIn) {
@@ -68,7 +80,7 @@ public class EntityLum extends EntityPPrimitive implements EntityCanFly, EntityC
     @Override
     protected void registerGoals() {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(2, new EntityAIAttackMeleeNotGround(this, 4.0D, SRPConfig.primitiveFollow, 0.08D, false, 0));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeNotGround(this, (double)4.0F, SRPConfig.primitiveFollow, 0.08, false, 0, 3));
         this.goalSelector.addGoal(6, new AIMoveRandom());
     }
 
@@ -99,6 +111,19 @@ public class EntityLum extends EntityPPrimitive implements EntityCanFly, EntityC
             }
         }
     }
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      return super.hurt(source, amount);
+   }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag) {
+         entityIn.yd += -0.5645;
+      }
+
+      return flag;
+   }
 
     @Override
     public boolean attackEntityAsMobAOE(Entity entityIn) {
@@ -137,7 +162,7 @@ public class EntityLum extends EntityPPrimitive implements EntityCanFly, EntityC
 
     @Override
     public boolean checkSpawnRules(IWorld worldIn, SpawnReason spawnReasonIn) {
-        return true;
+      return this.level.getDifficulty() != Difficulty.PEACEFUL && SRPConfig.spawnDays <= (int)this.level.getGameTime();
     }
 
     @Override
@@ -187,6 +212,73 @@ public class EntityLum extends EntityPPrimitive implements EntityCanFly, EntityC
         }
         return floo;
     }
+
+   public void skillBreakBlocks() {
+      if (!this.removed) {
+         if (this.getBlockH() != 0.0F) {
+            int blocksbroke = 0;
+            if (ForgeEventFactory.getMobGriefingEvent(this.level, this)) {
+               int i1 = MathHelper.floor(this.getY() + 0.1);
+               double l1 = this.getX();
+               double i2 = this.getZ();
+               boolean flag = false;
+               int Brangeatm = this.BGrange;
+               int offsetT = -2;
+               if (this.getTarget() != null) {
+                  LivingEntity target = this.getTarget();
+                  if (target.distanceToSqr(this.getX(), target.getY(), this.getZ()) < (double)9.0F) {
+                     if (target.getY() - this.getY() < (double)-1.0F) {
+                        offsetT -= 2;
+                        if (!this.onGround) {
+                           --offsetT;
+                        }
+                     } else if (target.getY() - this.getY() > (double)2.0F) {
+                        ++offsetT;
+                        this.BGrange = 0;
+                     }
+                  }
+               }
+
+               for(int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
+                  for(int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
+                     for(int j = 1 + offsetT; j <= this.BGheight; ++j) {
+                        double i3 = l1 + (double)k2;
+                        double k = (double)(i1 + j);
+                        double l = i2 + (double)l2;
+                        BlockPos blockpos = new BlockPos(i3, k, l);
+                        BlockState iblockstate = this.level.getBlockState(blockpos);
+                        Block block = iblockstate.getBlock();
+                        float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
+                        if (bHard <= this.getBlockH() && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != SRPBlocks.dodN.get() && !(block instanceof FlowingFluidBlock) && !(block instanceof BlockPortal) && !(block instanceof BlockEndGateway) && !(block instanceof BlockEndPortalFrame) && iblockstate.getMaterial() != Material.field_151567_E) {
+                           String name = block.getRegistryName().toString();
+                           if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
+                              if (!SRPConfig.cystActive) {
+                                 this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
+                              } else {
+                                 int meta = block.getValue(iblockstate);
+                                 flag = this.destroyBlockPos(blockpos, false) || flag;
+                                 if (SRPConfig.doTileDrops) {
+                                    this.addToBlockInv(name + ";" + meta);
+                                 }
+                              }
+
+                              if (SRPConfigMobs.lumWaterPlacement) {
+                                 this.level.setBlock(blockpos, Blocks.WATER.defaultBlockState(), 3);
+                              }
+
+                              ++blocksbroke;
+                           }
+                        }
+                     }
+                  }
+               }
+
+               this.BGrange = Brangeatm;
+               this.SkillBGflag = true;
+            }
+         }
+      }
+   }
 
     @Override
     public void move(MoverType type, Vector3d pos) {

@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.ancient;
 
+import com.example.scapeandrunparasites.entity.EntityBodyModel;
 import com.example.scapeandrunparasites.entity.EntityDamage;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAncientSummon;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
@@ -16,6 +17,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import java.util.EnumSet;
 import java.util.Random;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -58,6 +60,8 @@ public class EntityOronco extends EntityPAncient implements EntityCanShoot {
    private int minY;
    private EntityAIFlightLimits flightLimit;
    private final ServerBossInfo bossInfo = (ServerBossInfo) (new ServerBossInfo(this.getDisplayName(), BossInfo.Color.RED, BossInfo.Overlay.PROGRESS)).setDarkenScreen(false);
+   private EntityBodyModel leftTendril;
+   private EntityBodyModel rightTendril;
 
    public EntityOronco(EntityType<? extends EntityOronco> type, World worldIn) {
       super(type, worldIn);
@@ -76,6 +80,10 @@ public class EntityOronco extends EntityPAncient implements EntityCanShoot {
       this.health60 = true;
       this.health40 = true;
       this.health20 = true;
+      this.leftTendril = new EntityBodyModel(this, 0.6F, 2.0F, 1.0F, 2.17F, 1.4F, 1, 1, true);
+      this.rightTendril = new EntityBodyModel(this, 0.6F, 2.0F, 1.0F, 2.17F, 1.4F, -1, 2, true);
+      this.leftTendril.setSkin(1);
+      this.rightTendril.setSkin(1);
    }
 
    public EntityOronco(World worldIn) {
@@ -115,28 +123,50 @@ public class EntityOronco extends EntityPAncient implements EntityCanShoot {
       this.entityData.define(VEX_FLAGS, (byte) 0);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
+      if (this.rightTendril != null) {
+         this.rightTendril.tick();
+      }
+
+      if (this.leftTendril != null) {
+         this.leftTendril.tick();
+      }
+
       if (this.onGround && !this.level.isClientSide) {
-         this.moveControl.setWantedPosition(this.getX(), this.getY() + 5.0D, this.getZ(), 0.5D);
+         this.moveControl.setWantedPosition(this.getX(), this.getY() + (double)5.0F, this.getZ(), (double)0.5F);
       }
 
       if (!this.level.isClientSide && this.getTarget() != null && this.tickCount % 30 == 0) {
-         for (LivingEntity entitylivingbase : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(3.0D, 3.0D, 3.0D))) {
+         for(LivingEntity entitylivingbase : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate((double)3.0F, (double)3.0F, (double)3.0F))) {
             if (entitylivingbase != this && !(entitylivingbase instanceof EntityParasiteBase)) {
-               float f = (float) MathHelper.atan2(entitylivingbase.getZ() - this.getZ(), entitylivingbase.getX() - this.getX());
+               float f = (float)MathHelper.atan2(entitylivingbase.getZ() - this.getZ(), entitylivingbase.getX() - this.getX());
                EntityDamage damage = new EntityDamage(this.level, entitylivingbase.getX(), entitylivingbase.getY(), entitylivingbase.getZ(), f, this, 1.0F, false, 2.5F);
                this.level.addFreshEntity(damage);
             }
          }
       }
+
    }
 
    @Override
    public void tick() {
       super.tick();
       this.setNoGravity(true);
+   }
+
+   public void remove() {
+      if (this.leftTendril != null) {
+         this.level.remove(this.leftTendril);
+         this.leftTendril = null;
+      }
+
+      if (this.rightTendril != null) {
+         this.level.remove(this.rightTendril);
+         this.rightTendril = null;
+      }
+
+      super.remove();
    }
 
    @Override
@@ -161,30 +191,29 @@ public class EntityOronco extends EntityPAncient implements EntityCanShoot {
       this.bossInfo.removePlayer(player);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && source != DamageSource.OUT_OF_WORLD) {
          if (source.getEntity() instanceof ServerPlayerEntity) {
-            this.bossInfo.addPlayer((ServerPlayerEntity) source.getEntity());
+            this.bossInfo.addPlayer((ServerPlayerEntity)source.getEntity());
          }
 
-         if ((double) this.getMaxHealth() * 0.8D >= (double) this.getHealth() && this.health80) {
+         if ((double)this.getMaxHealth() * 0.8 >= (double)this.getHealth() && this.health80) {
             this.damageBody(this.random.nextInt(4));
             this.health80 = false;
             this.setParasiteStatus(77);
             this.setWait(30);
-         } else if ((double) this.getMaxHealth() * 0.6D >= (double) this.getHealth() && this.health60) {
+         } else if ((double)this.getMaxHealth() * 0.6 >= (double)this.getHealth() && this.health60) {
             this.damageBody(this.random.nextInt(4));
             this.health60 = false;
             this.setParasiteStatus(77);
             this.setWait(30);
-         } else if ((double) this.getMaxHealth() * 0.4D >= (double) this.getHealth() && this.health40) {
+         } else if ((double)this.getMaxHealth() * 0.4 >= (double)this.getHealth() && this.health40) {
             this.damageBody(this.random.nextInt(4));
             this.health40 = false;
             this.setParasiteStatus(77);
             this.setWait(30);
-         } else if ((double) this.getMaxHealth() * 0.2D >= (double) this.getHealth() && this.health20) {
+         } else if ((double)this.getMaxHealth() * 0.2 >= (double)this.getHealth() && this.health20) {
             this.damageBody(this.random.nextInt(4));
             this.health20 = false;
             this.setParasiteStatus(77);
@@ -196,31 +225,34 @@ public class EntityOronco extends EntityPAncient implements EntityCanShoot {
    }
 
    private void damageBody(int in) {
-      if (in == 0 && this.livingTENUR()) {
-         this.livingTENUR(false);
-         EntityOroncoTen ten = new EntityOroncoTen(this.level);
-         ten.copyPosition(this);
-         this.level.addFreshEntity(ten);
-         ten.setSkin(1);
-      } else if (in == 1 && this.livingTENUL()) {
-         this.livingTENUL(false);
-         EntityOroncoTen ten = new EntityOroncoTen(this.level);
-         ten.copyPosition(this);
-         this.level.addFreshEntity(ten);
-         ten.setSkin(1);
-      } else if (in == 2 && this.livingTENRA()) {
-         this.livingTENRA(false);
-         EntityOroncoTen ten = new EntityOroncoTen(this.level);
-         ten.copyPosition(this);
-         this.level.addFreshEntity(ten);
-      } else if (in == 3 && this.livingTENLA()) {
-         this.livingTENLA(false);
-         EntityOroncoTen ten = new EntityOroncoTen(this.level);
-         ten.copyPosition(this);
-         this.level.addFreshEntity(ten);
-      } else {
-         in = (in + 1) % 4;
-         this.damageBody(in);
+      if (this.livingTENUR() || this.livingTENUL() || this.livingTENRA() || this.livingTENLA()) {
+         if (in == 0 && this.livingTENUR()) {
+            this.livingTENUR(false);
+            EntityOroncoTen ten = new EntityOroncoTen(this.level);
+            ten.copyPosition(this);
+            this.level.addFreshEntity(ten);
+            ten.setSkin(1);
+         } else if (in == 1 && this.livingTENUL()) {
+            this.livingTENUL(false);
+            EntityOroncoTen ten = new EntityOroncoTen(this.level);
+            ten.copyPosition(this);
+            this.level.addFreshEntity(ten);
+            ten.setSkin(1);
+         } else if (in == 2 && this.livingTENRA()) {
+            this.livingTENRA(false);
+            EntityOroncoTen ten = new EntityOroncoTen(this.level);
+            ten.copyPosition(this);
+            this.level.addFreshEntity(ten);
+         } else if (in == 3 && this.livingTENLA()) {
+            this.livingTENLA(false);
+            EntityOroncoTen ten = new EntityOroncoTen(this.level);
+            ten.copyPosition(this);
+            this.level.addFreshEntity(ten);
+         } else {
+            in = (in + 1) % 4;
+            this.damageBody(in);
+         }
+
       }
    }
 

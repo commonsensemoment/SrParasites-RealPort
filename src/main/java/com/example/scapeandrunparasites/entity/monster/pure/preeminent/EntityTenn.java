@@ -2,6 +2,8 @@ package com.example.scapeandrunparasites.entity.monster.pure.preeminent;
 
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPure;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.inborn.EntityKol;
@@ -44,7 +46,7 @@ import net.minecraft.world.IServerWorld;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.World;
 
-public class EntityTenn extends EntityPPure {
+public class EntityTenn extends EntityPPreeminent implements EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityTenn.class,
          DataSerializers.BYTE);
 
@@ -179,6 +181,10 @@ public class EntityTenn extends EntityPPure {
    public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficultyIn, SpawnReason reason,
          @Nullable ILivingEntityData spawnDataIn, @Nullable CompoundNBT dataTag) {
       return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+   }
+
+   public boolean onlySpawnInside() {
+      return true;
    }
 
    @Override

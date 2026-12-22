@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.ai;
 
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanHaveBodies;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPCosmical;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPDispatcher;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
@@ -184,11 +185,56 @@ public class EntityAIDodAttack extends Goal {
 
     private boolean spawnDet(LivingEntity in, EntityPStationary entityout, int max, int mini, boolean addId) {
         boolean flagN = entityout.getParasiteIDRegister() == 72;
-        if (flagN && this.cooldownNak > 0) {
+      if (flagN) {
+         List<Entity> serverList = this.parent.level.field_72996_f;
+         int count = 0;
+
+         for(int x = 0; x < serverList.size(); ++x) {
+            if (serverList.get(x) instanceof EntityNak) {
+               ++count;
+            }
+         }
+
+         if (count >= 7) {
             entityout.remove();
             return false;
-        } else {
+         }
+
+         if (this.cooldownNak > 0) {
+            entityout.remove();
+            return false;
+         }
+      }
+
+      if (entityout.getParasiteIDRegister() == 30) {
+         List<Entity> serverList = this.parent.level.field_72996_f;
+         int count = 0;
+
+         for(int x = 0; x < serverList.size(); ++x) {
+            if (serverList.get(x) instanceof EntityUnvo) {
+               ++count;
+            }
+         }
+
+         if (count >= 7) {
+            return false;
+         }
+      }
             boolean tele = entityout.getParasiteIDRegister() == 74;
+      if (tele) {
+         List<Entity> serverList = this.parent.level.field_72996_f;
+         int count = 0;
+
+         for(int x = 0; x < serverList.size(); ++x) {
+            if (serverList.get(x) instanceof EntityParasiteBase) {
+               ++count;
+            }
+         }
+
+         if (count >= SRPConfig.worldMobCap) {
+            return false;
+         }
+      }
             if (0 >= this.parent.getMobList().size() && tele) {
                 entityout.remove();
                 return false;
@@ -278,7 +324,6 @@ public class EntityAIDodAttack extends Goal {
                 return false;
             }
         }
-    }
     private void unhide(AxisAlignedBB axisalignedbb) {
         List<LivingEntity> moblist = this.parent.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb);
         for (LivingEntity mob : moblist) {
@@ -300,13 +345,15 @@ public class EntityAIDodAttack extends Goal {
             }
         }
     }
-    private void storePara(AxisAlignedBB axisalignedbb) {
-        for (EntityParasiteBase mob : this.parent.level.getEntitiesOfClass(EntityParasiteBase.class, axisalignedbb)) {
-            if (mob.isAlive() && !(mob instanceof EntityPStationary) && !(mob instanceof EntityPPreeminent) && !(mob instanceof EntityPCosmical) && mob.getTarget() == null && mob.isOnGround() && mob.tickCount > 100 && mob.canBeStored() == 0) {
-                this.parent.storeParasite(mob);
-            }
-        }
-    }
+
+   private void storePara(AxisAlignedBB axisalignedbb) {
+      for(EntityParasiteBase mob : this.parent.level.getEntitiesOfClass(EntityParasiteBase.class, axisalignedbb)) {
+         if (mob.isAlive() && !(mob instanceof EntityPStationary) && !(mob instanceof EntityPPreeminent) && !(mob instanceof EntityPCosmical) && !(mob instanceof EntityCanHaveBodies) && mob.getTarget() == null && mob.onGround && mob.tickCount > 100 && mob.canBeStored() == 0) {
+            this.parent.storeParasite(mob);
+         }
+      }
+
+   }
     private boolean checkNak() {
         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.parent.getX(), this.parent.getY(), this.parent.getZ(), this.parent.getX() + 1.0D, this.parent.getY() + 1.0D, this.parent.getZ() + 1.0D)).inflate(7.0D, 5.0D, 7.0D);
         List moblist = this.parent.level.getEntitiesOfClass(EntityNak.class, axisalignedbb);

@@ -14,71 +14,70 @@ public class WorldGenParasiteBall extends WorldGenParasiteGenAbstract {
         super(notify);
     }
 
-    @Override
-    public boolean generate(World worldIn, Random rand, BlockPos position) {
-        int i = 12;
-        boolean flag = true;
-        if (worldIn.getBlockState(position.below()).getBlock() == Blocks.AIR) {
-            return false;
-        } else if (position.getY() >= 1 && worldIn.getMaxBuildHeight() >= position.getY() + i + 1) {
-            for (int j = position.getY(); position.getY() + 1 + i >= j; ++j) {
-                int k = 4;
-                BlockPos.Mutable blockpos$mutableblockpos = new BlockPos.Mutable();
+   public boolean generate(World worldIn, Random rand, BlockPos position) {
+      int i = 12;
+      boolean flag = true;
+      if (worldIn.getBlockState(position.below()).getBlock() == Blocks.AIR) {
+         return false;
+      } else if (position.getY() >= 1 && position.getY() + i + 1 <= worldIn.getMaxBuildHeight()) {
+         for(int j = position.getY(); j <= position.getY() + 1 + i; ++j) {
+            int k = 4;
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
-                for (int l = position.getX() - k; position.getX() + k >= l && flag; ++l) {
-                    for (int i1 = position.getZ() - k; position.getZ() + k >= i1 && flag; ++i1) {
-                        if (j >= 0 && worldIn.getMaxBuildHeight() > j) {
-                            if (!this.isReplaceable(worldIn, blockpos$mutableblockpos.set(l, j, i1))) {
-                                flag = false;
-                            }
-                        } else {
-                            flag = false;
-                        }
-                    }
-                }
+            for(int l = position.getX() - k; l <= position.getX() + k && flag; ++l) {
+               for(int i1 = position.getZ() - k; i1 <= position.getZ() + k && flag; ++i1) {
+                  if (j >= 0 && j < worldIn.getMaxBuildHeight()) {
+                     if (!this.isReplaceable(worldIn, blockpos$mutableblockpos.set(l, j, i1))) {
+                        flag = false;
+                     }
+                  } else {
+                     flag = false;
+                  }
+               }
+            }
+         }
+
+         if (!flag) {
+            return false;
+         } else {
+            int extra = rand.nextInt(4);
+            BlockPos current = position.above(2 + extra);
+            WorldGenCustomStructures.generateInPosition(new WorldGenStructure("ball"), new Random(), worldIn, current, 3, 0, 3);
+            BlockPos center = new BlockPos(position.getX(), position.getY(), position.getZ());
+            boolean skip = true;
+
+            for(int z = 1; z <= 4; ++z) {
+               if (rand.nextDouble() <= (double)0.5F && skip) {
+                  skip = false;
+               } else {
+                  BlockPos root = center.above(3 + extra);
+                  root = this.getDirectionRoot(root, z, 3);
+                  this.placeThin(worldIn, root);
+                  root = root.below();
+                  this.placeThin(worldIn, root);
+                  root = this.getDirectionRoot(root, z, 1);
+                  this.placeThin(worldIn, root);
+
+                  while(!worldIn.getBlockState(root.below()).isSolidRender()) {
+                     root = root.below();
+                     this.placeThin(worldIn, root);
+                  }
+
+                  for(int j = 1; j <= 4; ++j) {
+                     BlockPos roots = this.getDirectionRoot(root, j, 1);
+                     if (!worldIn.getBlockState(roots).isSolidRender()) {
+                        this.placeThin(worldIn, roots);
+                     }
+                  }
+               }
             }
 
-            if (!flag) {
-                return false;
-            } else {
-                int extra = rand.nextInt(4);
-                BlockPos current = position.above(2 + extra);
-                WorldGenCustomStructures.generateInPosition(new WorldGenStructure("ball"), new Random(), worldIn, current, 3);
-                BlockPos center = new BlockPos(position.getX(), position.getY(), position.getZ());
-                boolean skip = true;
-
-                for (int z = 1; 4 >= z; ++z) {
-                    if (0.5D >= rand.nextDouble() && skip) {
-                        skip = false;
-                    } else {
-                        BlockPos root = center.above(3 + extra);
-                        root = this.getDirectionRoot(root, z, 3);
-                        this.placeThin(worldIn, root);
-                        root = root.below();
-                        this.placeThin(worldIn, root);
-                        root = this.getDirectionRoot(root, z, 1);
-                        this.placeThin(worldIn, root);
-
-                        while (!worldIn.getBlockState(root.below()).isSolidRender(worldIn, root.below())) {
-                            root = root.below();
-                            this.placeThin(worldIn, root);
-                        }
-
-                        for (int j = 1; 4 >= j; ++j) {
-                            BlockPos roots = this.getDirectionRoot(root, j, 1);
-                            if (!worldIn.getBlockState(roots).isSolidRender(worldIn, roots)) {
-                                this.placeThin(worldIn, roots);
-                            }
-                        }
-                    }
-                }
-
-                return true;
-            }
-        } else {
-            return false;
-        }
-    }
+            return true;
+         }
+      } else {
+         return false;
+      }
+   }
 
     private void placeThin(World worldIn, BlockPos pos) {
         if (worldIn.getBlockState(pos).getBlock() == Blocks.AIR) {

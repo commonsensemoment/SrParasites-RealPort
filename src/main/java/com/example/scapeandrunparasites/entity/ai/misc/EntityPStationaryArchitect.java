@@ -1,15 +1,20 @@
 package com.example.scapeandrunparasites.entity.ai.misc;
 
 import com.example.scapeandrunparasites.block.BlockInfestedStain;
+import com.example.scapeandrunparasites.block.BlockParasiteFog;
 import com.example.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.projectile.EntityBomb;
 import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPItems;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.world.SRPWorldData;
+import com.example.scapeandrunparasites.world.biome.BiomeParasiteBase;
+import javax.annotation.Nonnull;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -19,6 +24,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.potion.Effects;
 import net.minecraft.util.ActionResultType;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.Hand;
@@ -34,7 +40,6 @@ public abstract class EntityPStationaryArchitect extends EntityPStationary imple
     protected boolean convert = true;
     protected int[] mobID;
     protected int[] mobPT;
-    protected boolean rsSpawned = false;
     protected byte stage;
     protected float body;
     public int neededTime;
@@ -78,28 +83,79 @@ public abstract class EntityPStationaryArchitect extends EntityPStationary imple
         return this.neededTime;
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (this.topParticles > 0) {
-            --this.topParticles;
-        }
+   public void aiStep() {
+      super.aiStep();
+      if (this.topParticles > 0) {
+         --this.topParticles;
+      }
 
-        this.freeDead();
-        if (this.bombC > 0) {
-            --this.bombC;
-        }
-    }
+      if (this.bombC > 0) {
+         --this.bombC;
+      }
 
-    @Override
-    protected ActionResultType mobInteract(PlayerEntity player, Hand hand) {
-        Item wea = player.getItemBySlot(EquipmentSlotType.MAINHAND).getItem();
-        if (wea == SRPItems.itemEvolve.get()) {
+   }
+
+   protected boolean mobInteract(PlayerEntity player, Hand hand) {
+      if (hand == Hand.MAIN_HAND && !this.level.isClientSide) {
+         Item wea = player.getItemBySlot(EquipmentSlotType.MAINHAND).getItem();
+         if (wea == SRPItems.itemEvolve.get()) {
             this.canChangeVariant = true;
             this.setActualT(100000000);
-        }
-        return super.mobInteract(player, hand);
-    }
+            this.setActualT(100000000);
+            return true;
+         } else if (wea == SRPItems.itembase.get()) {
+            this.generateStructure();
+            return true;
+         } else {
+            return super.mobInteract(player, hand);
+         }
+      } else {
+         return super.mobInteract(player, hand);
+      }
+   }
+
+   public void die(DamageSource cause) {
+      super.die(cause);
+      if (!this.level.isClientSide) {
+         int i1 = this.blockPosition().getY();
+         double l1 = (double)this.blockPosition().getX();
+         double i2 = (double)this.blockPosition().getZ();
+         int BGrange = 2;
+
+         for(int k2 = -1 * BGrange; k2 <= 1 * BGrange; ++k2) {
+            for(int l2 = -1 * BGrange; l2 <= 1 * BGrange; ++l2) {
+               for(int j = -1 * BGrange; j <= 1 * BGrange; ++j) {
+                  double i3 = l1 + (double)k2;
+                  double k = (double)(i1 + j);
+                  double l = i2 + (double)l2;
+                  BlockPos blockpos = new BlockPos(i3, k, l);
+                  BlockState iblockstate = this.level.getBlockState(blockpos);
+                  Block block = iblockstate.getBlock();
+                  if (block == SRPBlocks.ParasiteFog.get()) {
+                     this.level.setBlock(blockpos, SRPBlocks.ParasiteFog.get().defaultBlockState().setValue(BlockParasiteFog.STAGE, 2));
+                  }
+               }
+            }
+         }
+
+         if (SRPConfigWorld.originActivated) {
+            return;
+         }
+
+         if (this.convert || ParasiteEventEntity.getRSchance(this.level) == (double)0.0F || !SRPConfigSystems.useEvolution && (double)SRPConfigSystems.rschance == (double)0.0F) {
+            BlockPos floor = (new BlockPos(this)).below();
+            Block bbb = this.level.getBlockState(floor).getBlock();
+            if (bbb == SRPBlocks.InfestedStain.get() || bbb == SRPBlocks.InfestedRubble.get()) {
+               int meta = bbb.getValue(this.level.getBlockState(floor));
+               if (meta <= SRPConfigSystems.rsBlockRevertStage && meta <= this.stage || ParasiteEventEntity.getRSchance(this.level) == (double)0.0F) {
+                  this.level.setBlock(floor, SRPBlocks.InfestedStain.get().defaultBlockState().setValue(BlockInfestedStain.STAGE, 5));
+                  this.level.func_175654_a(floor, SRPBlocks.InfestedStain.get().defaultBlockState().setValue(BlockInfestedStain.STAGE, 5).getBlock(), 40, 5);
+               }
+            }
+         }
+      }
+
+   }
 
     protected void freeDead() {
         if (!this.level.isClientSide && !this.isAlive()) {
@@ -144,19 +200,21 @@ public abstract class EntityPStationaryArchitect extends EntityPStationary imple
         }
     }
 
-    @Override
-    public int IDable() {
-        int flag = 0;
-        for (int i = 0; this.mobID.length > i; ++i) {
-            if (this.mobID[i] == -777) {
-                ++flag;
-            }
-        }
-        if (flag > this.totalP) {
-            flag = this.totalP;
-        }
-        return flag;
-    }
+   public int IDable() {
+      int flag = 0;
+
+      for(int j : this.mobID) {
+         if (j == -777) {
+            ++flag;
+         }
+      }
+
+      if (flag > this.totalP) {
+         flag = this.totalP;
+      }
+
+      return flag;
+   }
 
     @Override
     public void checkID() {
@@ -197,91 +255,88 @@ public abstract class EntityPStationaryArchitect extends EntityPStationary imple
         this.actualP += i;
     }
 
-    public void setRSSpawned(boolean in) {
-        this.rsSpawned = in;
-    }
-
-    public boolean getRSSpawned() {
-        return this.rsSpawned;
-    }
-
     public abstract float getBombDamage();
+
+   public abstract void generateStructure();
 
     @Override
     public boolean isPersistenceRequired() {
-        return SRPBiomes.BIOME_PARASITE_KEY.location().equals(this.level.getBiome(this.blockPosition()).getRegistryName()) ? true : super.isPersistenceRequired();
+      return this.level.getBiome(this.blockPosition()) instanceof BiomeParasiteBase ? true : super.isPersistenceRequired();
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        float red = this.getParasiteStatus() == 0 ? 0.4F : 1.0F;
-        boolean flag = super.hurt(source, amount * red);
-        if (flag && this.bombC == 0 && source != DamageSource.OUT_OF_WORLD) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (source == DamageSource.MAGIC && this.hasEffect(Effects.POISON) && amount == 1.0F) {
+         this.heal(1.0F * this.genePoisonHealing);
+         return false;
+      } else {
+         float red = this.getParasiteStatus() == 0 ? 0.4F : 1.0F;
+         boolean flag = super.hurt(source, amount * red);
+         if (flag && this.bombC == 0 && source != DamageSource.OUT_OF_WORLD) {
             if (!(source.getEntity() instanceof LivingEntity)) {
-                return flag;
-            }
-            if (source.getEntity().distanceToSqr(this) > 36.0D) {
-                return flag;
+               return flag;
             }
 
-            for (int i = 0; this.stage * 2 > i; ++i) {
-                double d0 = (double) ((float) this.getX() + this.level.random.nextFloat());
-                double d1 = (double) ((float) this.getY() + this.level.random.nextFloat());
-                double d2 = (double) ((float) this.getZ() + this.level.random.nextFloat());
-                double d3 = d0 - this.getX();
-                double d4 = d1 - this.getY();
-                double d5 = d2 - this.getZ();
-                double d6 = (double) MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
-                d3 /= d6;
-                d4 /= d6;
-                d5 /= d6;
-                double d7 = 0.5D / (d6 / 4.0D + 0.1D);
-                d7 *= (double) (this.level.random.nextFloat() * this.level.random.nextFloat() + 0.65F);
-                d3 *= d7;
-                d4 = d4 * d7 * (double) this.stage * 3.0D;
-                d5 *= d7;
-                EntityBomb bomb = new EntityBomb(this.level, this, false);
-                bomb.setFuse(60);
-                bomb.setStren(0.0F);
-                bomb.setSkin(1);
-                bomb.setDamage(this.getBombDamage(), this.stage);
-                bomb.xRot -= -20.0F;
-                bomb.copyPosition(this);
-                bomb.setMotion(d3, d4, d5, 0.35D, (double) ((float) this.stage / 10.0F * 2.0F));
-                this.level.addFreshEntity(bomb);
-                bomb.updateSTR();
+            if (source.getEntity().distanceToSqr(this) > (double)36.0F) {
+               return flag;
+            }
+
+            for(int i = 0; i < this.stage * 2; ++i) {
+               double d0 = (double)((float)this.getX() + this.level.random.nextFloat());
+               double d1 = (double)((float)this.getY() + this.level.random.nextFloat());
+               double d2 = (double)((float)this.getZ() + this.level.random.nextFloat());
+               double d3 = d0 - this.getX();
+               double d4 = d1 - this.getY();
+               double d5 = d2 - this.getZ();
+               double d6 = (double)MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
+               d3 /= d6;
+               d4 /= d6;
+               d5 /= d6;
+               double d7 = (double)0.5F / (d6 / (double)4.0F + 0.1);
+               d7 *= (double)(this.level.random.nextFloat() * this.level.random.nextFloat() + 0.65F);
+               d3 *= d7;
+               d4 = d4 * d7 * (double)this.stage * (double)3.0F;
+               d5 *= d7;
+               EntityBomb bomb = new EntityBomb(this.level, this, false);
+               bomb.setFuse(60);
+               bomb.setStren(0.0F);
+               bomb.setSkin(1);
+               bomb.setDamage(this.getBombDamage(), this.stage);
+               bomb.xRot -= -20.0F;
+               bomb.copyPosition(this);
+               bomb.setMotion(d3, d4, d5, 0.35, (double)((float)this.stage / 10.0F * 2.0F));
+               this.level.addFreshEntity(bomb);
+               bomb.updateSTR();
             }
 
             this.bombC = 80;
-        }
-        return flag;
-    }
+         }
 
-    @Override
-    public void addAdditionalSaveData(CompoundNBT compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("belongtors", this.getRSSpawned());
-        compound.putInt("tickse", this.actualTime);
-        compound.putInt("neededtime", this.neededTime);
-        compound.putBoolean("cangrowto", this.canGrowTo);
-    }
+         return flag;
+      }
+   }
 
-    @Override
-    public void readAdditionalSaveData(CompoundNBT compound) {
-        super.readAdditionalSaveData(compound);
-        if (compound.contains("belongtors", 99)) {
-            this.setRSSpawned(compound.getBoolean("belongtors"));
-        }
-        if (compound.contains("tickse", 99)) {
-            this.actualTime = compound.getInt("tickse");
-        }
-        if (compound.contains("neededtime", 99)) {
-            this.neededTime = compound.getInt("neededtime");
-        }
-        if (compound.contains("cangrowto", 99)) {
-            this.canGrowTo = compound.getBoolean("cangrowto");
-        }
-    }
+   public void addAdditionalSaveData(CompoundNBT compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putInt("tickse", this.actualTime);
+      compound.putInt("neededtime", this.neededTime);
+      compound.putBoolean("cangrowto", this.canGrowTo);
+   }
+
+   public void readAdditionalSaveData(CompoundNBT compound) {
+      super.readAdditionalSaveData(compound);
+      if (compound.contains("tickse", 99)) {
+         this.actualTime = compound.getInt("tickse");
+      }
+
+      if (compound.contains("neededtime", 99)) {
+         this.neededTime = compound.getInt("neededtime");
+      }
+
+      if (compound.contains("cangrowto", 99)) {
+         this.canGrowTo = compound.getBoolean("cangrowto");
+      }
+
+   }
 
     @Override
     public void handleEntityEvent(byte id) {

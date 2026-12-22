@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/harleskinn_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/harleskinn_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/harleskinn_slab_double"
+    }
+  }
+}

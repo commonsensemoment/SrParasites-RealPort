@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "srparasites:block/snow_short_grass"
+      },
+      {
+        "model": "srparasites:block/snow_short_grass_1"
+      },
+      {
+        "model": "srparasites:block/snow_short_grass_2"
+      },
+      {
+        "model": "srparasites:block/snow_short_grass_3"
+      },
+      {
+        "model": "srparasites:block/snow_short_grass_4"
+      }
+    ]
+  }
+}

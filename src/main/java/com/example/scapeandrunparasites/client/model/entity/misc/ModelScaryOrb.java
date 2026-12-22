@@ -1,15 +1,15 @@
 package com.example.scapeandrunparasites.client.model.entity.misc;
 
 import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.EntityScaryOrb;
+import com.example.scapeandrunparasites.entity.EntityOrbScary;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
-public class ModelScaryOrb extends ModelSRP<EntityScaryOrb> {
+public class ModelOrbScary extends ModelSRP<EntityOrbScary> {
     public ModelRenderer mainbody;
 
-    public ModelScaryOrb() {
+    public ModelOrbScary() {
         this.texWidth = 64;
         this.texHeight = 32;
         this.mainbody = new ModelRenderer(this, 0, 0);
@@ -29,7 +29,7 @@ public class ModelScaryOrb extends ModelSRP<EntityScaryOrb> {
     }
 
     @Override
-    public void setupAnim(EntityScaryOrb entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(EntityOrbScary entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.mainbody.y = 22.24F;
     }
 }

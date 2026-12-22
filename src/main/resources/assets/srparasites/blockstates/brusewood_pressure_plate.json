@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "srparasites:block/brusewood_pressure_plate_up"
+    },
+    "powered=true": {
+      "model": "srparasites:block/brusewood_pressure_plate_down"
+    }
+  }
+}

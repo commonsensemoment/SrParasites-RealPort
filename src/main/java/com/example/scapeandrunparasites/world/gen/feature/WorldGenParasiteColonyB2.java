@@ -6,6 +6,7 @@ import com.example.scapeandrunparasites.block.BlockParasiteStain;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import java.util.Random;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -17,146 +18,31 @@ public class WorldGenParasiteColonyB2 extends WorldGenParasiteColonyBase {
         this.floor = SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.DIRT);
     }
 
-    @Override
-    public boolean generate(World worldIn, Random rand, BlockPos position) {
-        this.placeWallsFour(worldIn, position.below(3), 3, rand, 1, this.floorColony);
-        this.addFloor(worldIn, position.below(1), 10, true);
-        this.placeBlock(worldIn, position.below(), this.floor);
-
-        for (int i = 0; 3 >= i; ++i) {
-            BlockPos helper = this.getDirectionRoot(position, i, 1);
-            BlockPos rootH = helper;
-            this.placeBlock(worldIn, helper, this.wall);
-
-            for (int o = 0; 2 > o; ++o) {
-                for (int times = 1; 1 >= times; ++times) {
-                    if (o == 0) {
-                        helper = this.getDirectionRoot(rootH, (i + 1) % 4, times);
-                    } else {
-                        helper = this.getDirectionRoot(rootH, (i + 3) % 4, times);
-                    }
-
-                    if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                        this.placeBlock(worldIn, helper.below(), this.wall);
-                    }
-
-                    this.placeBlock(worldIn, helper, this.wall);
-                }
-            }
-
-            helper = this.getDirectionRoot(rootH, i, 1);
-            rootH = helper;
-            this.placeBlock(worldIn, helper, this.wall);
-
-            for (int o = 0; 2 > o; ++o) {
-                for (int times = 1; 1 >= times; ++times) {
-                    if (o == 0) {
-                        helper = this.getDirectionRoot(rootH, (i + 1) % 4, times);
-                    } else {
-                        helper = this.getDirectionRoot(rootH, (i + 3) % 4, times);
-                    }
-
-                    if (!worldIn.getBlockState(helper.below()).isSolidRender(worldIn, helper.below())) {
-                        this.placeBlock(worldIn, helper.below(), this.wall);
-                    }
-
-                    this.placeBlock(worldIn, helper, this.wall);
-                }
-            }
-
-            helper = this.getDirectionRoot(rootH, i, 1);
-            this.placeBlock(worldIn, helper, this.wall);
-            helper = this.getDirectionRoot(helper, i, 1);
-            this.placeBlock(worldIn, helper, this.wall);
-        }
-
-        BlockPos var16 = position.above(1);
-        BlockPos layer = var16;
-
-        for (int i = 0; 3 >= i; ++i) {
-            var16 = this.getDirectionRoot(layer, i, 1);
-            BlockPos rootH = var16;
-            this.placeBlock(worldIn, var16, this.wall);
-
-            for (int o = 0; 2 > o; ++o) {
-                for (int times = 1; 1 >= times; ++times) {
-                    if (o == 0) {
-                        var16 = this.getDirectionRoot(rootH, (i + 1) % 4, times);
-                    } else {
-                        var16 = this.getDirectionRoot(rootH, (i + 3) % 4, times);
-                    }
-
-                    if (!worldIn.getBlockState(var16.below()).isSolidRender(worldIn, var16.below())) {
-                        this.placeBlock(worldIn, var16.below(), this.wall);
-                    }
-
-                    this.placeBlock(worldIn, var16, this.wall);
-                }
-            }
-
-            var16 = this.getDirectionRoot(rootH, i, 1);
-            this.placeBlock(worldIn, var16, this.wall);
-        }
-
-        var16 = layer.above(1);
-        layer = var16;
-
-        for (int i = 0; 3 >= i; ++i) {
-            var16 = this.getDirectionRoot(layer, i, 1);
-            BlockPos rootH = var16;
-            this.placeBlock(worldIn, var16, this.wall);
-
-            for (int o = 0; 2 > o; ++o) {
-                for (int times = 1; 1 >= times; ++times) {
-                    if (o == 0) {
-                        var16 = this.getDirectionRoot(rootH, (i + 1) % 4, times);
-                    } else {
-                        var16 = this.getDirectionRoot(rootH, (i + 3) % 4, times);
-                    }
-
-                    if (!worldIn.getBlockState(var16.below()).isSolidRender(worldIn, var16.below())) {
-                        this.placeBlock(worldIn, var16.below(), this.wall);
-                    }
-
-                    this.placeBlock(worldIn, var16, this.wall);
-                }
-            }
-        }
-
-        var16 = layer.above(1);
-        int tall = 10;
-
-        for (int current = 0; tall >= current; var16 = var16.above()) {
-            ++current;
-
-            for (int i = 0; 3 >= i; ++i) {
-                this.placeBlock(worldIn, this.getDirectionRoot(var16, i, 1), this.wall);
-            }
-        }
-
-        var16 = this.placeWallsOne(worldIn, var16, 2, rand, 10, this.wall, position.getY());
-        var16 = this.placeWallsTwo(worldIn, var16, 1, rand, 12, this.wall);
-        var16 = this.placeWallsThree(worldIn, var16, 3, rand, 13, this.wall);
-        var16 = this.placeWallsFour(worldIn, var16, 5, rand, 16, this.wall);
-        var16 = this.placeWallsThree(worldIn, var16, 3, rand, 21, this.wall);
-        if (rand.nextInt(3) == 0) {
-            var16 = this.placeWallsFour(worldIn, var16, 5, rand, 24, this.wall);
-            var16 = this.placeWallsThree(worldIn, var16, 3, rand, 29, this.wall);
-        }
-
-        this.placeBlock(worldIn, var16, this.wall);
-        switch (this.type) {
-            case 1:
-            case 2:
-            case 3:
-            default:
-                this.replaceLayer(worldIn, position.above(0), 8, this.wall, SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
-                this.replaceLayer(worldIn, position.above(1), 8, this.wall, SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
-                this.replaceLayer(worldIn, position.above(2), 8, this.wall, SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
-                this.addFloor(worldIn, position.above(tall + 4), 10, false);
-                return true;
-        }
-    }
+   public boolean generate(World worldIn, Random rand, BlockPos posss) {
+      this.replaceCircleGround(worldIn, posss.below(), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      this.replaceCircleGround(worldIn, posss.below(2), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      this.replaceCircleGround(worldIn, posss.below(3), 12, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.RED));
+      int missing = 40;
+      int height = 22 + rand.nextInt(10);
+      int kil = 3;
+      int sec = 2;
+      double spa = (double)(height / sec);
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), worldIn, worldIn.random, posss, (double)kil, sec, spa);
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.SACKFLESH), worldIn, worldIn.random, posss.above(1), (double)kil, sec, spa);
+      this.generateDNAHelix(SRPBlocks.ParasiteRubble.get().defaultBlockState().setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE), worldIn, worldIn.random, posss.above(2), (double)kil, sec, spa);
+      --kil;
+      this.generateDNAHelix(Blocks.BONE_BLOCK.defaultBlockState(), worldIn, worldIn.random, posss.above(3), (double)kil, sec, spa);
+      kil += 2;
+      sec = 2;
+      this.generateDNAHelix(SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER), worldIn, worldIn.random, posss, (double)kil, sec, spa);
+      posss = posss.above(height);
+      if (rand.nextBoolean()) {
+         return true;
+      } else {
+         this.generateSphere(worldIn, posss, 4, 3, rand, rand.nextInt(20) == 0, 4, true, 1, 3, 2, SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FLESH), SRPBlocks.ParasiteStain.get().defaultBlockState().setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER), Blocks.AIR.defaultBlockState(), missing);
+         return true;
+      }
+   }
 
     private BlockPos placeWallsOne(World worldIn, BlockPos position, int loop, Random rand, int longer, BlockState state, int oY) {
         BlockPos currentP = position;

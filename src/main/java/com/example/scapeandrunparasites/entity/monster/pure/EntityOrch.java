@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.pure;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatusAOE;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIEvadeDash;
@@ -21,6 +22,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -47,13 +49,13 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraft.util.math.vector.Vector3d;
 
 public class EntityOrch extends EntityPPure implements EntityCutomAttack, EntityCanShoot {
    private float attackTimer;
@@ -166,7 +168,7 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
    }
 
    @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag) {
          entityIn.setDeltaMovement(entityIn.getDeltaMovement().add(0.0D, 0.5000000059604645D, 0.0D));
@@ -211,9 +213,8 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
       return flag;
    }
 
-   @Override
-   protected void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound(SRPSounds.MOBSILENCE.get(), 0.15F, 1.0F);
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.HEAVY_STEPS_MULTIPLE.get(), 0.15F, 1.0F);
    }
 
    @Override
@@ -325,11 +326,10 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
       }
    }
 
-   @Override
    public void skillBreakBlocks() {
       if (this.getBlockH() != 0.0F) {
          int blocksbroke = 0;
-         int i1 = MathHelper.floor(this.getY() + 0.1D);
+         int i1 = MathHelper.floor(this.getY() + 0.1);
          double l1 = this.getX();
          double i2 = this.getZ();
          boolean flag = false;
@@ -337,48 +337,46 @@ public class EntityOrch extends EntityPPure implements EntityCutomAttack, Entity
          int offsetT = 0;
          if (this.getTarget() != null) {
             LivingEntity target = this.getTarget();
-            if (target.distanceToSqr(this.getX(), target.getY(), this.getZ()) < 9.0D) {
-               if (target.getY() - this.getY() < -1.0D) {
+            if (target.distanceToSqr(this.getX(), target.getY(), this.getZ()) < (double)9.0F) {
+               if (target.getY() - this.getY() < (double)-1.0F) {
                   offsetT -= 2;
-               } else if (target.getY() - this.getY() > 2.0D) {
+               } else if (target.getY() - this.getY() > (double)2.0F) {
                   ++offsetT;
                   this.BGrange = 0;
                }
             }
          }
-         for (int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
-            for (int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
-               for (int j = 1 + offsetT; j <= this.BGheight + offsetT; ++j) {
-                  double i3 = l1 + (double) k2;
-                  double k = (double) (i1 + j);
-                  double l = i2 + (double) l2;
+
+         for(int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
+            for(int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
+               for(int j = 1 + offsetT; j <= this.BGheight + offsetT; ++j) {
+                  double i3 = l1 + (double)k2;
+                  double k = (double)(i1 + j);
+                  double l = i2 + (double)l2;
                   BlockPos blockpos = new BlockPos(i3, k, l);
                   BlockState iblockstate = this.level.getBlockState(blockpos);
                   Block block = iblockstate.getBlock();
                   float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                  if (bHard <= this.getBlockH() && bHard > 0.0F
-                          && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get()
-                          && block != SRPBlocks.ParasiteRubbleDense.get()
-                          && block != SRPBlocks.ParasiteCanisterActive.get()) {
+                  if (bHard <= this.getBlockH() && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get()) {
                      String name = block.getRegistryName().toString();
-                     if (!this.blockException(name) && block != Blocks.AIR
-                           && block.canEntityDestroy(iblockstate, this.level, blockpos, this)
-                           && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
+                     if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
                         if (!SRPConfig.cystActive) {
                            this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
                         } else {
-                           int meta = 0;
+                           int meta = block.getValue(iblockstate);
                            flag = this.destroyBlockPos(blockpos, false) || flag;
                            if (SRPConfig.doTileDrops) {
                               this.addToBlockInv(name + ";" + meta);
                            }
                         }
+
                         ++blocksbroke;
                      }
                   }
                }
             }
          }
+
          this.BGrange = Brangeatm;
          this.SkillBGflag = true;
       }

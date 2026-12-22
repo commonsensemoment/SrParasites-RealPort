@@ -1,10 +1,13 @@
 package com.example.scapeandrunparasites.entity.monster.deterrent.nexus;
 
+import com.example.scapeandrunparasites.entity.EntityBodyModel;
 import com.example.scapeandrunparasites.entity.ai.EntityAIBlockInfest;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPBeckon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.SRPAttributes;
+import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -13,27 +16,28 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.world.World;
+import net.minecraft.world.server.ServerBossInfo;
 
-public class EntityVenkrolSV extends EntityPStationaryArchitect {
-   private EntityAIBlockInfest infestation = new EntityAIBlockInfest(this, 2);
+public class EntityVenkrolSV extends EntityPBeckon {
 
    public EntityVenkrolSV(EntityType<? extends EntityVenkrolSV> type, World worldIn) {
       super(type, worldIn);
+      this.bossInfo = (ServerBossInfo)(new ServerBossInfo(this.getDisplayName(), Color.RED, Overlay.PROGRESS)).setDarkenScreen(false);
       this.noCulling = true;
-      this.totalP = SRPConfigMobs.venkrolTotalActiveMobs;
-      this.mobID = new int[this.totalP + SRPConfigMobs.venkrollimit];
-      this.mobPT = new int[this.totalP + SRPConfigMobs.venkrollimit];
-      this.stage = 3;
-      this.xpReward = SRPAttributes.XP_ADAPTED * 2;
-      if (SRPAttributes.rsBlockI) {
-         this.goalSelector.addGoal(3, this.infestation);
-      }
-
-      for (int i = 0; i < this.mobID.length; ++i) {
-         this.mobID[i] = -777;
-      }
-
-      this.setBODY(1.0F);
+      this.xpReward = SRPAttributes.XP_ADAPTED * 4;
+      this.buried = 0.1;
+      this.setParasiteStatus(3);
+      this.damageCap = SRPConfig.nexussivCap;
+      this.pointCap = SRPConfig.nexussivPointCap;
+      this.pointReduction = SRPConfig.nexussivPointRed;
+      this.chanceLearn = SRPConfig.nexussivChanceLe;
+      this.chanceLearnFire = SRPConfig.nexussivChanceLeFire;
+      this.DamageTypeCap = SRPConfig.nexussivPointDamCap;
+      this.head = new EntityBodyModel(this, 2.2F, 3.7F, 1.0F, 0.0F, 13.3F, -1, 1, false, 0.2F);
+      this.head.setSkin(3);
+      this.base = new EntityBodyModel(this, 3.2F, 1.2F, 1.0F, 0.0F, 0.0F, -1, 2, false, 0.2F);
+      this.base.setSkin(2);
+      this.valueEvDeath = SRPConfig.nexussivLoosingEPValue;
    }
 
    public EntityVenkrolSV(World worldIn) {
@@ -60,15 +64,10 @@ public class EntityVenkrolSV extends EntityPStationaryArchitect {
             .add(Attributes.FOLLOW_RANGE, 24.0D);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
-      this.freeDead();
-      if (this.getParasiteStatus() == 0) {
-         this.setBODY(0.04F);
-      } else {
-         this.setBODY(-0.04F);
-      }
+      this.head.tick();
+      this.base.tick();
    }
 
    @Override
@@ -76,21 +75,24 @@ public class EntityVenkrolSV extends EntityPStationaryArchitect {
       return 8.5F;
    }
 
-   public void setBODY(float in) {
-      in += this.getBODY();
-      if (in > 0.5F) {
-         in = 0.5F;
+   public void remove() {
+      if (this.head != null) {
+         this.level.remove(this.head);
       }
 
-      if (in < 0.0F) {
-         in = 0.0F;
+      if (this.base != null) {
+         this.level.remove(this.base);
       }
 
-      this.body = in;
+      super.remove();
    }
 
    @Override
    public float getBombDamage() {
       return (float) SRPAttributes.VENKROLSIV_ATTACK_DAMAGE;
    }
+   private EntityBodyModel head;
+   private EntityBodyModel base;
+   private int ticksss;
+   private final ServerBossInfo bossInfo;
 }

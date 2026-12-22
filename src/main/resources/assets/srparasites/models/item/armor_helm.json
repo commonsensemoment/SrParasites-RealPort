@@ -1,14 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/armor_helm"
-    },
-    "overrides": [
-        {
-            "predicate": {
-                "vinni": 1
-            },
-            "model": "srparasites:item/armor_helm_v"
-        }
-    ]
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "SRParasites:items/armor_helm"
+  }
 }

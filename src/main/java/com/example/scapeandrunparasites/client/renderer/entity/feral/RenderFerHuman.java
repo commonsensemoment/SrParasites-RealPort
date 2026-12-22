@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.feral;
 
 import com.example.scapeandrunparasites.client.model.entity.feral.ModelFerHuman;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.feral.EntityFerHuman;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,7 +9,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderFerHuman extends MobRenderer<EntityFerHuman, ModelFerHuman> {
+public class RenderFerHuman extends RenderSRP<EntityFerHuman> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/ferhuman.png");
 
     public RenderFerHuman(EntityRendererManager manager) {

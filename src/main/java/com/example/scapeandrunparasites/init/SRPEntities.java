@@ -1,12 +1,40 @@
 package com.example.scapeandrunparasites.init;
 
+import com.example.scapeandrunparasites.entity.monster.abomination.EntityAboBodies;
+import com.example.scapeandrunparasites.entity.monster.abomination.EntityAboHead;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityCruxB;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityDone;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityGim;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityGimAdapted;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityIkiAdapted;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityLeer;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityLumAdapted;
+import com.example.scapeandrunparasites.entity.projectile.EntityMeteor;
+import com.example.scapeandrunparasites.entity.EntityOrbBoom;
+import com.example.scapeandrunparasites.entity.monster.pure.EntityRond;
+import com.example.scapeandrunparasites.entity.monster.focused.EntityBanoFocused;
+import com.example.scapeandrunparasites.entity.EntityOrbScary;
+import com.example.scapeandrunparasites.entity.EntityOrbVoid;
+import com.example.scapeandrunparasites.entity.projectile.EntityProjectileEffects;
+import com.example.scapeandrunparasites.entity.projectile.EntityProjectileHebluLight;
+import com.example.scapeandrunparasites.entity.projectile.EntityProjectileKirinSlash;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityQuac;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeBear;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeCow;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeEnderman;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeHuman;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeSheep;
+import com.example.scapeandrunparasites.entity.monster.infected.special.EntitySpeVillager;
+import com.example.scapeandrunparasites.entity.monster.inborn.EntityViin;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityWymoAdapted;
+import com.example.scapeandrunparasites.entity.monster.primitive.EntityZaa;
+import com.example.scapeandrunparasites.entity.monster.adapted.EntityZaaAdapted;
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.entity.EntityBody;
 import com.example.scapeandrunparasites.entity.EntityBodyModel;
 import com.example.scapeandrunparasites.entity.EntityDamage;
 import com.example.scapeandrunparasites.entity.EntityParasiticScent;
 import com.example.scapeandrunparasites.entity.EntityRemain;
-import com.example.scapeandrunparasites.entity.EntityScaryOrb;
 import com.example.scapeandrunparasites.entity.EntitySource;
 import com.example.scapeandrunparasites.entity.EntityToxicCloud;
 import com.example.scapeandrunparasites.entity.monster.EntityBiomass;
@@ -25,7 +53,7 @@ import com.example.scapeandrunparasites.entity.monster.ancient.EntityOronco;
 import com.example.scapeandrunparasites.entity.monster.ancient.EntityOroncoTen;
 import com.example.scapeandrunparasites.entity.monster.ancient.EntityTerla;
 import com.example.scapeandrunparasites.entity.monster.awakened.EntityOroncoAW;
-import com.example.scapeandrunparasites.entity.monster.crude.EntityCrux;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityCruxA;
 import com.example.scapeandrunparasites.entity.monster.crude.EntityHeed;
 import com.example.scapeandrunparasites.entity.monster.crude.EntityHost;
 import com.example.scapeandrunparasites.entity.monster.crude.EntityHostII;
@@ -121,7 +149,7 @@ import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityFla
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityJinjo;
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityLencia;
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityPheon;
-import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntitySoo;
+import com.example.scapeandrunparasites.entity.monster.pure.EntitySoo;
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityTenn;
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityVesta;
 import com.example.scapeandrunparasites.entity.projectile.EntityBomb;
@@ -228,7 +256,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityFerWolf>> FER_WOLF = registerMob("fer_wolf", EntityFerWolf::new, 0.6F, 0.85F, 8);
 
     // --- Crude & Derived Parasites ---
-    public static final RegistryObject<EntityType<EntityCrux>> CRUXA = registerMob("crux", EntityCrux::new, 0.9F, 1.5F, 8);
+    public static final RegistryObject<EntityType<EntityCruxA>> CRUXA = registerMob("crux", EntityCruxA::new, 0.9F, 1.5F, 8);
     public static final RegistryObject<EntityType<EntityHeed>> HEED = registerMob("heed", EntityHeed::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHost>> HOST = registerMob("host", EntityHost::new, 0.9F, 1.8F, 8);
     public static final RegistryObject<EntityType<EntityHostII>> HOST_II = registerMob("hostii", EntityHostII::new, 1.2F, 2.2F, 8);
@@ -320,7 +348,6 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityBody>> ENTITY_BODY = registerMisc("entitybody", EntityBody::new, 0.5F, 0.5F, 4, 10, true);
     public static final RegistryObject<EntityType<EntityBodyModel>> ENTITY_BODY_MODEL = registerMisc("entitybodymodel", EntityBodyModel::new, 0.5F, 0.5F, 4, 10, true);
     public static final RegistryObject<EntityType<EntityRemain>> ENTITY_REMAIN = registerMisc("entityremain", EntityRemain::new, 0.5F, 0.5F, 4, 10, true);
-    public static final RegistryObject<EntityType<EntityScaryOrb>> ORB = registerMisc("orb", EntityScaryOrb::new, 0.5F, 0.5F, 4, 10, true);
 
     // --- Projectiles ---
     public static final RegistryObject<EntityType<EntityProjectileHomming>> HOMMING = registerMisc("homming", EntityProjectileHomming::new, 0.5F, 0.5F, 4, 10, false);
@@ -341,7 +368,60 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityProjectileWebball>> WEB_BALL = registerMisc("webball", EntityProjectileWebball::new, 0.5F, 0.5F, 4, 10, false);
     public static final RegistryObject<EntityType<EntityThrowableAntiInfestedBlock>> ANTI_INFESTED = registerMisc("antiinfested", EntityThrowableAntiInfestedBlock::new, 0.5F, 0.5F, 4, 10, false);
 
+    // --- Added in SRP 1.10.9 ---
+    public static final RegistryObject<EntityType<EntityRond>> ROND = registerMob("rond", EntityRond::new, 1.0F, 1.0F, 8);
+    public static final RegistryObject<EntityType<EntityBanoFocused>> BANOFOCUSED = registerMob("bano_focused", EntityBanoFocused::new, 1.0F, 1.0F, 8);
+    public static final RegistryObject<EntityType<EntitySpeEnderman>> SPEENDERMAN = registerMob("mar_enderman", EntitySpeEnderman::new, 0.6F, 2.9F, 8);
+    public static final RegistryObject<EntityType<EntitySpeCow>> SPECOW = registerMob("mar_cow", EntitySpeCow::new, 0.9F, 1.4F, 8);
+    public static final RegistryObject<EntityType<EntitySpeVillager>> SPEVILLAGER = registerMob("mar_villager", EntitySpeVillager::new, 0.6F, 2.75F, 8);
+    public static final RegistryObject<EntityType<EntitySpeHuman>> SPEHUMAN = registerMob("mar_human", EntitySpeHuman::new, 0.6F, 1.95F, 8);
+    public static final RegistryObject<EntityType<EntitySpeSheep>> SPESHEEP = registerMob("mar_sheep", EntitySpeSheep::new, 0.7566F, 2.85F, 8);
+    public static final RegistryObject<EntityType<EntitySpeBear>> SPEBEAR = registerMob("mar_bear", EntitySpeBear::new, 1.3F, 1.4F, 8);
+    public static final RegistryObject<EntityType<EntityAboBodies>> ABOBODIES = registerMob("abo_bodies", EntityAboBodies::new, 1.95154F, 2.95F, 8);
+    public static final RegistryObject<EntityType<EntityAboHead>> ABOHEAD = registerMob("abo_head", EntityAboHead::new, 1.954F, 2.73F, 8);
+    public static final RegistryObject<EntityType<EntityViin>> VIIN = registerMob("lice", EntityViin::new, 0.85F, 1.0F, 8);
+    public static final RegistryObject<EntityType<EntityCruxB>> CRUXB = registerMob("crux_incomplete", EntityCruxB::new, 1.31F, 1.1F, 8);
+    public static final RegistryObject<EntityType<EntityDone>> DONE = registerMob("dredge", EntityDone::new, 0.8F, 3.4F, 8);
+    public static final RegistryObject<EntityType<EntityLeer>> LEER = registerMob("airscrew", EntityLeer::new, 2.1F, 7.1F, 8);
+    public static final RegistryObject<EntityType<EntityQuac>> QUAC = registerMob("carrier_worm", EntityQuac::new, 1.321F, 1.2F, 8);
+    public static final RegistryObject<EntityType<EntityGim>> GIM = registerMob("pri_viscera", EntityGim::new, 1.211F, 2.351F, 8);
+    public static final RegistryObject<EntityType<EntityZaa>> ZAA = registerMob("pri_burrower", EntityZaa::new, 1.0F, 0.25F, 8);
+    public static final RegistryObject<EntityType<EntityWymoAdapted>> WYMOADAPTED = registerMob("ada_tozoon", EntityWymoAdapted::new, 1.321F, 1.2F, 8);
+    public static final RegistryObject<EntityType<EntityLumAdapted>> LUMADAPTED = registerMob("ada_devourer", EntityLumAdapted::new, 0.901F, 3.5F, 8);
+    public static final RegistryObject<EntityType<EntityIkiAdapted>> IKIADAPTED = registerMob("ada_vermin", EntityIkiAdapted::new, 1.1F, 1.4F, 8);
+    public static final RegistryObject<EntityType<EntityGimAdapted>> GIMADAPTED = registerMob("ada_viscera", EntityGimAdapted::new, 1.511F, 3.655F, 8);
+    public static final RegistryObject<EntityType<EntityZaaAdapted>> ZAAADAPTED = registerMob("ada_burrower", EntityZaaAdapted::new, 1.321F, 1.2F, 8);
+    public static final RegistryObject<EntityType<EntityProjectileEffects>> PROJECTILEEFFECTS = registerMisc("salivaeff", EntityProjectileEffects::new, 0.3F, 0.3F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityProjectileHebluLight>> PROJECTILEHEBLULIGHT = registerMisc("heblu_light", EntityProjectileHebluLight::new, 0.65F, 0.65F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityProjectileKirinSlash>> PROJECTILEKIRINSLASH = registerMisc("kirin_slash", EntityProjectileKirinSlash::new, 0.25F, 0.25F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityOrbScary>> ORBSCARY = registerMisc("orbscary", EntityOrbScary::new, 0.5F, 0.5F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityOrbVoid>> ORBVOID = registerMisc("orbvoid", EntityOrbVoid::new, 0.5F, 0.5F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityOrbBoom>> ORBBOOM = registerMisc("orbboom", EntityOrbBoom::new, 0.5F, 0.5F, 8, 10, true);
+    public static final RegistryObject<EntityType<EntityMeteor>> METEOR = registerMisc("meteor", EntityMeteor::new, 4.5F, 4.5F, 8, 10, true);
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(ROND.get(), EntityRond.createAttributes().build());
+        event.put(BANOFOCUSED.get(), EntityBanoFocused.createAttributes().build());
+        event.put(SPEENDERMAN.get(), EntitySpeEnderman.createAttributes().build());
+        event.put(SPECOW.get(), EntitySpeCow.createAttributes().build());
+        event.put(SPEVILLAGER.get(), EntitySpeVillager.createAttributes().build());
+        event.put(SPEHUMAN.get(), EntitySpeHuman.createAttributes().build());
+        event.put(SPESHEEP.get(), EntitySpeSheep.createAttributes().build());
+        event.put(SPEBEAR.get(), EntitySpeBear.createAttributes().build());
+        event.put(ABOBODIES.get(), EntityAboBodies.createAttributes().build());
+        event.put(ABOHEAD.get(), EntityAboHead.createAttributes().build());
+        event.put(VIIN.get(), EntityViin.createAttributes().build());
+        event.put(CRUXB.get(), EntityCruxB.createAttributes().build());
+        event.put(DONE.get(), EntityDone.createAttributes().build());
+        event.put(LEER.get(), EntityLeer.createAttributes().build());
+        event.put(QUAC.get(), EntityQuac.createAttributes().build());
+        event.put(GIM.get(), EntityGim.createAttributes().build());
+        event.put(ZAA.get(), EntityZaa.createAttributes().build());
+        event.put(WYMOADAPTED.get(), EntityWymoAdapted.createAttributes().build());
+        event.put(LUMADAPTED.get(), EntityLumAdapted.createAttributes().build());
+        event.put(IKIADAPTED.get(), EntityIkiAdapted.createAttributes().build());
+        event.put(GIMADAPTED.get(), EntityGimAdapted.createAttributes().build());
+        event.put(ZAAADAPTED.get(), EntityZaaAdapted.createAttributes().build());
         event.put(BIOMASS.get(), EntityBiomass.createAttributes().build());
         event.put(WAVE.get(), EntityWave.createAttributes().build());
         event.put(WAVE_SHOCK.get(), EntityWaveShock.createAttributes().build());
@@ -398,7 +478,7 @@ public class SRPEntities {
         event.put(FER_VILLAGER.get(), EntityFerVillager.createAttributes().build());
         event.put(FER_WOLF.get(), EntityFerWolf.createAttributes().build());
 
-        event.put(CRUXA.get(), EntityCrux.createAttributes().build());
+        event.put(CRUXA.get(), EntityCruxA.createAttributes().build());
         event.put(HEED.get(), EntityHeed.createAttributes().build());
         event.put(HOST.get(), EntityHost.createAttributes().build());
         event.put(HOST_II.get(), EntityHostII.createAttributes().build());

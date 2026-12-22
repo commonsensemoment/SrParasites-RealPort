@@ -5,6 +5,7 @@ import com.example.scapeandrunparasites.entity.monster.primitive.EntityIki;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelIki extends ModelSRP<EntityIki> {
@@ -496,31 +497,56 @@ public class ModelIki extends ModelSRP<EntityIki> {
     }
 
     @Override
-    public void setupAnim(EntityIki entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+     public void setupAnim(EntityIki mob, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         float f1 = MathHelper.cos(ageInTicks * 0.14986F) * 0.1872F;
-        float f2 = MathHelper.cos(ageInTicks * 0.13786F) * 0.2219872F;
+         float f2 = MathHelper.sin(ageInTicks * 0.13786F) * 0.2219872F;
         float f3 = MathHelper.cos(ageInTicks * 0.12786F) * 0.2872F;
-        float f4 = MathHelper.cos(ageInTicks * 0.1286F) * 0.1972F;
+         float f4 = MathHelper.sin(ageInTicks * 0.1286F) * 0.1972F;
+         float fUp = (float)mob.yd * 0.2972F;
         this.mainbody.z = 15.0F;
+         this.mainbody.y = 7.0F + (f4 / 2.0F) * 16.0F;
+         this.mainbody.xRot = f3 / 2.0F;
+         this.mainbody.zRot = f3 / 8.0F;
+         this.bh.xRot = f4 + 0.15F;
         this.jointFLA.zRot = f1;
         this.jointFLA_1.zRot = -f3;
-        this.jointFLA_2.zRot = f4;
-        this.jointFLA_3.zRot = -f1;
-        this.jointFLA_4.zRot = f2;
+         this.jointFLA_2.zRot = f4 * -3.0F;
+         this.jointFLA_3.zRot = f1 * -6.0F - 0.5F;
+         this.jointFLA_4.zRot = f2 * -3.0F;
+         this.jointFLA.yRot = -fUp;
+         this.jointFLA_1.yRot = -fUp;
+         this.jointFLA_2.yRot = -fUp;
+         this.jointFLA_3.yRot = -fUp;
+         this.jointFLA_4.yRot = -fUp;
         this.jointFRA.zRot = f3;
         this.jointFRA_1.zRot = -f4;
-        this.jointFRA_2.zRot = f1;
-        this.jointFRA_3.zRot = -f2;
-        this.jointFRA_4.zRot = -f3;
+         this.jointFRA_2.zRot = f1 * -3.0F;
+         this.jointFRA_3.zRot = -f2 * -6.0F - 0.5F;
+         this.jointFRA_4.zRot = -f3 * -3.0F;
+         this.jointFRA.yRot = -fUp;
+         this.jointFRA_1.yRot = -fUp;
+         this.jointFRA_2.yRot = -fUp;
+         this.jointFRA_3.yRot = -fUp;
+         this.jointFRA_4.yRot = -fUp;
         this.jointBLA.zRot = -f4;
         this.jointBLA_1.zRot = f3;
-        this.jointBLA_2.zRot = f1;
-        this.jointBLA_3.zRot = f2;
-        this.jointBLA_4.zRot = -f3;
+         this.jointBLA_2.zRot = f1 * -3.0F;
+         this.jointBLA_3.zRot = f2 * -6.0F - 0.5F;
+         this.jointBLA_4.zRot = -f3 * -3.0F;
+         this.jointBLA.yRot = -fUp;
+         this.jointBLA_1.yRot = -fUp;
+         this.jointBLA_2.yRot = -fUp;
+         this.jointBLA_3.yRot = -fUp;
+         this.jointBLA_4.yRot = -fUp;
         this.jointBRA.zRot = f2;
         this.jointBRA_1.zRot = -f1;
-        this.jointBRA_2.zRot = f2;
-        this.jointBRA_3.zRot = f3;
-        this.jointBRA_4.zRot = -f4;
+         this.jointBRA_2.zRot = f2 * -3.0F;
+         this.jointBRA_3.zRot = f3 * -6.0F - 0.5F;
+         this.jointBRA_4.zRot = -f4 * -3.0F;
+         this.jointBRA.yRot = -fUp;
+         this.jointBRA_1.yRot = -fUp;
+         this.jointBRA_2.yRot = -fUp;
+         this.jointBRA_3.yRot = -fUp;
+         this.jointBRA_4.yRot = -fUp;
     }
 }

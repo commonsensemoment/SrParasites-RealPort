@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.client.renderer.entity.misc;
 import com.example.scapeandrunparasites.client.model.ModelSRP;
 import com.example.scapeandrunparasites.client.model.entity.misc.ModelBiomassPod;
 import com.example.scapeandrunparasites.client.model.entity.misc.ModelBiomassVenkrol;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.EntityBiomass;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.IRenderTypeBuffer;
@@ -11,7 +12,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderBiomass extends MobRenderer<EntityBiomass, ModelSRP<EntityBiomass>> {
+public class RenderBiomass extends RenderSRP<EntityBiomass> {
     protected static final ModelSRP<EntityBiomass> modelV = new ModelBiomassVenkrol();
     protected static final ModelSRP<EntityBiomass> modelP = new ModelBiomassPod();
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/biomassvenkrol.png");

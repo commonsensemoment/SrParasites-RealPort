@@ -64,10 +64,26 @@ public class ParticleSpawner {
                 part = new ParticleBiomass(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
             } else if (type == SRPEnumParticle.EEN) {
                 part = new ParticleEen(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+            } else if (type == SRPEnumParticle.FLASH) {
+               part = new ParticleFlash(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, r, g, b);
+            } else if (type == SRPEnumParticle.DOT) {
+               part = new ParticleDot(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, (float)r, (float)g, (float)b);
+            } else if (type == SRPEnumParticle.WIND) {
+               part = new ParticleWind(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+            } else if (type == SRPEnumParticle.COOLER_FOG) {
+               part = new ParticleCoolerFog(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+            } else if (type == SRPEnumParticle.RAGE) {
+               part = new ParticleRage(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+            }
+            if (type == SRPEnumParticle.BLOOD) {
+               part = new ParticleBlood(mc.level, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, r);
             }
 
             if (part != null) {
+
+            if (part != null) {
                 mc.particleEngine.add(part);
+            }
             }
             return part;
         }

@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "half=top,variant=flesh": {
+      "model": "srparasites:block/slabflesh_top"
+    },
+    "half=bottom,variant=flesh": {
+      "model": "srparasites:block/slabflesh_bottom"
+    },
+    "half=top,variant=bone": {
+      "model": "srparasites:block/slabbone_top"
+    },
+    "half=bottom,variant=bone": {
+      "model": "srparasites:block/slabbone_bottom"
+    },
+    "half=top,variant=stone": {
+      "model": "srparasites:block/slabstone_top"
+    },
+    "half=bottom,variant=stone": {
+      "model": "srparasites:block/slabstone_bottom"
+    },
+    "half=top,variant=stonedebris": {
+      "model": "srparasites:block/slabstonedebris_top"
+    },
+    "half=bottom,variant=stonedebris": {
+      "model": "srparasites:block/slabstonedebris_bottom"
+    },
+    "half=top,variant=wood": {
+      "model": "srparasites:block/slabwood_top"
+    },
+    "half=bottom,variant=wood": {
+      "model": "srparasites:block/slabwood_bottom"
+    },
+    "half=top,variant=bricks": {
+      "model": "srparasites:block/slabbricks_top"
+    },
+    "half=bottom,variant=bricks": {
+      "model": "srparasites:block/slabbricks_bottom"
+    },
+    "half=top,variant=metal": {
+      "model": "srparasites:block/slabmetal_top"
+    },
+    "half=bottom,variant=metal": {
+      "model": "srparasites:block/slabmetal_bottom"
+    },
+    "half=top,variant=obsidian": {
+      "model": "srparasites:block/slabobsidian_top"
+    },
+    "half=bottom,variant=obsidian": {
+      "model": "srparasites:block/slabobsidian_bottom"
+    },
+    "half=top,variant=fungus": {
+      "model": "srparasites:block/slabfungus_top"
+    },
+    "half=bottom,variant=fungus": {
+      "model": "srparasites:block/slabfungus_bottom"
+    }
+  }
+}

@@ -1,13 +1,14 @@
 package com.example.scapeandrunparasites.client.renderer.entity.hijacked;
 
 import com.example.scapeandrunparasites.client.model.entity.hijacked.ModelHiGolem;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.hijacked.EntityHiGolem;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
-public class RenderHiGolem extends MobRenderer<EntityHiGolem, ModelHiGolem> {
+public class RenderHiGolem extends RenderSRP<EntityHiGolem> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/higolem.png");
 
     public RenderHiGolem(EntityRendererManager manager) {

@@ -9,6 +9,7 @@ import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
@@ -61,115 +62,117 @@ public class EntityAIVenkrolSummon extends Goal {
         this.parentEntity.setParasiteStatus(0);
     }
 
-    @Override
-    public void tick() {
-        if (this.locked) {
+   public void tick() {
+      if (this.locked) {
+         --this.attackTimer;
+         if (this.attackTimer <= -200) {
+            this.locked = false;
+            this.attackTimer = -this.sCooldown;
+         }
+      } else if (this.parentEntity.getTarget() == null) {
+         if (this.attackTimer > 0) {
             --this.attackTimer;
-            if (-200 >= this.attackTimer) {
-                this.locked = false;
-                this.attackTimer = -this.sCooldown;
-            }
-        } else if (this.parentEntity.getTarget() == null) {
-            if (this.attackTimer > 0) {
-                --this.attackTimer;
-            }
-        } else if (!this.parentEntity.getTarget().isAlive()) {
-            if (this.attackTimer > 0) {
-                --this.attackTimer;
-            }
-        } else {
-            LivingEntity target = this.parentEntity.getTarget();
-            if (this.parentEntity.canSee(target)) {
-                ++this.attackTimer;
-                this.parentEntity.level.broadcastEntityEvent(this.parentEntity, (byte) 12);
-                if (this.attackTimer % 20 == 0 && this.attackTimer > 0) {
-                    if (this.attackTimer == 20) {
-                        this.extraV = this.countNeraby(this.parentEntity.getId());
-                        this.extraM = Math.floor((double) this.extraV * this.totalM);
-                        this.flag = this.extraV >= this.totalV;
-                        this.setNearbyNonConted(this.parentEntity.getId());
-                        EntityCanSummon parent = this.parentEntity;
-                        parent.checkID();
-                    }
+         }
+      } else if (this.parentEntity.getTarget().removed) {
+         if (this.attackTimer > 0) {
+            --this.attackTimer;
+         }
+      } else {
+         LivingEntity target = this.parentEntity.getTarget();
+         if (this.parentEntity.canSee(target)) {
+            ++this.attackTimer;
+            this.parentEntity.level.broadcastEntityEvent(this.parentEntity, (byte)12);
+            if (this.attackTimer % 20 == 0 && this.attackTimer > 0) {
+               if (this.attackTimer == 20) {
+                  this.extraV = this.countNeraby(this.parentEntity.getId());
+                  this.extraM = Math.floor((double)this.extraV * this.totalM);
+                  this.flag = this.extraV >= this.totalV;
+                  this.setNearbyNonConted(this.parentEntity.getId());
+                  EntityCanSummon parent = this.parentEntity;
+                  parent.checkID();
+               }
 
-                    EntityCanSummon parent = this.parentEntity;
-                    parent.checkID();
-                    if (parent.getTotalParasites() > parent.getActualParasites() && this.sLimit > this.limit) {
-                        if (this.sStage == 4) {
-                            if (ParasiteEventEntity.SummonM(this.parentEntity, SRPAttributes.VENKROLSIV_MOBTABLEG, 7, this.parentEntity.getX(), this.parentEntity.getY(), this.parentEntity.getZ(), this.parentEntity.getTarget(), false)) {
-                                if (this.flag) {
-                                    this.setNerabyLocked(this.parentEntity.getId());
-                                }
-                                ++this.limit;
-                            }
-                        } else {
-                            String[] ground = SRPAttributes.VENKROL_MOBTABLEG;
-                            String[] air = null;
-                            switch (this.sStage) {
-                                case 2:
-                                    ground = SRPAttributes.VENKROLSII_MOBTABLEG;
-                                    air = SRPAttributes.VENKROLSII_MOBTABLEA;
-                                    break;
-                                case 3:
-                                    ground = SRPAttributes.VENKROLSIII_MOBTABLEG;
-                                    air = SRPAttributes.VENKROLSIII_MOBTABLEA;
-                            }
-
-                            if (ParasiteEventEntity.spawnBiomassFromBeckon(this.parentEntity, this.sStage, target, true, ground, air)) {
-                                if (this.flag) {
-                                    this.setNerabyLocked(this.parentEntity.getId());
-                                }
-                                ++this.limit;
-                                int j = this.parentEntity.getActualT();
-                                ++j;
-                                this.parentEntity.setActualT(j);
-                            }
-                        }
-                    }
-
-                    if (this.limit >= this.sLimit) {
+               EntityCanSummon parent = this.parentEntity;
+               parent.checkID();
+               if (parent.getActualParasites() < parent.getTotalParasites() && this.limit < this.sLimit) {
+                  if (this.sStage == 4) {
+                     if (ParasiteSummon.SummonM(this.parentEntity, SRPAttributes.VENKROLSIV_MOBTABLEG, 12, target.getX(), target.getY(), target.getZ(), target, false)) {
                         if (this.flag) {
-                            if (this.extraM > 0.0D && this.attackTimer > this.sLimit * 20) {
-                                if (this.sStage == 4) {
-                                    if (ParasiteEventEntity.SummonM(this.parentEntity, SRPAttributes.VENKROLSIV_MOBTABLEG, 5, this.parentEntity.getX(), this.parentEntity.getY(), this.parentEntity.getZ(), this.parentEntity.getTarget(), false)) {
-                                        --this.extraM;
-                                    }
-                                } else {
-                                    String[] ground = SRPAttributes.VENKROL_MOBTABLEG;
-                                    String[] air = null;
-                                    switch (this.sStage) {
-                                        case 2:
-                                            ground = SRPAttributes.VENKROLSII_MOBTABLEG;
-                                            air = SRPAttributes.VENKROLSII_MOBTABLEA;
-                                            break;
-                                        case 3:
-                                            ground = SRPAttributes.VENKROLSIII_MOBTABLEG;
-                                            air = SRPAttributes.VENKROLSIII_MOBTABLEA;
-                                    }
-
-                                    if (ParasiteEventEntity.spawnBiomassFromBeckon(this.parentEntity, this.sStage, target, true, ground, air)) {
-                                        --this.extraM;
-                                    }
-                                }
-                            } else if (0.0D >= this.extraM) {
-                                this.extraM = 0.0D;
-                                this.flag = false;
-                                this.attackTimer = -this.sCooldown;
-                                this.setNearbyFree(this.parentEntity.getId());
-                                this.limit = 0;
-                            }
-                        } else {
-                            this.attackTimer = -this.sCooldown;
-                            this.setNearbyFree(this.parentEntity.getId());
-                            this.limit = 0;
+                           this.setNerabyLocked(this.parentEntity.getId());
                         }
-                    }
-                }
-            } else if (this.attackTimer > 0) {
-                --this.attackTimer;
+
+                        ++this.limit;
+                     }
+                  } else {
+                     String[] ground = SRPAttributes.VENKROL_MOBTABLEG;
+                     String[] air = null;
+                     switch (this.sStage) {
+                        case 2:
+                           ground = SRPAttributes.VENKROLSII_MOBTABLEG;
+                           air = SRPAttributes.VENKROLSII_MOBTABLEA;
+                           break;
+                        case 3:
+                           ground = SRPAttributes.VENKROLSIII_MOBTABLEG;
+                           air = SRPAttributes.VENKROLSIII_MOBTABLEA;
+                     }
+
+                     if (ParasiteEventEntity.spawnBiomassFromBeckon(this.parentEntity, this.sStage, target, true, ground, air)) {
+                        if (this.flag) {
+                           this.setNerabyLocked(this.parentEntity.getId());
+                        }
+
+                        ++this.limit;
+                        int j = this.parentEntity.getActualT();
+                        ++j;
+                        this.parentEntity.setActualT(j);
+                     }
+                  }
+               }
+
+               if (this.limit >= this.sLimit) {
+                  if (this.flag) {
+                     if (this.extraM > (double)0.0F && this.attackTimer > this.sLimit * 20) {
+                        if (this.sStage == 4) {
+                           if (ParasiteSummon.SummonM(this.parentEntity, SRPAttributes.VENKROLSIV_MOBTABLEG, 5, this.parentEntity.getX(), this.parentEntity.getY(), this.parentEntity.getZ(), this.parentEntity.getTarget(), false)) {
+                              --this.extraM;
+                           }
+                        } else {
+                           String[] ground = SRPAttributes.VENKROL_MOBTABLEG;
+                           String[] air = null;
+                           switch (this.sStage) {
+                              case 2:
+                                 ground = SRPAttributes.VENKROLSII_MOBTABLEG;
+                                 air = SRPAttributes.VENKROLSII_MOBTABLEA;
+                                 break;
+                              case 3:
+                                 ground = SRPAttributes.VENKROLSIII_MOBTABLEG;
+                                 air = SRPAttributes.VENKROLSIII_MOBTABLEA;
+                           }
+
+                           if (ParasiteEventEntity.spawnBiomassFromBeckon(this.parentEntity, this.sStage, target, true, ground, air)) {
+                              --this.extraM;
+                           }
+                        }
+                     } else if (this.extraM <= (double)0.0F) {
+                        this.extraM = (double)0.0F;
+                        this.flag = false;
+                        this.attackTimer = -this.sCooldown;
+                        this.setNearbyFree(this.parentEntity.getId());
+                        this.limit = 0;
+                     }
+                  } else {
+                     this.attackTimer = -this.sCooldown;
+                     this.setNearbyFree(this.parentEntity.getId());
+                     this.limit = 0;
+                  }
+               }
             }
-        }
-    }
+         } else if (this.attackTimer > 0) {
+            --this.attackTimer;
+         }
+      }
+
+   }
 
     private double getScanRadius() {
         ModifiableAttributeInstance attr = this.parentEntity.getAttribute(Attributes.FOLLOW_RANGE);

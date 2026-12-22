@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "srparasites:block/parasitic_colony_core_slab_double"
+    },
+    "half=bottom,variant=default": {
+      "model": "srparasites:block/parasitic_colony_core_slab_double"
+    },
+    "half=top,variant=default": {
+      "model": "srparasites:block/parasitic_colony_core_slab_double"
+    }
+  }
+}

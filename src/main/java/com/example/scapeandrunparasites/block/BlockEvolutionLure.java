@@ -1,11 +1,12 @@
 package com.example.scapeandrunparasites.block;
 
-import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.entity.EntityParasiticScent;
+import com.example.scapeandrunparasites.init.SRPSoundTypes;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.network.SRPPacketParticle;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
-import net.minecraftforge.fml.network.PacketDistributor;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -16,12 +17,16 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.LightningBoltEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
 import net.minecraft.util.Hand;
 import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockRayTraceResult;
 import net.minecraft.util.text.ITextComponent;
@@ -30,93 +35,146 @@ import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.network.PacketDistributor;
 
 public class BlockEvolutionLure extends BlockBase {
     public static final EnumProperty<EnumType> VARIANT = EnumProperty.create("variant", EnumType.class);
 
-    public BlockEvolutionLure(Material material, float hardness, boolean tickRandom) {
-        super(material, hardness, tickRandom);
-        this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, EnumType.ONE));
-    }
+   public BlockEvolutionLure(Material material, String name, float hardness, boolean creative, boolean tickRandom) {
+      super(material, name, hardness, creative, tickRandom);
+      this.sound(SRPSoundTypes.LURE);
+      this.func_149715_a(0.1F);
+      this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, BlockEvolutionLure.EnumType.ONE));
+   }
 
-    @Override
-    public ActionResultType use(BlockState state, World worldIn, BlockPos pos, PlayerEntity playerIn, Hand hand, BlockRayTraceResult hit) {
-        if (!worldIn.isClientSide && SRPConfigSystems.useEvolution) {
-            if (!playerIn.getMainHandItem().isEmpty()) {
-                return ActionResultType.PASS;
+   public boolean use(World worldIn, BlockPos pos, BlockState state, PlayerEntity playerIn, Hand hand, Direction facing, float hitX, float hitY, float hitZ) {
+      if (!worldIn.isClientSide && SRPConfigSystems.useEvolution) {
+         ItemStack head = new ItemStack(playerIn.getItemBySlot(EquipmentSlotType.MAINHAND).getItem());
+         if (head.getItem() != Items.AIR) {
+            playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lure_empty_hand", new Object[0]), true);
+            return false;
+         }
+
+         if (this.checkBlocks(worldIn, pos, (EnumType)state.getValue(VARIANT))) {
+            if (SRPSaveData.get(worldIn).getCooldown(worldIn, SRPSaveData.getDimId(worldIn)) > 0) {
+               playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lure_cooldown", new Object[0]), true);
+               return false;
             }
 
+            worldIn.playSound((PlayerEntity)null, pos, SRPSounds.LURE_USE.get(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+            worldIn.setBlock(pos.south(3).west(3), Blocks.AIR.defaultBlockState());
+            worldIn.setBlock(pos.south(3).east(3), Blocks.AIR.defaultBlockState());
+            worldIn.setBlock(pos.north(3).west(3), Blocks.AIR.defaultBlockState());
+            worldIn.setBlock(pos.north(3).east(3), Blocks.AIR.defaultBlockState());
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)pos.south(3).west(3).getX() + (double)0.5F, (double)pos.getY(), (double)pos.south(3).west(3).getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)pos.south(3).east(3).getX() + (double)0.5F, (double)pos.getY(), (double)pos.south(3).east(3).getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)pos.north(3).west(3).getX() + (double)0.5F, (double)pos.getY(), (double)pos.north(3).west(3).getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)pos.north(3).east(3).getX() + (double)0.5F, (double)pos.getY(), (double)pos.north(3).east(3).getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+            playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lurec", new Object[0]), true);
             SRPSaveData data = SRPSaveData.get(worldIn);
-            int dim = SRPSaveData.getDimId(worldIn);
-            EnumType variant = state.getValue(VARIANT);
-
-            if (this.checkBlocks(worldIn, pos)) {
-                BlockPos p1 = pos.north(3).east(3);
-                BlockPos p2 = pos.north(3).west(3);
-                BlockPos p3 = pos.south(3).east(3);
-                BlockPos p4 = pos.south(3).west(3);
-                worldIn.setBlock(p1, Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(p2, Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(p3, Blocks.AIR.defaultBlockState(), 3);
-                worldIn.setBlock(p4, Blocks.AIR.defaultBlockState(), 3);
-
-                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p1.getX() + 0.5D, (double) pos.getY(), (double) p1.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
-                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p2.getX() + 0.5D, (double) pos.getY(), (double) p2.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
-                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p3.getX() + 0.5D, (double) pos.getY(), (double) p3.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
-                SRPMain.NETWORK.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double) p4.getX() + 0.5D, (double) pos.getY(), (double) p4.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2));
-
-                playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lurec"), true);
-                switch (variant) {
-                    case ONE: data.setTotalKills(dim, -SRPConfigSystems.luredValueOneCool, true, worldIn, true); break;
-                    case TWO: data.setTotalKills(dim, -SRPConfigSystems.luredValueTwoCool, true, worldIn, true); break;
-                    case THREE: data.setTotalKills(dim, -SRPConfigSystems.luredValueThreeCool, true, worldIn, true); break;
-                    case FOUR: data.setTotalKills(dim, -SRPConfigSystems.luredValueFourCool, true, worldIn, true); break;
-                    case FIVE: data.setTotalKills(dim, -SRPConfigSystems.luredValueFiveCool, true, worldIn, true); break;
-                    case SIX: data.setTotalKills(dim, -SRPConfigSystems.luredValueSixCool, true, worldIn, true); break;
-                    case SEVEN: data.setTotalKills(dim, -SRPConfigSystems.luredValueSevenCool, true, worldIn, true); break;
-                    case EIGHT: data.setTotalKills(dim, -SRPConfigSystems.luredValueEightCool, true, worldIn, true); break;
-                    case NINE: data.setTotalKills(dim, -SRPConfigSystems.luredValueNineCool, true, worldIn, true); break;
-                    case TEN: data.setTotalKills(dim, -SRPConfigSystems.luredValueTenCool, true, worldIn, true); break;
-                }
-
-                if (!playerIn.abilities.instabuild && SRPConfigSystems.useScent) {
-                    EntityParasiticScent sss = new EntityParasiticScent(worldIn);
-                    sss.setScentLevel(this.getLevelByPhase(variant));
-                    sss.copyPosition(playerIn);
-                    sss.setTargetToKill(playerIn, false);
-                    sss.setDieToE(true);
-                    sss.setCanFollow(true);
-                    worldIn.addFreshEntity(sss);
-                }
-
-                LightningBoltEntity bolt = EntityType.LIGHTNING_BOLT.create(worldIn);
-                if (bolt != null) {
-                    bolt.moveTo((double) pos.getX() + 0.5D, pos.getY(), (double) pos.getZ() + 0.5D);
-                    bolt.setVisualOnly(true);
-                    worldIn.addFreshEntity(bolt);
-                }
-            } else {
-                if (0 >= data.getEvolutionPhase(dim) + 1) {
-                    return ActionResultType.PASS;
-                }
-                int cooldown = getCooldownByVariant(variant);
-                if (variant == EnumType.NINE) cooldown = SRPConfigSystems.luredValueNine;
-                if (variant == EnumType.TEN) cooldown = SRPConfigSystems.luredValueTen;
-                data.setCooldown(cooldown, worldIn, dim);
-                playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb"), true);
+            worldIn.playSound((PlayerEntity)null, pos, SRPSounds.CARCASS_USE.get(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+            switch ((EnumType)state.getValue(VARIANT)) {
+               case EIGHT:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueEightCool, true, worldIn, true, 23);
+                  break;
+               case FIVE:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueFiveCool, true, worldIn, true, 24);
+                  break;
+               case FOUR:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueFourCool, true, worldIn, true, 25);
+                  break;
+               case ONE:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueOneCool, true, worldIn, true, 26);
+                  break;
+               case SEVEN:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueSevenCool, true, worldIn, true, 27);
+                  break;
+               case SIX:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueSixCool, true, worldIn, true, 28);
+                  break;
+               case THREE:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueThreeCool, true, worldIn, true, 29);
+                  break;
+               case TWO:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueTwoCool, true, worldIn, true, 30);
+                  break;
+               case NINE:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueNineCool, true, worldIn, true, 31);
+                  break;
+               case TEN:
+                  data.setTotalKills(SRPSaveData.getDimId(worldIn), -SRPConfigSystems.luredValueTenCool, true, worldIn, true, 32);
             }
 
-            worldIn.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            for (int i = 0; 3 >= i; ++i) {
-                SRPMain.NETWORK.send(
-                        PacketDistributor.ALL.noArg(),
-                        new SRPPacketParticle((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, 0.5F, 0.5F, (byte) 2)
-                );
+            if (!playerIn.abilities.invulnerable && SRPConfigSystems.useScent) {
+               EntityParasiticScent sss = new EntityParasiticScent(worldIn);
+               sss.setScentLevel(this.getLevelByPhase(state));
+               sss.copyPosition(playerIn);
+               sss.setTargetToKill(playerIn, false);
+               sss.setDieToE(true);
+               sss.setCanFollow(true);
+               worldIn.addFreshEntity(sss);
             }
-            return ActionResultType.SUCCESS;
-        }
-        return ActionResultType.sidedSuccess(worldIn.isClientSide);
-    }
+
+            worldIn.addFreshEntity(new LightningBoltEntity(worldIn, (double)pos.getX() + (double)0.5F, (double)pos.getY(), (double)pos.getZ() + (double)0.5F, true));
+         } else {
+            playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lure_structure_fail", new Object[0]), true);
+            SRPSaveData data = SRPSaveData.get(worldIn);
+            if (data.getEvolutionPhase(SRPSaveData.getDimId(worldIn)) <= -1) {
+               return false;
+            }
+
+            switch ((EnumType)state.getValue(VARIANT)) {
+               case EIGHT:
+                  data.setCooldown(SRPConfigSystems.luredValueEight, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case FIVE:
+                  data.setCooldown(SRPConfigSystems.luredValueFive, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case FOUR:
+                  data.setCooldown(SRPConfigSystems.luredValueFour, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case ONE:
+                  data.setCooldown(SRPConfigSystems.luredValueOne, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case SEVEN:
+                  data.setCooldown(SRPConfigSystems.luredValueSeven, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case SIX:
+                  data.setCooldown(SRPConfigSystems.luredValueSix, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case THREE:
+                  data.setCooldown(SRPConfigSystems.luredValueThree, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case TWO:
+                  data.setCooldown(SRPConfigSystems.luredValueTwo, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case NINE:
+                  data.setCooldown(SRPConfigSystems.luredValueNine, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+                  break;
+               case TEN:
+                  data.setCooldown(SRPConfigSystems.luredValueTen, worldIn, SRPSaveData.getDimId(worldIn), true);
+                  playerIn.displayClientMessage(new TranslationTextComponent("message.srparasites.lureb", new Object[0]), true);
+            }
+         }
+
+         worldIn.setBlock(pos, Blocks.AIR.defaultBlockState());
+
+         for(int i = 0; i <= 3; ++i) {
+            SRPMain.network.send(PacketDistributor.ALL.noArg(), new SRPPacketParticle((double)pos.getX() + (double)0.5F, (double)pos.getY(), (double)pos.getZ() + (double)0.5F, 0.5F, 0.5F, (byte)2));
+         }
+      }
+
+      return super.use(worldIn, pos, state, playerIn, hand, facing, hitX, hitY, hitZ);
+   }
 
     private int getLevelByPhase(EnumType variant) {
         switch (variant) {
@@ -138,6 +196,49 @@ public class BlockEvolutionLure extends BlockBase {
     protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> builder) {
         builder.add(VARIANT);
     }
+
+   public boolean removedByPlayer(BlockState state, World world, BlockPos pos, PlayerEntity player, boolean willHarvest) {
+      this.playerWillDestroy(world, pos, state, player);
+      return world.setBlock(pos, Blocks.AIR.defaultBlockState(), world.isClientSide ? 11 : 3);
+   }
+
+   public void func_190948_a(ItemStack stack, World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+      BlockState data = this.func_176203_a(stack.getDamageValue());
+      int i = 0;
+      switch ((EnumType)data.getValue(VARIANT)) {
+         case EIGHT:
+            i = SRPConfigSystems.luredValueEight;
+            break;
+         case FIVE:
+            i = SRPConfigSystems.luredValueFive;
+            break;
+         case FOUR:
+            i = SRPConfigSystems.luredValueFour;
+            break;
+         case ONE:
+            i = SRPConfigSystems.luredValueOne;
+            break;
+         case SEVEN:
+            i = SRPConfigSystems.luredValueSeven;
+            break;
+         case SIX:
+            i = SRPConfigSystems.luredValueSix;
+            break;
+         case THREE:
+            i = SRPConfigSystems.luredValueThree;
+            break;
+         case TWO:
+            i = SRPConfigSystems.luredValueTwo;
+            break;
+         case NINE:
+            i = SRPConfigSystems.luredValueNine;
+            break;
+         case TEN:
+            i = SRPConfigSystems.luredValueTen;
+      }
+
+      tooltip.add(I18n.get("tooltip." + this.getDescriptionId(), new Object[]{i}));
+   }
 
     @Override
     @OnlyIn(Dist.CLIENT)

@@ -7,6 +7,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -23,27 +24,28 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 public abstract class EntityPHijacked extends EntityParasiteBase implements EntityCanSpawn {
-    public EntityPHijacked(EntityType<? extends EntityPHijacked> type, World worldIn) {
-        super(type, worldIn);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate<LivingEntity>) null, SRPConfig.infectedSneakPen, SRPConfig.infectedInviPen));
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.infectedSneakPen, SRPConfig.infectedInviPen));
-        }
+   public EntityPHijacked(EntityType<? extends EntityPHijacked> type, World worldIn) {
+      super(type, worldIn);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, true, false, (Predicate)null, SRPConfig.hijackedSneakPen, SRPConfig.hijackedInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, true, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.hijackedSneakPen, SRPConfig.hijackedInviPen));
+      }
 
-        this.xpReward = SRPAttributes.XP_INFECTED;
-        this.damageCap = SRPConfig.infectedCap;
-        this.canD = SRPConfig.infecteddespawn;
-        this.MiniDamage = SRPConfig.infectedMinDamage;
-        this.oneMindDeathValue = SRPConfig.infectedOneMindDeathV;
-        this.foodSteal = 0.1F;
-        this.canModRender = 0;
-        this.valueEvDeath = SRPConfig.infectedLoosingEPValue;
-    }
+      this.xpReward = SRPAttributes.XP_HIJACKED;
+      this.damageCap = SRPConfig.hijackedCap;
+      this.canD = SRPConfig.hijackeddespawn;
+      this.MiniDamage = SRPConfig.hijackedMinDamage;
+      this.oneMindDeathValue = SRPConfig.hijackedOneMindDeathV;
+      this.foodSteal = 0.1F;
+      this.canModRender = 0;
+      this.valueEvDeath = SRPConfig.hijackedLoosingEPValue;
+      this.cothSpread = SRPConfigSystems.cothHijacked;
+      this.setScentHPMultiplier(1.75F);
+   }
 
     @Override
     public int getIDSpawn() {
@@ -89,10 +91,9 @@ public abstract class EntityPHijacked extends EntityParasiteBase implements Enti
         return flag;
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return super.hurt(source, amount);
-    }
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      return super.hurt(source, amount);
+   }
 
     @Override
     public void killed(net.minecraft.world.server.ServerWorld world, LivingEntity entityLivingIn) {

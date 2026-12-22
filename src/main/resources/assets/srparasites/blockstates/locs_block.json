@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "snowy=false": {
+      "model": "srparasites:block/locs_block"
+    },
+    "snowy=true": {
+      "model": "srparasites:block/locs_block_snowy"
+    }
+  }
+}

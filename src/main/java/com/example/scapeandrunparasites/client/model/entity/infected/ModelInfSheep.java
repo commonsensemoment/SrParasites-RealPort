@@ -5,6 +5,7 @@ import com.example.scapeandrunparasites.entity.monster.infected.EntityInfSheep;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelInfSheep extends ModelSRP<EntityInfSheep> {
@@ -524,8 +525,64 @@ public class ModelInfSheep extends ModelSRP<EntityInfSheep> {
             this.popX3.x = -2.5F + f2 * 16.0F;
             this.popX4.x = 2.5F + f3 * 16.0F;
             this.popX16.x = 2.6F + f1 * 16.0F;
-        } else if (i != 1) {
-            if (i == 2) {
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.0F;
+                 float GD = 2.0F;
+                 this.swingX(this.jointFLL, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointFRL, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointBLL, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointBRL, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.mainbody.xRot = 0.0F;
+             }
+
+             float f22 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
+             this.jointM.xRot = f22;
+             float f1 = MathHelper.cos(ageInTicks * 0.0998F) * 0.0215F;
+             float f2 = MathHelper.cos(ageInTicks * 0.19112F) * 0.0261F;
+             float f3 = MathHelper.cos(ageInTicks * 0.27955F) * 0.0262F;
+             float f4 = MathHelper.cos(ageInTicks * 0.35222F) * 0.0265F;
+             this.popX5.x = 1.5F + f1 * 16.0F;
+             this.popX6.x = 1.5F + f2 * 16.0F;
+             this.popX7.x = 1.5F + f3 * 16.0F;
+             this.popX8.x = 1.5F + f1 * 16.0F;
+             this.popY6.y = 1.0F + f2 * 16.0F;
+             this.popY7.y = 1.0F + f3 * 16.0F;
+             this.popY8.y = 1.0F + f4 * 16.0F;
+             this.popY9.y = 1.0F + f1 * 16.0F;
+             this.popY10.y = 1.0F + f2 * 16.0F;
+             this.popY11.y = 1.0F + f3 * 16.0F;
+             this.popX9.x = -1.5F + f1 * 16.0F;
+             this.popX10.x = -1.5F + f2 * 16.0F;
+             this.popX11.x = -1.5F + f3 * 16.0F;
+             this.popX12.x = -1.5F + f4 * 16.0F;
+             this.popX13.x = -1.5F + f1 * 16.0F;
+             this.popX14.x = -1.5F + f2 * 16.0F;
+             this.popX15.x = -1.5F + f3 * 16.0F;
+             this.popY12.y = 4.0F + f1 * 16.0F;
+             this.popY13.y = 4.0F + f2 * 16.0F;
+             this.popY14.y = 4.0F + f3 * 16.0F;
+             this.popY15.y = 4.0F + f4 * 16.0F;
+             this.popY16.y = 4.0F + f1 * 16.0F;
+             this.popY17.y = 4.0F + f2 * 16.0F;
+             this.popY18.y = 4.0F + f3 * 16.0F;
+             this.popY19.y = 4.0F + f1 * 16.0F;
+             this.popY20.y = 4.0F + f2 * 16.0F;
+             this.popY21.y = 4.0F + f3 * 16.0F;
+             this.popY1.y = -1.6F + f4 * 16.0F;
+             this.popY2.y = -1.6F + f1 * 16.0F;
+             this.popY3.y = -1.6F + f2 * 16.0F;
+             this.popY4.y = -1.6F + f3 * 16.0F;
+             this.popY5.y = -1.6F + f1 * 16.0F;
+             this.popZ1.z = 1.5F + f2 * 16.0F;
+             this.popZ2.z = 1.5F + f3 * 16.0F;
+             this.popX1.x = 2.5F + f4 * 16.0F;
+             this.popX2.x = -2.5F + f1 * 16.0F;
+             this.popX3.x = -2.5F + f2 * 16.0F;
+             this.popX4.x = 2.5F + f3 * 16.0F;
+             this.popX16.x = 2.6F + f1 * 16.0F;
+         } else if (i == 2) {
                 if (!parasite.getStillAni()) {
                     float GS = 1.3F;
                     float GD = 0.25F;
@@ -639,7 +696,6 @@ public class ModelInfSheep extends ModelSRP<EntityInfSheep> {
                 this.popX4.x = 2.5F + f3 * 16.0F;
                 this.popX16.x = 2.6F + f1 * 16.0F;
             }
-        }
 
         this.underground(parasite, ageInTicks, this.mainbody);
     }

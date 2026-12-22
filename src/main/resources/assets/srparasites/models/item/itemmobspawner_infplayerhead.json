@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/itemmobspawner_infplayerhead"
-    }
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "SRParasites:items/itemmobspawner_infplayerhead"
+  }
 }

@@ -3,12 +3,16 @@ package com.example.scapeandrunparasites.entity.monster.infected.head;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.monster.infected.EntityInfDragonE;
 import com.example.scapeandrunparasites.entity.projectile.EntityProjectileDragonE;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -18,7 +22,9 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.entity.ai.goal.NearestAttackableTargetGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particles.ParticleTypes;
@@ -30,7 +36,8 @@ import net.minecraft.world.World;
 public class EntityInfDragonEHead extends EntityPInfected {
    public EntityInfDragonEHead(EntityType<? extends EntityInfDragonEHead> type, World worldIn) {
       super(type, worldIn);
-      this.killcount = -10.0D;
+      this.killcount = (double)-10.0F;
+      this.attackSpeedT = 15;
    }
 
    public EntityInfDragonEHead(World worldIn) {
@@ -47,13 +54,14 @@ public class EntityInfDragonEHead extends EntityPInfected {
       return SRPConfigMobs.infdragoneCanSpawnAssimilatedNat;
    }
 
-   @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(6, new AIFireballAttack(this));
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
       this.goalSelector.addGoal(0, new SwimGoal(this));
       this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, -1.0D));
+      this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
+      this.targetSelector.addGoal(5, new NearestAttackableTargetGoal(this, PlayerEntity.class, true));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -62,6 +70,13 @@ public class EntityInfDragonEHead extends EntityPInfected {
               .add(Attributes.MOVEMENT_SPEED, 0.3D)
               .add(Attributes.ATTACK_DAMAGE, SRPAttributes.INFDRAGONE_HEADDAMAGE)
               .add(Attributes.FOLLOW_RANGE, 32.0D);
+   }
+
+   public void aiStep() {
+      super.aiStep();
+      if (!this.level.isClientSide && SRPConfigSystems.disloGiveBodies && this.isAlive() && this.srpTicks == 10 && SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 20) >= 1) {
+         ParasiteEventEntity.spawnNext(this, new EntityInfDragonE(this.level), true, false);
+      }
    }
 
    @Override

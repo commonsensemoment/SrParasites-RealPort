@@ -26,6 +26,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import java.util.List;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -118,14 +119,13 @@ public class EntityHostII extends EntityPMalleable implements IRangedAttackMob, 
         return 75;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 0.0D, 5.0D, true));
-        this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 5.0F));
-        this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.3D, 10, 16.0F));
-        this.goalSelector.addGoal(2, new EntityAISkill(this, 20, (int) SRPConfig.adaptedFollow, 2, false, 1, true));
-    }
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)0.0F, (double)5.0F, true));
+      this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 5.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.3, 10, 16.0F, false));
+      this.goalSelector.addGoal(2, new EntityAISkill(this, 20, (int)SRPConfig.adaptedFollow, 2, false, 1, true));
+   }
 
     @Override
     protected void defineSynchedData() {
@@ -296,24 +296,24 @@ public class EntityHostII extends EntityPMalleable implements IRangedAttackMob, 
             super.push(x, y, z);
         }
     }
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.level.isClientSide) {
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (this.level.isClientSide) {
+         return false;
+      } else if (source == DamageSource.IN_WALL) {
+         return false;
+      } else if (source == DamageSource.OUT_OF_WORLD) {
+         return super.hurt(source, amount);
+      } else if (!this.getBurrowed() && this.height < 1.0F) {
+         if (source == DamageSource.DROWN) {
             return false;
-        } else if (source == DamageSource.IN_WALL) {
-            return false;
-        } else if (source == DamageSource.OUT_OF_WORLD) {
-            return super.hurt(source, amount);
-        } else if (!this.getBurrowed() && 1.0F > this.currentHeight) {
-            if (source == DamageSource.DROWN) {
-                return false;
-            } else {
-                return source.getEntity() == null ? super.hurt(source, amount) : false;
-            }
-        } else {
-            return super.hurt(source, amount);
-        }
-    }
+         } else {
+            return source.getEntity() == null ? super.hurt(source, amount) : false;
+         }
+      } else {
+         return super.hurt(source, amount);
+      }
+   }
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
         if (!this.hasEffect(Effects.MOVEMENT_SLOWDOWN) || this.getBurrowed()) {
@@ -362,56 +362,52 @@ public class EntityHostII extends EntityPMalleable implements IRangedAttackMob, 
             }
         }
     }
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        if (this.getBurrowed() && !(1.0F > this.currentHeight)) {
-            boolean flag = super.doHurtTarget(entityIn);
-            if (flag) {
-                this.buriedC += 160;
-                if (entityIn instanceof LivingEntity && (double) SRPConfigSystems.cothAdapted > this.random.nextDouble()) {
-                    LivingEntity target = (LivingEntity) entityIn;
-                    if (!target.hasEffect(SRPPotions.COTH_E.get())) {
-                        if (target.hasEffect(SRPPotions.EPEL_E.get())) {
-                            if (this.random.nextDouble() >= SRPConfigSystems.epelChanceCOTH) {
-                                target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                            }
-                        } else {
-                            target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                        }
-                    }
-                }
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      if (this.getBurrowed() && !(this.height < 1.0F)) {
+         boolean flag = super.doHurtTarget(entityIn);
+         if (flag) {
+            this.buriedC += 160;
+            if (this.random.nextInt(3) == 0) {
             }
-            return flag;
-        } else if (entityIn == null) {
-            return false;
-        } else if (this.distanceToSqr(entityIn) > 4.0D) {
-            return false;
-        } else {
-            this.setParasiteStatus(3);
-            this.setBurrowed(true);
-            ModifiableAttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (speed != null) speed.setBaseValue(0.0D);
-            this.buriedC = 160;
-            return false;
-        }
-    }
-    @Override
-    public boolean attackEntityAsMobAOE(Entity entityIn) {
-        this.up = true;
-        this.attackTimer = 0.0F;
-        this.level.broadcastEntityEvent(this, (byte) 13);
-        boolean flag = false;
-        this.playSound(SRPSounds.SWIPE.get(), 1.0F, 1.0F);
-        this.playSound(SRPSounds.SWIPE.get(), 1.0F, 2.0F);
-        this.playSound(SRPSounds.SWIPE.get(), 2.0F, 1.0F);
-        AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate(3.0D);
-        for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+         }
+
+         return flag;
+      } else if (entityIn == null) {
+         return false;
+      } else if (this.distanceToSqr(entityIn) > (double)4.0F) {
+         return false;
+      } else {
+         this.setParasiteStatus(3);
+         this.setBurrowed(true);
+         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue((double)0.0F);
+         this.buriedC = 160;
+         return false;
+      }
+   }
+
+   public boolean attackEntityAsMobAOE(Entity entityIn) {
+      this.up = true;
+      this.attackTimer = 0.0F;
+      this.level.broadcastEntityEvent(this, (byte)13);
+      boolean flag = false;
+      if (this.getBurrowed() && !(this.height < 1.0F)) {
+         this.playSound(SRPSounds.SWIPE.get(), 1.0F, 1.0F);
+         this.playSound(SRPSounds.SWIPE.get(), 1.0F, 1.25F);
+         this.playSound(SRPSounds.SWIPE.get(), 2.0F, 1.0F);
+         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)3.0F);
+
+         for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
             if (mob != this && !(mob instanceof EntityParasiteBase) && this.canSee(mob) && this.doHurtTarget(mob)) {
-                flag = true;
+               flag = true;
             }
-        }
-        return flag;
-    }
+         }
+
+         return flag;
+      } else {
+         return false;
+      }
+   }
     @Override
     public void die(DamageSource cause) {
         if (!this.level.isClientSide) {
@@ -425,10 +421,10 @@ public class EntityHostII extends EntityPMalleable implements IRangedAttackMob, 
             }
         }
     }
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return !this.getBurrowed() ? SRPSounds.HOST_UN.get() : SRPSounds.HOST_GROWL.get();
-    }
+
+   protected SoundEvent getAmbientSound() {
+      return !this.getBurrowed() ? SRPSounds.HOST_UN.get() : SRPSounds.HOST_EM.get();
+   }
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
         return SRPSounds.HOST_HURT.get();

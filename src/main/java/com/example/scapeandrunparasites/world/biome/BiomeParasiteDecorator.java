@@ -37,7 +37,7 @@ public class BiomeParasiteDecorator {
                 @Override
                 public boolean place(ISeedReader reader, ChunkGenerator generator, Random rand, BlockPos pos, NoFeatureConfig config) {
                     if (reader instanceof World) {
-                        return BiomeInfestedPlain.getRandomTreeFeature(rand).generate((World) reader, rand, pos);
+                        return BiomeParasiteBoils.getRandomTreeFeature(rand).generate((World) reader, rand, pos);
                     }
                     return false;
                 }
@@ -80,7 +80,7 @@ public class BiomeParasiteDecorator {
                     for (int i3 = 0; 15 > i3; ++i3) {
                         BlockPos blockpos1 = pos.offset(rand.nextInt(16), 0, rand.nextInt(16));
                         if (rand.nextInt(10) == 0) {
-                            BiomeInfestedPlain.getRandomWorldGenForGrass(rand).generate(world, rand, blockpos1);
+                            BiomeParasiteBoils.getRandomWorldGenForGrass(rand).generate(world, rand, blockpos1);
                         } else {
                             (new WorldGenParasiteBush(false, BlockParasiteBush.EnumType.TENDRIL, 4)).generate(world, rand, blockpos1);
                         }
@@ -133,5 +133,10 @@ public class BiomeParasiteDecorator {
             event.getGeneration().addFeature(GenerationStage.Decoration.VEGETAL_DECORATION, vegetationConfigured);
         }
     }
+   protected BiomeParasiteBase biomeFather;
+
+   public BiomeParasiteDecorator(BiomeParasiteBase biome) {
+      this.biomeFather = biome;
+   }
 }
 

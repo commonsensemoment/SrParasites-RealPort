@@ -18,6 +18,7 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -121,7 +122,7 @@ public class EntityInfCow extends EntityPInfected implements EntityCanMelt {
         }
 
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFCOW_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_cowhead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_cowhead;1;1"}, 0, false, this.getCustomName());
         }
     }
 
@@ -198,7 +199,7 @@ public class EntityInfCow extends EntityPInfected implements EntityCanMelt {
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.infcowmob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.infcowmob}, 0, false, this.getCustomName());
     }
 
     @Override
@@ -221,10 +222,9 @@ public class EntityInfCow extends EntityPInfected implements EntityCanMelt {
         return SRPSounds.INFECTEDCOW_DEATH.get();
     }
 
-    @Override
-    public EntityPFeral getFeral() {
-        return new EntityFerCow(this.level);
-    }
+   public EntityPFeral getFeral(World in) {
+      return new EntityFerCow(in);
+   }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {

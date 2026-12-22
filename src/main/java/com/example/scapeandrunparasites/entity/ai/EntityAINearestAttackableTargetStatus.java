@@ -13,24 +13,38 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPredicate;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MobEntity;
+import net.minecraft.entity.ai.attributes.Attributes;
+import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.TargetGoal;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.pathfinding.Path;
+import net.minecraft.pathfinding.PathPoint;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.util.EntityPredicates;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.common.ForgeHooks;
 
 public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> extends TargetGoal {
-    protected final Class<T> targetClass;
-    private final int targetChance;
-    protected final Sorter sorter;
-    protected final Predicate<? super T> targetEntitySelector;
+   protected Class<T> targetClass;
+   protected final EntityParasiteBase taskOwner;
+   private int targetChance;
+   protected Sorter sorter;
+   protected Predicate<? super T> targetEntitySelector;
     protected final EntityPredicate targetConditions;
     protected T targetEntity;
     protected double sneakPPP;
     protected float inviPPP;
+   private int targetUnseenTicks;
+   private boolean nearbyOnly;
+   private int targetSearchStatus;
+   private int targetSearchDelay;
+   protected int unseenMemoryTicks;
+   protected boolean shouldCheckSight;
 
     public EntityAINearestAttackableTargetStatus(EntityParasiteBase creature, Class<T> classTarget, boolean checkSight) {
         this(creature, classTarget, checkSight, false);
@@ -41,10 +55,13 @@ public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> exten
     }
 
     public EntityAINearestAttackableTargetStatus(EntityParasiteBase creature, Class<T> classTarget, int chance, boolean checkSight, boolean onlyNearby, @Nullable final Predicate<? super T> targetSelector, double sneakP, float inviP) {
-        super(creature, checkSight, onlyNearby);
+      this.unseenMemoryTicks = 60;
+      this.taskOwner = creature;
+      this.shouldCheckSight = checkSight;
+      this.nearbyOnly = onlyNearby;
         this.targetClass = classTarget;
         this.targetChance = chance;
-        this.sorter = new Sorter(creature);
+      this.sorter = new Sorter(creature);
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
         this.targetConditions = (new EntityPredicate()).range(this.getFollowDistance()).selector(new Predicate<LivingEntity>() {
             @Override
@@ -67,7 +84,7 @@ public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> exten
                 } else if (targetSelector != null && !targetSelector.test(p_apply_1_)) {
                     return false;
                 } else {
-                    return !EntityPredicates.NO_CREATIVE_OR_SPECTATOR.test(p_apply_1_) ? false : EntityAINearestAttackableTargetStatus.this.canAttack(p_apply_1_, EntityAINearestAttackableTargetStatus.this.targetConditions);
+               return !EntityPredicates.NO_CREATIVE_OR_SPECTATOR.apply(p_apply_1_) ? false : EntityAINearestAttackableTargetStatus.this.isSuitableTarget(p_apply_1_, true);
                 }
             }
         };
@@ -75,32 +92,65 @@ public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> exten
         this.inviPPP = inviP;
     }
 
-    @Override
-    @SuppressWarnings("unchecked")
-    public boolean canUse() {
-        if ((0 >= this.targetChance || this.mob.getRandom().nextInt(this.targetChance) == 0) && ((EntityParasiteBase) this.mob).getParasiteStatus() == 0) {
-            if (this.targetClass != PlayerEntity.class && this.targetClass != ServerPlayerEntity.class) {
-                List<T> list = this.mob.level.getEntitiesOfClass(this.targetClass, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
-                if (list.isEmpty()) {
-                    return false;
-                } else {
-                    Collections.sort(list, this.sorter);
-                    this.targetEntity = list.get(0);
-                    return true;
-                }
+   public boolean canUse() {
+      if ((this.targetChance <= 0 || this.taskOwner.getRandom().nextInt(this.targetChance) == 0) && this.taskOwner.getParasiteStatus() == 0) {
+         if (this.targetClass != PlayerEntity.class && this.targetClass != ServerPlayerEntity.class) {
+            List<T> list = this.taskOwner.level.getEntitiesOfClass(this.targetClass, this.getTargetableArea(this.getTargetDistance()), this.targetEntitySelector);
+            if (list.isEmpty()) {
+               return false;
             } else {
-                this.targetEntity = (T) this.getNearest(this.mob.getX(), this.mob.getY() + (double) this.mob.getEyeHeight(), this.mob.getZ(), this.getFollowDistance(), this.getFollowDistance(), (Predicate<PlayerEntity>) this.targetEntitySelector);
-                return this.targetEntity != null;
+               Collections.sort(list, this.sorter);
+               this.targetEntity = (T)(list.get(0));
+               LivingEntity entitylivingbase = this.taskOwner.getTarget();
+               if (entitylivingbase == null) {
+                  return true;
+               } else {
+                  return !entitylivingbase.isAlive();
+               }
             }
-        } else {
-            return false;
-        }
-    }
+         } else {
+            this.targetEntity = (T)this.getNearest(this.taskOwner.getX(), this.taskOwner.getY() + (double)this.taskOwner.getStandingEyeHeight(), this.taskOwner.getZ(), this.getTargetDistance(), this.getTargetDistance(), this.targetEntitySelector);
+            return this.targetEntity != null;
+         }
+      } else {
+         return false;
+      }
+   }
 
-    @Override
-    public boolean canContinueToUse() {
-        return super.canContinueToUse();
-    }
+   public boolean canContinueToUse() {
+      LivingEntity entitylivingbase = this.taskOwner.getTarget();
+      if (entitylivingbase == null) {
+         return false;
+      } else if (!entitylivingbase.isAlive()) {
+         return false;
+      } else {
+         Team team = this.taskOwner.func_96124_cp();
+         Team team1 = entitylivingbase.func_96124_cp();
+         if (team != null && team1 == team) {
+            return false;
+         } else {
+            double d0 = this.getTargetDistance();
+            if (this.taskOwner.distanceToSqr(entitylivingbase) > d0 * d0) {
+               return false;
+            } else {
+               if (this.shouldCheckSight || !this.taskOwner.getGeneMod(2)) {
+                  if (this.taskOwner.getSensing().canSee(entitylivingbase)) {
+                     this.targetUnseenTicks = 0;
+                  } else if (++this.targetUnseenTicks > this.unseenMemoryTicks) {
+                     return false;
+                  }
+               }
+
+               if (entitylivingbase instanceof PlayerEntity && ((PlayerEntity)entitylivingbase).abilities.invulnerable) {
+                  return false;
+               } else {
+                  this.taskOwner.setTarget(entitylivingbase);
+                  return true;
+               }
+            }
+         }
+      }
+   }
 
     @Nullable
     private PlayerEntity getNearest(double posX, double posY, double posZ, double maxXZDistance, double maxYDistance, @Nullable Predicate<PlayerEntity> predicate) {
@@ -108,8 +158,8 @@ public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> exten
         PlayerEntity entityplayer = null;
         List<? extends PlayerEntity> players = this.mob.level.players();
 
-        for (int j2 = 0; players.size() > j2; ++j2) {
-            PlayerEntity entityplayer1 = players.get(j2);
+      for(int j2 = 0; j2 < this.taskOwner.level.players.size(); ++j2) {
+         PlayerEntity entityplayer1 = (PlayerEntity)this.taskOwner.level.players.get(j2);
             if (!entityplayer1.abilities.invulnerable && entityplayer1.isAlive() && !entityplayer1.isSpectator() && (predicate == null || predicate.test(entityplayer1))) {
                 double d1 = entityplayer1.distanceToSqr(posX, entityplayer1.getY(), posZ);
                 double d2 = maxXZDistance;
@@ -136,18 +186,95 @@ public class EntityAINearestAttackableTargetStatus<T extends LivingEntity> exten
         return entityplayer;
     }
 
-    protected AxisAlignedBB getTargetableArea(double targetDistance) {
-        return this.mob.getBoundingBox().inflate(targetDistance, 4.0D, targetDistance);
-    }
+   protected AxisAlignedBB getTargetableArea(double targetDistance) {
+      return this.taskOwner.getBoundingBox().inflate(targetDistance, (double)4.0F, targetDistance);
+   }
 
-    @Override
-    public void start() {
-        this.mob.setTarget(this.targetEntity);
-        if (SRPConfigSystems.useOneMind && ParasiteEventEntity.alertOthers((EntityParasiteBase) this.mob, this.targetEntity, this.mob.level, 4)) {
-            this.mob.addEffect(new EffectInstance(SRPPotions.SENS_E.get(), 300, 3, false, false));
-        }
-        super.start();
-    }
+   public void start() {
+      double d0 = this.getTargetDistance();
+      if (this.taskOwner.distanceToSqr(this.targetEntity) > d0 * d0) {
+         this.targetEntity = null;
+      }
+
+      this.taskOwner.setTarget(this.targetEntity);
+      this.targetSearchStatus = 0;
+      this.targetSearchDelay = 0;
+      this.targetUnseenTicks = 0;
+   }
+
+   protected boolean isSuitableTarget(@Nullable LivingEntity target, boolean includeInvincibles) {
+      if (!isSuitableTarget(this.taskOwner, target, includeInvincibles, this.shouldCheckSight || !this.taskOwner.getGeneMod(2))) {
+         return false;
+      } else if (!this.taskOwner.func_180485_d(new BlockPos(target))) {
+         return false;
+      } else {
+         if (this.nearbyOnly) {
+            if (--this.targetSearchDelay <= 0) {
+               this.targetSearchStatus = 0;
+            }
+
+            if (this.targetSearchStatus == 0) {
+               this.targetSearchStatus = this.canEasilyReach(target) ? 1 : 2;
+            }
+
+            if (this.targetSearchStatus == 2) {
+               return false;
+            }
+         }
+
+         return true;
+      }
+   }
+
+   protected double getTargetDistance() {
+      ModifiableAttributeInstance iattributeinstance = this.taskOwner.getAttribute(Attributes.FOLLOW_RANGE);
+      return iattributeinstance == null ? (double)16.0F : iattributeinstance.getValue();
+   }
+
+   public static boolean isSuitableTarget(MobEntity attacker, @Nullable LivingEntity target, boolean includeInvincibles, boolean checkSight) {
+      if (target == null) {
+         return false;
+      } else if (target == attacker) {
+         return false;
+      } else if (!target.isAlive()) {
+         return false;
+      } else if (!attacker.canAttackType(target.getClass())) {
+         return false;
+      } else if (attacker.isAlliedTo(target)) {
+         return false;
+      } else {
+         if (attacker instanceof IEntityOwnable && ((IEntityOwnable)attacker).func_184753_b() != null) {
+            if (target instanceof IEntityOwnable && ((IEntityOwnable)attacker).func_184753_b().equals(((IEntityOwnable)target).func_184753_b())) {
+               return false;
+            }
+
+            if (target == ((IEntityOwnable)attacker).func_70902_q()) {
+               return false;
+            }
+         } else if (target instanceof PlayerEntity && !includeInvincibles && ((PlayerEntity)target).abilities.invulnerable) {
+            return false;
+         }
+
+         return !checkSight || attacker.getSensing().canSee(target);
+      }
+   }
+
+   private boolean canEasilyReach(LivingEntity target) {
+      this.targetSearchDelay = 10 + this.taskOwner.getRandom().nextInt(5);
+      Path path = this.taskOwner.getNavigation().createPath(target);
+      if (path == null) {
+         return false;
+      } else {
+         PathPoint pathpoint = path.getEndNode();
+         if (pathpoint == null) {
+            return false;
+         } else {
+            int i = pathpoint.x - MathHelper.floor(target.getX());
+            int j = pathpoint.z - MathHelper.floor(target.getZ());
+            return (double)(i * i + j * j) <= (double)2.25F;
+         }
+      }
+   }
 
     public static class Sorter implements Comparator<Entity> {
         private final Entity entity;

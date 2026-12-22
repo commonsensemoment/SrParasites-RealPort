@@ -1,5 +1,7 @@
 package com.example.scapeandrunparasites.block;
 
+import com.example.scapeandrunparasites.entity.tile.TileEntityCanister;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -12,6 +14,7 @@ import net.minecraft.inventory.container.Container;
 import net.minecraft.stats.Stats;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockRayTraceResult;
@@ -19,7 +22,6 @@ import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
-import com.example.scapeandrunparasites.entity.tile.TileEntityCanister;
 
 public class BlockParasiteCanisterC extends ContainerBlock {
     protected static final VoxelShape CANISTER_SHAPE = Block.box(1.6D, 0.0D, 1.6D, 14.4D, 8.8D, 14.4D);
@@ -45,18 +47,23 @@ public class BlockParasiteCanisterC extends ContainerBlock {
         }
     }
 
-    @Override
-    public ActionResultType use(BlockState state, World worldIn, BlockPos pos, PlayerEntity playerIn, Hand hand, BlockRayTraceResult hit) {
-        if (worldIn.isClientSide) {
-            return ActionResultType.SUCCESS;
-        }
-        TileEntity tileentity = worldIn.getBlockEntity(pos);
-        if (tileentity instanceof TileEntityCanister) {
-            playerIn.openMenu((TileEntityCanister) tileentity);
-            playerIn.awardStat(Stats.OPEN_CHEST);
-        }
-        return ActionResultType.CONSUME;
-    }
+   public boolean use(World worldIn, BlockPos pos, BlockState state, PlayerEntity playerIn, Hand hand, Direction facing, float hitX, float hitY, float hitZ) {
+      if (!worldIn.isClientSide) {
+         ILockableContainer ilockablecontainer = this.getLockableContainer(worldIn, pos);
+         if (ilockablecontainer != null) {
+            playerIn.func_71007_a(ilockablecontainer);
+            playerIn.awardStat(Stats.field_188063_ac);
+         }
+      }
+
+      return true;
+   }
+
+   @Nullable
+   public ILockableContainer getContainer(World worldIn, BlockPos pos, boolean allowBlocking) {
+      TileEntity tileentity = worldIn.getBlockEntity(pos);
+      return !(tileentity instanceof TileEntityCanister) ? null : (ILockableContainer)tileentity;
+   }
 
     @Override
     public TileEntity newBlockEntity(IBlockReader worldIn) {

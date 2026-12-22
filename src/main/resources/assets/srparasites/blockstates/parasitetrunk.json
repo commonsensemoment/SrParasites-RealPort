@@ -15,6 +15,25 @@
       "x": 90,
       "y": 90
     },
+    "axis=x,variant=circle": {
+      "model": "srparasites:block/parasitetrunk_circle",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,variant=deadhead": [
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead",
+        "x": 90,
+        "y": 90,
+        "weight": 19
+      },
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead_rare",
+        "x": 90,
+        "y": 90,
+        "weight": 1
+      }
+    ],
     "axis=y,variant=ball": {
       "model": "srparasites:block/parasitetrunk_ball"
     },
@@ -24,6 +43,19 @@
     "axis=y,variant=plant": {
       "model": "srparasites:block/parasitetrunk_plant"
     },
+    "axis=y,variant=circle": {
+      "model": "srparasites:block/parasitetrunk_circle"
+    },
+    "axis=y,variant=deadhead": [
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead",
+        "weight": 19
+      },
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead_rare",
+        "weight": 1
+      }
+    ],
     "axis=z,variant=ball": {
       "model": "srparasites:block/parasitetrunk_ball",
       "x": 90
@@ -36,6 +68,22 @@
       "model": "srparasites:block/parasitetrunk_plant",
       "x": 90
     },
+    "axis=z,variant=circle": {
+      "model": "srparasites:block/parasitetrunk_circle",
+      "x": 90
+    },
+    "axis=z,variant=deadhead": [
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead",
+        "x": 90,
+        "weight": 19
+      },
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead_rare",
+        "x": 90,
+        "weight": 1
+      }
+    ],
     "axis=none,variant=ball": {
       "model": "srparasites:block/parasitetrunk_ball"
     },
@@ -44,6 +92,19 @@
     },
     "axis=none,variant=plant": {
       "model": "srparasites:block/parasitetrunk_plant"
-    }
+    },
+    "axis=none,variant=circle": {
+      "model": "srparasites:block/parasitetrunk_circle"
+    },
+    "axis=none,variant=deadhead": [
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead",
+        "weight": 19
+      },
+      {
+        "model": "srparasites:block/parasitetrunk_deadhead_rare",
+        "weight": 1
+      }
+    ]
   }
 }

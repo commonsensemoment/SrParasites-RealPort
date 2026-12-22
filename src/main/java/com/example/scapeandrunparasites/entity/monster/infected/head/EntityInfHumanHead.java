@@ -14,7 +14,10 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -27,6 +30,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
 import net.minecraft.entity.ai.goal.NearestAttackableTargetGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -45,7 +49,8 @@ import net.minecraft.world.World;
 public class EntityInfHumanHead extends EntityPInfected {
    public EntityInfHumanHead(EntityType<? extends EntityInfHumanHead> type, World worldIn) {
       super(type, worldIn);
-      this.killcount = -10.0D;
+      this.killcount = (double)-10.0F;
+      this.attackSpeedT = 15;
    }
 
    public EntityInfHumanHead(World worldIn) {
@@ -62,22 +67,20 @@ public class EntityInfHumanHead extends EntityPInfected {
       return SRPConfigMobs.infhumanCanSpawnAssimilatedNat;
    }
 
-   @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new EntityAISkill(this, 40, 100, 3, true, 14));
-      this.setskillLeapValues(0.7F, 1.5D, 0);
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.setskillLeapValues(0.7F, (double)2.5F, 0);
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
       this.goalSelector.addGoal(0, new SwimGoal(this));
       this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, -1.0D));
-      this.goalSelector.addGoal(4, new EntityAIAvoidOrAttack(this, 0.5F));
-      this.goalSelector.addGoal(5, new EntityAIAvoidEntityStatus<>(this, LivingEntity.class, new Predicate<LivingEntity>() {
-         @Override
-         public boolean test(@Nullable LivingEntity entity) {
+      this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
+      this.goalSelector.addGoal(4, new EntityAIAvoidOrAttack(this, 0.5F, 10, 2));
+      this.goalSelector.addGoal(5, new EntityAIAvoidEntityStatus(this, LivingEntity.class, new Predicate<LivingEntity>() {
+         public boolean apply(@Nullable LivingEntity entity) {
             return !(entity instanceof WaterMobEntity) && !(entity instanceof CreeperEntity) && !(entity instanceof EntityParasiteBase) && !(entity instanceof AnimalEntity);
          }
-      }, 8.0F, 1.3D));
-      this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, EntityInhooM.class, true));
+      }, 8.0F, 1.3));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -92,15 +95,21 @@ public class EntityInfHumanHead extends EntityPInfected {
       return 0.7F;
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       if (entityIn instanceof EntityInhooM && entityIn.isAlive() && this.isAlive()) {
          ParasiteEventEntity.spawnNext(this, new EntityInfHuman(this.level), true, false);
-         ((EntityParasiteBase) entityIn).particleStatus((byte) 7);
+         ((EntityParasiteBase)entityIn).particleStatus((byte)7);
          entityIn.remove();
          return true;
       } else {
          return super.doHurtTarget(entityIn);
+      }
+   }
+
+   public void aiStep() {
+      super.aiStep();
+      if (!this.level.isClientSide && SRPConfigSystems.disloGiveBodies && this.isAlive() && this.srpTicks == 10 && SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 20) >= 1) {
+         ParasiteEventEntity.spawnNext(this, new EntityInfHuman(this.level), true, false);
       }
    }
 

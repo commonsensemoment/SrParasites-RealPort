@@ -11,12 +11,14 @@ import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
@@ -28,7 +30,9 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
@@ -43,6 +47,7 @@ public class EntityVesta extends EntityPPreeminent implements EntityBodyParts {
       this.canTeleportToo = true;
       this.noCulling = true;
       this.type = 31;
+      this.attackSpeedT = 10;
       this.head = new EntityBody(this, 3.8F, 3.8F, 1.0F, 3.1F, 1.6F, 1, 1, false, 0.2F);
    }
 
@@ -55,12 +60,11 @@ public class EntityVesta extends EntityPPreeminent implements EntityBodyParts {
       return 88;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.15D));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D, 10));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.15));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)8.0F));
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 2, 16));
       this.goalSelector.addGoal(3, new EntityAIGiveEffectsArea(this, SRPAttributes.VESTA_CD, SRPAttributes.VESTA_RANGE, SRPConfigMobs.vestaeffects));
    }
@@ -131,10 +135,30 @@ public class EntityVesta extends EntityPPreeminent implements EntityBodyParts {
       return 1.5F;
    }
 
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.VESTA_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return this.random.nextBoolean() && this.getHitStatus() > 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.VESTA_HURT.get();
+   }
+
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.HEAVY_STEPS_MULTIPLE.get(), 0.15F, 1.0F);
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.VESTA_DEATH.get();
+   }
+
    @Override
    public void killed(net.minecraft.world.server.ServerWorld world, LivingEntity entityLivingIn) {
       super.killed(world, entityLivingIn);
       this.particleStatus((byte) 5);
+   }
+
+   protected float getSoundVolume() {
+      return 5.0F;
    }
 
    @Nullable

@@ -14,6 +14,7 @@ public class RenderShyco extends RenderMalleable<EntityShyco, ModelShyco> {
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/shycob.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/shycoh.png");
     public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sshyco.png");
+   public static final ResourceLocation FROZEN_TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/primitivelongarmsfrozen.png");
 
     public RenderShyco(EntityRendererManager manager) {
         super(manager, new ModelShyco(), 0.7F);

@@ -4,6 +4,7 @@ import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import java.util.List;
@@ -43,14 +44,17 @@ public class WeaponToolMeleeBase extends SwordItem implements IHaveReach {
     protected final byte idTool;
     protected static final UUID ATTACK_RANGE_MODIFIER = UUID.fromString("7f3b9a12-4c8e-4d1a-9b2e-1c5f8a3d6e90");
 
-    public WeaponToolMeleeBase(IItemTier tier, String name, double attackSpeed, float range, float attackDamage, boolean fear, byte id) {
-        super(tier, (int) attackDamage, (float) attackSpeed, new Item.Properties().tab(SRPMain.SRP_CREATIVETAB));
-        this.attackSpeed = attackSpeed;
-        this.addReach = range;
-        this.attackDamage = attackDamage;
-        this.calling = fear;
-        this.idTool = id;
-    }
+   public WeaponToolMeleeBase(Item.ToolMaterial material, String name, double attackspeed, float range, float attackD, boolean fear, byte id) {
+      super(material);
+      this.setRegistryName("weapon_" + name);
+      this.stacksTo("srparasites.weapon_" + name);
+      this;
+      this.attackSpeed = attackspeed;
+      this.addReach = range;
+      this.attackDamage = attackD;
+      this.calling = fear;
+      this.idTool = id;
+   }
 
     @Override
     public float getReach() {
@@ -84,7 +88,7 @@ public class WeaponToolMeleeBase extends SwordItem implements IHaveReach {
     public void inventoryTick(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
         super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
         if (!worldIn.isClientSide && entityIn instanceof LivingEntity) {
-            if (this.calling && SRPConfigSystems.useScent && worldIn.random.nextInt(100) == 0 && entityIn.tickCount % 40 == 0) {
+         if (this.calling && SRPConfigSystems.useScent && worldIn.random.nextInt(100) == 0 && entityIn.tickCount % 40 == 0 && SRPSaveData.get(worldIn).getDeveLevel() >= SRPConfigSystems.deveScentUse) {
                 ((LivingEntity) entityIn).addEffect(new EffectInstance(SRPPotions.PREY_E.get(), 1200, 0, false, false));
             }
 

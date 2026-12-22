@@ -58,7 +58,7 @@ public class EntityProjectileDragonE extends EntitySRPProjectile {
          }
 
          EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY(), this.getZ());
-         entityareaeffectcloud.setRadius(3.0F, 3.0F);
+         entityareaeffectcloud.setRadius(3.5F, 0.5F);
          entityareaeffectcloud.setRadiusOnUse(-0.5F);
          entityareaeffectcloud.setWaitTime(10);
          entityareaeffectcloud.setDuration(100);

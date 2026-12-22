@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/bruisewood_plank_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/bruisewood_plank_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/bruisewood_plank_slab_double"
+    }
+  }
+}

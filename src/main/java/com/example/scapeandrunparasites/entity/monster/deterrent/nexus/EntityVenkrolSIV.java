@@ -3,10 +3,12 @@ package com.example.scapeandrunparasites.entity.monster.deterrent.nexus;
 import com.example.scapeandrunparasites.entity.EntityBody;
 import com.example.scapeandrunparasites.entity.ai.EntityAIVenkrolSummon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPBeckon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPInfected;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPrimitive;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.logic.VenkrolTornadoLogic;
 import com.example.scapeandrunparasites.entity.monster.EntityTendril;
 import com.example.scapeandrunparasites.entity.monster.primitive.EntityBano;
 import com.example.scapeandrunparasites.entity.monster.primitive.EntityCanra;
@@ -22,8 +24,11 @@ import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -39,9 +44,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.BossInfo;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.server.ServerBossInfo;
 
-public class EntityVenkrolSIV extends EntityPStationaryArchitect implements EntityBodyParts {
+public class EntityVenkrolSIV extends EntityPBeckon implements EntityBodyParts {
    public EntityAIVenkrolSummon summonV;
    private int count;
    private int tCount;
@@ -63,9 +70,7 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
       this.stage = 4;
       this.xpReward = SRPAttributes.XP_ADAPTED * 4;
 
-      for (int i = 0; i < this.mobID.length; ++i) {
-         this.mobID[i] = -777;
-      }
+      Arrays.fill(this.mobID, -777);
 
       this.setBODY(1.0F);
       this.goalSelector.addGoal(2, this.summonV);
@@ -111,7 +116,6 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
             .add(Attributes.FOLLOW_RANGE, SRPConfig.nexussivFollow);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       this.head.tick();
@@ -121,6 +125,13 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
          this.setBODY(0.04F);
       } else {
          this.setBODY(-0.04F);
+      }
+
+      if (!this.level.isClientSide) {
+         BlockPos pos = this.blockPosition();
+         if (SRPConfigWorld.venkrolTornadoEnabled && this.level.func_72896_J() && this.level.func_72911_I() && this.level.canSeeSky(pos.above())) {
+            VenkrolTornadoLogic.tickTornadoEffects(this);
+         }
       }
 
       this.spawnThunder();
@@ -216,66 +227,21 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
       if (ParasiteEventEntity.canSpawnNext) {
          switch (type) {
             case 1:
-               EntityParasiteBase out = new EntityTendril(this.level);
-               switch (this.random.nextInt(7)) {
-                  case 0:
-                     if (SRPConfigMobs.emanaEnabled) {
-                        out = new EntityEmana(in.level);
-                     }
-                     break;
-                  case 1:
-                     if (SRPConfigMobs.canraEnabled) {
-                        out = new EntityCanra(in.level);
-                     }
-                     break;
-                  case 2:
-                     if (SRPConfigMobs.zetmoEnabled) {
-                        out = new EntityBano(in.level);
-                     }
-                     break;
-                  case 3:
-                     if (SRPConfigMobs.shycoEnabled) {
-                        out = new EntityShyco(in.level);
-                     }
-                     break;
-                  case 4:
-                     if (SRPConfigMobs.arachnidaEnabled) {
-                        out = new EntityRanrac(in.level);
-                     }
-                     break;
-                  case 5:
-                     if (SRPConfigMobs.noglaEnabled) {
-                        out = new EntityNogla(in.level);
-                     }
-                     break;
-                  case 6:
-                     if (SRPConfigMobs.hullEnabled) {
-                        out = new EntityHull(in.level);
-                     }
-                     break;
-               }
+               EntityParasiteBase out = ParasiteEventEntity.getRandomPrimitive(in.level);
                if (SRPConfig.thunderEnable) {
-                  LightningBoltEntity lightning = EntityType.LIGHTNING_BOLT.create(in.level);
-                  if (lightning != null) {
-                     lightning.moveTo(in.getX(), in.getY(), in.getZ());
-                     lightning.setVisualOnly(true);
-                     in.level.addFreshEntity(lightning);
-                  }
+                  in.level.addFreshEntity(new LightningBoltEntity(in.level, in.getX(), in.getY(), in.getZ(), true));
                }
+
                ParasiteEventEntity.spawnNext(in, out, true, true);
                break;
             case 2:
                if (SRPConfig.thunderEnable) {
-                  LightningBoltEntity lightning = EntityType.LIGHTNING_BOLT.create(in.level);
-                  if (lightning != null) {
-                     lightning.moveTo(in.getX(), in.getY(), in.getZ());
-                     lightning.setVisualOnly(true);
-                     in.level.addFreshEntity(lightning);
-                  }
+                  in.level.addFreshEntity(new LightningBoltEntity(in.level, in.getX(), in.getY(), in.getZ(), true));
                }
-               in.setKillC(in.getKillC() + 1000.0D);
-               break;
+
+               in.setKillC(in.getKillC() + (double)1000.0F);
          }
+
       }
    }
 
@@ -301,12 +267,12 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
       this.bossInfo.removePlayer(player);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && source.getEntity() != null && source.getEntity() instanceof ServerPlayerEntity) {
-         this.bossInfo.addPlayer((ServerPlayerEntity) source.getEntity());
+         this.bossInfo.addPlayer((ServerPlayerEntity)source.getEntity());
       }
+
       return flag;
    }
 
@@ -354,29 +320,41 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
                   int range = 7;
                   int attemp = 3;
                   int mini = 5;
-                  while (attemp > 0) {
+
+                  while(attemp > 0) {
                      --attemp;
-                     double randomx = (double) this.random.nextInt(range);
-                     double randomz = (double) this.random.nextInt(range);
-                     double negative = (double) this.random.nextInt(2);
-                     if (negative == 0.0D) {
-                        randomx = randomx * -1.0D - (double) mini;
+                     double randomx = (double)this.random.nextInt(range);
+                     double randomz = (double)this.random.nextInt(range);
+                     double negative = (double)this.random.nextInt(2);
+                     if (negative == (double)0.0F) {
+                        randomx = randomx * (double)-1.0F - (double)mini;
                      } else {
-                        randomx += (double) mini;
+                        randomx += (double)mini;
                      }
-                     negative = (double) this.random.nextInt(2);
-                     if (negative == 0.0D) {
-                        randomz = randomz * -1.0D - (double) mini;
+
+                     negative = (double)this.random.nextInt(2);
+                     if (negative == (double)0.0F) {
+                        randomz = randomz * (double)-1.0F - (double)mini;
                      } else {
-                        randomz += (double) mini;
+                        randomz += (double)mini;
                      }
+
                      BlockPos pos = new BlockPos(this.getX() + randomx, this.getY(), this.getZ() + randomz);
                      pos = ParasiteEventEntity.getFloor(this.level, pos, 5);
-                     if (pos != null && ParasiteEventWorld.placeHeartInWorld(this.level, pos) == 1) {
-                        this.ticksss = -1000;
-                        return;
+                     if (pos != null) {
+                        int typeB = 1;
+                        Biome biome = this.level.getBiome(pos);
+                        if (biome == Biomes.field_76770_e || biome == Biomes.field_76778_j || biome == Biomes.field_76774_n || biome == Biomes.field_76775_o || biome == Biomes.field_150576_N || biome == Biomes.field_185440_P) {
+                           typeB = 3;
+                        }
+
+                        if (ParasiteEventWorld.placeHeartInWorld(this.level, pos, typeB) == 1) {
+                           this.ticksss = -1000;
+                           return;
+                        }
                      }
                   }
+
                   this.ticksss = -100;
                }
             }
@@ -410,5 +388,10 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
             ParasiteEventEntity.spawnNext(this, new EntityVenkrolSIII(this.level), true, false);
          }
       }
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      ParasiteEventWorld.setDisloWorldPhase(this.level, SRPAttributes.EVENTPARANEXUSIVD, SRPConfigSystems.chanceEventParaNexusIVD, 0, (BlockPos)null);
+      return super.onDeathDislo(cause);
    }
 }

@@ -15,6 +15,7 @@ import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import java.util.List;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -62,13 +63,12 @@ public class EntityTerla extends EntityPAncient implements EntityBodyParts, IRan
       return 20;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
       this.goalSelector.addGoal(0, new SwimGoal(this));
       this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 10.0F));
-      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, 1.0D, false, 100.0D, 5.0D));
-      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.0D, 60, 80, 40.0F));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, (double)1.0F, false, (double)100.0F, (double)5.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, (double)1.0F, 80, 40.0F, false));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -151,11 +151,10 @@ public class EntityTerla extends EntityPAncient implements EntityBodyParts, IRan
       }
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && source.getEntity() instanceof ServerPlayerEntity) {
-         this.bossInfo.addPlayer((ServerPlayerEntity) source.getEntity());
+         this.bossInfo.addPlayer((ServerPlayerEntity)source.getEntity());
       }
 
       return flag;

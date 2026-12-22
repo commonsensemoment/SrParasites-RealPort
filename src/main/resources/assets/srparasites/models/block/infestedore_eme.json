@@ -1,12 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "block/cube_all",
   "textures": {
     "particle": "srparasites:block/infestedore_eme",
-    "down": "srparasites:block/infestedore_eme",
-    "up": "srparasites:block/infestedore_eme",
-    "east": "srparasites:block/infestedore_eme",
-    "west": "srparasites:block/infestedore_eme",
-    "north": "srparasites:block/infestedore_eme",
-    "south": "srparasites:block/infestedore_eme"
+    "all": "srparasites:block/infestedore_eme"
   }
 }

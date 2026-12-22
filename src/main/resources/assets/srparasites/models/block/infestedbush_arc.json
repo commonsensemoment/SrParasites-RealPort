@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/tinted_cross",
+  "parent": "block/tinted_cross",
   "textures": {
     "cross": "srparasites:block/parasitebush_arc"
   }

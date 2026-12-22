@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/ada_manducater_drop"
-    }
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "SRParasites:items/ada_manducater_drop"
+  }
 }

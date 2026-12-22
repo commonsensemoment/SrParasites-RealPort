@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "srparasites:parasitetrunk"
+    }
+  ],
+  "result": {
+    "item": "srparasites:parasiteplank",
+    "count": 4
+  }
+}

@@ -8,11 +8,21 @@ import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.util.ResourceLocation;
 
 public class RenderLeemSII extends RenderMalleable<EntityLeemSII, ModelLeemSII> {
-    public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/test.png");
+   public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/leemsii.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderLeemSII(EntityRendererManager manager) {
         super(manager, new ModelLeemSII(), 0.4F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityLeemSII entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityLeemSII entity) {

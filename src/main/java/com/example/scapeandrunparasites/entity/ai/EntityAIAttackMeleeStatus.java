@@ -24,25 +24,16 @@ public class EntityAIAttackMeleeStatus extends Goal {
     private double targetY;
     private double targetZ;
     private double blockDistance;
-    private int failedPathFindingPenalty;
-    private boolean canPenalize;
-    private int attackCooldown;
+   private int failedPathFindingPenalty = 0;
+   private boolean canPenalize = false;
 
     public EntityAIAttackMeleeStatus(EntityParasiteBase creature, double speedIn, boolean useLongMemory, double runningD) {
-        this.failedPathFindingPenalty = 0;
-        this.canPenalize = false;
         this.attacker = creature;
         this.world = creature.level;
         this.speedTowardsTarget = speedIn;
         this.longMemory = useLongMemory;
         this.blockDistance = runningD * runningD;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        this.attackCooldown = 20;
-    }
-
-    public EntityAIAttackMeleeStatus(EntityParasiteBase creature, double speedIn, boolean useLongMemory, double runningD, int attCool) {
-        this(creature, speedIn, useLongMemory, runningD);
-        this.attackCooldown = attCool;
     }
 
     @Override
@@ -90,22 +81,21 @@ public class EntityAIAttackMeleeStatus extends Goal {
         }
     }
 
-    @Override
-    public void start() {
-        LivingEntity entitylivingbase = this.attacker.getTarget();
-        if (entitylivingbase != null && 2 >= this.attacker.getParasiteStatus() && 1 > this.attacker.getLLeap()) {
-            if (!(this.attacker.distanceToSqr(entitylivingbase) > this.blockDistance) && this.attacker.getAttackCooldownAni() != 0) {
-                this.attacker.getNavigation().moveTo(this.path, 1.0D);
-                this.attacker.setParasiteStatus(1);
-            } else {
-                this.attacker.getNavigation().moveTo(this.path, this.speedTowardsTarget);
-                this.attacker.setParasiteStatus(2);
-                this.attacker.setAttackCooldownAni(0);
-            }
-        }
+   public void start() {
+      LivingEntity entitylivingbase = this.attacker.getTarget();
+      if (this.attacker.getParasiteStatus() <= 2 && this.attacker.getLLeap() < 1) {
+         if ((this.attacker.distanceToSqr(entitylivingbase) > this.blockDistance || this.attacker.getAttackCooldownAni() == 0) && this.attacker.getGeneMod(3)) {
+            this.attacker.getNavigation().moveTo(this.path, this.speedTowardsTarget);
+            this.attacker.setParasiteStatus(2);
+            this.attacker.setAttackCooldownAni(0);
+         } else {
+            this.attacker.getNavigation().moveTo(this.path, (double)1.0F);
+            this.attacker.setParasiteStatus(1);
+         }
+      }
 
-        this.delayCounter = 0;
-    }
+      this.delayCounter = 0;
+   }
 
     @Override
     public void stop() {
@@ -117,77 +107,72 @@ public class EntityAIAttackMeleeStatus extends Goal {
         this.attacker.getNavigation().stop();
     }
 
-    @Override
-    public void tick() {
-        LivingEntity entitylivingbase = this.attacker.getTarget();
-        if (entitylivingbase != null) {
-            this.attacker.getLookControl().setLookAt(entitylivingbase, 30.0F, 30.0F);
-            double d0 = this.attacker.distanceToSqr(entitylivingbase.getX(), entitylivingbase.getBoundingBox().minY, entitylivingbase.getZ());
-            --this.delayCounter;
-            if ((this.longMemory || this.attacker.getSensing().canSee(entitylivingbase)) && 0 >= this.delayCounter && (this.targetX == 0.0D && this.targetY == 0.0D && this.targetZ == 0.0D || entitylivingbase.distanceToSqr(this.targetX, this.targetY, this.targetZ) >= 1.0D || 0.05F > this.attacker.getRandom().nextFloat())) {
-                this.targetX = entitylivingbase.getX();
-                this.targetY = entitylivingbase.getBoundingBox().minY;
-                this.targetZ = entitylivingbase.getZ();
-                this.delayCounter = 4 + this.attacker.getRandom().nextInt(7);
-                if (this.canPenalize) {
-                    this.delayCounter += this.failedPathFindingPenalty;
-                    if (this.attacker.getNavigation().getPath() != null) {
-                        PathPoint finalPathPoint = this.attacker.getNavigation().getPath().getEndNode();
-                        if (finalPathPoint != null && 1.0D > entitylivingbase.distanceToSqr((double) finalPathPoint.x, (double) finalPathPoint.y, (double) finalPathPoint.z)) {
-                            this.failedPathFindingPenalty = 0;
-                        } else {
-                            this.failedPathFindingPenalty += 10;
-                        }
-                    } else {
-                        this.failedPathFindingPenalty += 10;
-                    }
-                }
-
-                if (d0 > 1024.0D) {
-                    this.delayCounter += 10;
-                } else if (d0 > 256.0D) {
-                    this.delayCounter += 5;
-                }
-
-                if (2 >= this.attacker.getParasiteStatus() && 1 > this.attacker.getLLeap()) {
-                    if (!(this.attacker.distanceToSqr(entitylivingbase) > this.blockDistance) && this.attacker.getAttackCooldownAni() != 0) {
-                        if (!this.attacker.getNavigation().moveTo(entitylivingbase, 1.0D)) {
-                            this.delayCounter += 15;
-                        }
-
-                        this.attacker.setParasiteStatus(1);
-                    } else {
-                        if (!this.attacker.getNavigation().moveTo(entitylivingbase, this.speedTowardsTarget)) {
-                            this.delayCounter += 15;
-                        }
-
-                        this.attacker.setParasiteStatus(2);
-                        this.attacker.setAttackCooldownAni(0);
-                    }
-                }
+   public void tick() {
+      LivingEntity entitylivingbase = this.attacker.getTarget();
+      if (entitylivingbase != null) {
+         this.attacker.getLookControl().setLookAt(entitylivingbase, 30.0F, 30.0F);
+         double d0 = this.attacker.distanceToSqr(entitylivingbase.getX(), entitylivingbase.getBoundingBox().minY, entitylivingbase.getZ());
+         --this.delayCounter;
+         if ((this.longMemory || this.attacker.getSensing().canSee(entitylivingbase)) && this.delayCounter <= 0 && (this.targetX == (double)0.0F && this.targetY == (double)0.0F && this.targetZ == (double)0.0F || entitylivingbase.distanceToSqr(this.targetX, this.targetY, this.targetZ) >= (double)1.0F || this.attacker.getRandom().nextFloat() < 0.05F)) {
+            this.targetX = entitylivingbase.getX();
+            this.targetY = entitylivingbase.getBoundingBox().minY;
+            this.targetZ = entitylivingbase.getZ();
+            this.delayCounter = 4 + this.attacker.getRandom().nextInt(7);
+            if (this.canPenalize) {
+               this.delayCounter += this.failedPathFindingPenalty;
+               if (this.attacker.getNavigation().getPath() != null) {
+                  PathPoint finalPathPoint = this.attacker.getNavigation().getPath().getEndNode();
+                  if (finalPathPoint != null && entitylivingbase.distanceToSqr((double)finalPathPoint.x, (double)finalPathPoint.y, (double)finalPathPoint.z) < (double)1.0F) {
+                     this.failedPathFindingPenalty = 0;
+                  } else {
+                     this.failedPathFindingPenalty += 10;
+                  }
+               } else {
+                  this.failedPathFindingPenalty += 10;
+               }
             }
 
-            --this.attackTick;
-            if (this.attackTick > 0 && this.attacker.hasEffect(SRPPotions.PIVOT_E.get())) {
-                EffectInstance pivot = this.attacker.getEffect(SRPPotions.PIVOT_E.get());
-                if (pivot != null) {
-                    this.attackTick -= pivot.getAmplifier() * 2;
-                }
+            if (d0 > (double)1024.0F) {
+               this.delayCounter += 10;
+            } else if (d0 > (double)256.0F) {
+               this.delayCounter += 5;
             }
 
-            this.checkAndPerformAttack(entitylivingbase, d0);
-        }
-    }
+            if (this.attacker.getParasiteStatus() <= 2 && this.attacker.getLLeap() < 1) {
+               if ((this.attacker.distanceToSqr(entitylivingbase) > this.blockDistance || this.attacker.getAttackCooldownAni() == 0) && this.attacker.getGeneMod(3)) {
+                  if (!this.attacker.getNavigation().moveTo(entitylivingbase, this.speedTowardsTarget)) {
+                     this.delayCounter += 15;
+                  }
 
-    protected void checkAndPerformAttack(LivingEntity target, double distance) {
-        double d0 = this.getAttackReachSqr(target);
-        if (!this.isTargetParasite(target)) {
-            if (d0 >= distance && 0 >= this.attackTick && this.attacker.canSee(target)) {
-                this.attackTick = this.attackCooldown;
-                this.attacker.doHurtTarget(target);
+                  this.attacker.setParasiteStatus(2);
+                  this.attacker.setAttackCooldownAni(0);
+               } else {
+                  if (!this.attacker.getNavigation().moveTo(entitylivingbase, (double)1.0F)) {
+                     this.delayCounter += 15;
+                  }
+
+                  this.attacker.setParasiteStatus(1);
+               }
             }
-        }
-    }
+         }
+
+         --this.attackTick;
+         if (this.attackTick > 0 && this.attacker.hasEffect(SRPPotions.PIVOT_E.get())) {
+            this.attackTick -= this.attacker.getEffect(SRPPotions.PIVOT_E.get()).getAmplifier() * 2;
+         }
+
+         this.checkAndPerformAttack(entitylivingbase, d0);
+      }
+   }
+
+   protected void checkAndPerformAttack(LivingEntity target, double distance) {
+      double d0 = this.getAttackReachSqr(target);
+      if (distance <= d0 && this.attackTick <= 0 && this.attacker.canSee(target)) {
+         this.attackTick = this.attacker.getAttackSpeed();
+         this.attacker.doHurtTarget(target);
+      }
+
+   }
 
     protected double getAttackReachSqr(LivingEntity attackTarget) {
         return (double) (this.attacker.getBbWidth() * 2.0F * this.attacker.getBbWidth() * 2.0F + attackTarget.getBbWidth());

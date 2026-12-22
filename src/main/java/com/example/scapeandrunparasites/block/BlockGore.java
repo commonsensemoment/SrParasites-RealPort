@@ -1,8 +1,12 @@
 package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.SRPMain;
+import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPItems;
 import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSoundTypes;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import java.util.Objects;
 import java.util.Random;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -12,10 +16,12 @@ import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
@@ -28,14 +34,20 @@ public class BlockGore extends BushBlock {
     protected static final VoxelShape GORE_SHAPE = Block.box(1.6D, 0.0D, 1.6D, 14.4D, 12.8D, 14.4D);
     public static final EnumProperty<EnumType> VARIANT = EnumProperty.create("variant", EnumType.class);
 
-    public BlockGore() {
-        super(AbstractBlock.Properties.of(Material.PLANT)
-                .sound(SoundType.GRASS)
-                .noCollission()
-                .noOcclusion()
-                .randomTicks());
-        this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, EnumType.SIM_SMALL));
-    }
+   public BlockGore(String name) {
+      super(Material.REPLACEABLE_PLANT);
+      this.setRegistryName(name);
+      this.canConnectTo("srparasites." + name);
+      this.sound(SRPSoundTypes.FLESH);
+      this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, BlockGore.EnumType.SMALL));
+      this.getValue(SRPMain.SRP_CREATIVETAB);
+      this.noCollission(true);
+      this.strength(0.4F);
+      this.setHarvestLevel("shovel", 0);
+      SRPBlocks.SRP_BLOCKS.get().add(this);
+      Item itemBlock = this.getItemBlock();
+      SRPItems.SRP_ITEMS.get().add(itemBlock.setRegistryName((ResourceLocation)Objects.requireNonNull(this.getRegistryName())));
+   }
 
     @Override
     public VoxelShape getShape(BlockState state, IBlockReader worldIn, BlockPos pos, ISelectionContext context) {
@@ -63,14 +75,8 @@ public class BlockGore extends BushBlock {
                     && SRPMain.MOD_ID.equals(entityIn.getType().getRegistryName().getNamespace());
             if (!isParasite && entityIn instanceof LivingEntity) {
                 LivingEntity target = (LivingEntity) entityIn;
-                if (!target.hasEffect(SRPPotions.COTH_E.get())) {
-                    if (target.hasEffect(SRPPotions.EPEL_E.get())) {
-                        if (worldIn.random.nextDouble() >= SRPConfigSystems.epelChanceCOTH) {
+            if (!target.hasEffect(SRPPotions.COTH_E.get()) && !target.hasEffect(SRPPotions.EPEL_E.get())) {
                             target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                        }
-                    } else {
-                        target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                    }
                 }
             }
         }
@@ -81,7 +87,7 @@ public class BlockGore extends BushBlock {
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         int chance = 10;
         EnumType variant = state.getValue(VARIANT);
-        if (variant == EnumType.ADA_BIG || variant == EnumType.PRI_BIG || variant == EnumType.PURE_BIG || variant == EnumType.SIM_BIG) {
+         if (c == BlockGore.EnumType.BIG) {
             chance = 45;
         }
         if (worldIn.random.nextInt(chance) == 0) {
@@ -94,28 +100,17 @@ public class BlockGore extends BushBlock {
         builder.add(VARIANT);
     }
 
-    public enum EnumType implements IStringSerializable {
-        SIM_SMALL,
-        SIM_BIG,
-        PRI_SMALL,
-        PRI_BIG,
-        ADA_SMALL,
-        ADA_BIG,
-        PURE_SMALL,
-        PURE_BIG,
-        SIM_FLAT,
-        PRI_FLAT,
-        ADA_FLAT,
-        PURE_FLAT;
+   public static enum EnumType implements IStringSerializable {
+      FLAT,
+      SMALL,
+      BIG;
 
-        @Override
-        public String getSerializedName() {
-            return this.name().toLowerCase();
-        }
+      public String getSerializedName() {
+         return this.name().toLowerCase();
+      }
 
-        @Override
-        public String toString() {
-            return this.getSerializedName();
-        }
-    }
+      public String toString() {
+         return this.getSerializedName();
+      }
+   }
 }

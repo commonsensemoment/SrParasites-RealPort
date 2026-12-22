@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XYX",
+    "YZY",
+    "XYX"
+  ],
+  "key": {
+    "X": {
+      "item": "srparasites:assimilated_flesh"
+    },
+    "Y": {
+      "item": "srparasites:parasitestain"
+    },
+    "Z": {
+      "item": "srparasites:parasitecanister"
+    }
+  },
+  "result": {
+    "item": "srparasites:dermoid_cyst",
+    "count": 1
+  }
+}

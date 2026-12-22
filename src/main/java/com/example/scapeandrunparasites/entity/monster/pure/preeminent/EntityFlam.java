@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.entity.monster.pure.preeminent;
 
-import com.example.scapeandrunparasites.entity.EntityScaryOrb;
+import com.example.scapeandrunparasites.block.IMetaName;
+import com.example.scapeandrunparasites.entity.EntityOrbScary;
 import com.example.scapeandrunparasites.entity.EntityToxicCloud;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
@@ -146,24 +147,25 @@ public class EntityFlam extends EntityPPreeminent {
          this.playSound(SRPSounds.MOBEXPLOTION.get(), 1.0F, 1.0F);
          this.dead = true;
          this.remove();
-         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY() - 2.0D, this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate(4.0D);
+         AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY() - (double)2.0F, this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)4.0F);
 
-         for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+         for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
             if (!(mob instanceof EntityParasiteBase)) {
                this.doHurtTarget(mob);
             }
          }
 
-         EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY() - 2.0D, this.getZ());
-         entityareaeffectcloud.setRadius(this.getBbWidth() * 3.0F, this.getBbHeight() * 2.0F);
+         EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY() - (double)2.0F, this.getZ());
+         entityareaeffectcloud.setRadius(this.orbHeight * 3.5F, 0.5F);
          entityareaeffectcloud.setWaitTime(10);
          entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() / 2);
-         entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float) entityareaeffectcloud.getDuration());
+         entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
          entityareaeffectcloud.addEffect(new EffectInstance(Effects.POISON, 300, 2));
          entityareaeffectcloud.addEffect(new EffectInstance(Effects.WITHER, 300, 2));
          entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 2, false, false));
          this.level.addFreshEntity(entityareaeffectcloud);
       }
+
    }
 
    public void DeadDead() {
@@ -176,7 +178,7 @@ public class EntityFlam extends EntityPPreeminent {
                this.selfExplode();
                break;
             case 2:
-               Entity ttt = new EntityScaryOrb(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
+               Entity ttt = new EntityOrbScary(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
                ttt.copyPosition(this);
                ttt.setPos(ttt.getX(), ttt.getY() - 3.0D, ttt.getZ());
                this.level.addFreshEntity(ttt);
@@ -193,7 +195,7 @@ public class EntityFlam extends EntityPPreeminent {
                            this.selfExplode();
                            break;
                         case 1:
-                           Entity ttt1 = new EntityScaryOrb(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
+                           Entity ttt1 = new EntityOrbScary(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
                            ttt1.copyPosition(this);
                            ttt1.setPos(ttt1.getX(), ttt1.getY() - 3.0D, ttt1.getZ());
                            this.level.addFreshEntity(ttt1);
@@ -207,7 +209,7 @@ public class EntityFlam extends EntityPPreeminent {
                         this.selfExplode();
                         break;
                      case 1:
-                        Entity ttt1 = new EntityScaryOrb(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
+                        Entity ttt1 = new EntityOrbScary(this.level, this.father, this.fuseOrb, this.orbStartTimer, false);
                         ttt1.copyPosition(this);
                         ttt1.setPos(ttt1.getX(), ttt1.getY() - 2.0D, ttt1.getZ());
                         this.level.addFreshEntity(ttt1);
@@ -347,7 +349,7 @@ public class EntityFlam extends EntityPPreeminent {
                      BlockState iblockstate = this.level.getBlockState(blockpos);
                      Block block = iblockstate.getBlock();
                      float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                     if (bHard <= this.getBlockH() && bHard > 0.0F && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get()) {
+                     if (bHard <= this.getBlockH() && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get()) {
                         String name = block.getRegistryName().toString();
                         if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
                            if (!SRPConfig.cystActive) {

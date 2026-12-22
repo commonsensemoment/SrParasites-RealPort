@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.entity.projectile;
 
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -42,7 +43,9 @@ public class EntityProjectileNade extends EntitySRPProjectile {
             }
 
             EntityNade nade = new EntityNade(this.level, this.fuse, this.duration);
-            nade.setFatherS((EntityPMalleable) owner);
+         if (this.field_70235_a instanceof EntityParasiteBase) {
+            nade.setFatherS((EntityParasiteBase)this.field_70235_a);
+         }
             nade.copyPosition(this);
             this.level.addFreshEntity(nade);
             this.remove();

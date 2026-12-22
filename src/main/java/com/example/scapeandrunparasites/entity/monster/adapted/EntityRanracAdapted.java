@@ -1,6 +1,8 @@
 package com.example.scapeandrunparasites.entity.monster.adapted;
 
 import com.example.scapeandrunparasites.entity.EntityBody;
+import com.example.scapeandrunparasites.entity.EntityHitbox;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeRangeSwitch;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
 import com.example.scapeandrunparasites.entity.ai.EntityAIBlockResidue;
 import com.example.scapeandrunparasites.entity.ai.EntityAIEvade;
@@ -9,6 +11,7 @@ import com.example.scapeandrunparasites.entity.ai.EntityAISkill;
 import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
 import com.example.scapeandrunparasites.entity.ai.EntityAIWaterLeapAtTargetStatus;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanPullMobs;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPAdapted;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.primitive.EntityRanrac;
@@ -16,6 +19,8 @@ import com.example.scapeandrunparasites.entity.projectile.EntityProjectilePullba
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.network.MsgQlipShake;
+import com.example.scapeandrunparasites.network.SRPNetwork;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.PathNavigateClimberStatus;
@@ -24,6 +29,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -36,11 +42,14 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.pathfinding.PathNavigator;
+import net.minecraft.potion.EffectInstance;
+import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -50,14 +59,14 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 
-public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyParts {
+public class EntityRanracAdapted extends EntityPAdapted implements EntityCanPullMobs {
    private static final DataParameter<Integer> TARGET_ENTITY = EntityDataManager.defineId(EntityRanracAdapted.class,
          DataSerializers.INT);
    private LivingEntity targetedEntity;
-   private EntityBody head;
+   private EntityHitbox abdomen;
+   private EntityHitbox head;
    private int pulling;
    private boolean canPull;
-   private boolean leapTo;
    private static final DataParameter<Byte> CLIMBING = EntityDataManager.defineId(EntityRanracAdapted.class,
          DataSerializers.BYTE);
    private int border;
@@ -66,9 +75,11 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
    public EntityRanracAdapted(EntityType<? extends EntityRanracAdapted> type, World worldIn) {
       super(type, worldIn);
       this.maxUpStep = 1.0F;
-      this.head = new EntityBody(this, 1.8F, 1.7F, 2.0F, 2.0F, 1.7F, 1, 1, false, 0.2F);
+      this.abdomen = new EntityHitbox(this, -1.6F, 1.5F, 1.7F, 1.9F, 2.0F, 0.75F);
+      this.head = new EntityHitbox(this, 1.6F, 1.3F, 1.5F, 0.9F, 0.9F, 1.25F);
       this.noCulling = true;
       this.canPull = true;
+      this.hitboxes = new EntityHitbox[]{this.abdomen, this.head};
    }
 
    public EntityRanracAdapted(World worldIn) {
@@ -80,19 +91,18 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
       return 58;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11D));
-      this.goalSelector.addGoal(2, new EntityAISkill(this, 10, 300, 7, true, 1));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11));
+      this.goalSelector.addGoal(2, new EntityAISkill(this, 20, 300, 5, true, 1));
+      this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 5.0F, true));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)8.0F));
       if (SRPConfig.parasiteGenResidue) {
          this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 2));
       }
 
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 3, 32));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, 4));
    }
 
    @Override
@@ -113,10 +123,8 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
             .add(Attributes.FOLLOW_RANGE, SRPConfig.adaptedFollow);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
-      this.head.tick();
       if (!this.level.isClientSide) {
          if (!this.canPull) {
             --this.pulling;
@@ -127,63 +135,84 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
 
          if (this.getTarget() != null) {
             if (!this.getTarget().isAlive()) {
-               this.setTarget((LivingEntity) null);
+               this.setTarget((LivingEntity)null);
                this.setTargetedEntity(0);
-               this.setParasiteStatus(0);
-            } else if (this.canSee(this.getTarget()) && this.distanceToSqr(this.getTarget()) > 36.0D && this.canPull) {
+            } else if (this.canSee(this.getTarget()) && this.distanceToSqr(this.getTarget()) > (double)0.0F && this.canPull && this.getTargetedEntity() != null) {
+               this.getTarget().addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 20, 5, false, false));
+               this.getTarget().addEffect(new EffectInstance(Effects.DIG_SLOWDOWN, 20, 5, false, false));
+               this.getLookControl().setLookAt(this.getTargetedEntity(), 30.0F, 30.0F);
+               if (this.srpTicks == 5 || this.srpTicks == 15) {
+                  this.lookAt(this.getTargetedEntity());
+               }
+
+               this.setParasiteStatus(3);
+               if (this.srpTicks == 10 && this.getTarget() instanceof ServerPlayerEntity) {
+                  SRPNetwork.CHANNEL.sendTo(new MsgQlipShake(250, 0, true, false, 4.0F), (ServerPlayerEntity)this.getTarget());
+               }
+
                ++this.pulling;
-               if (this.pulling > 140) {
-                  this.setParasiteStatus(2);
+               if (this.pulling > 400) {
                   this.setTargetedEntity(0);
                   this.canPull = false;
                }
             } else {
-               if (this.leapTo) {
-                  int i = this.getRandom().nextInt(2) == 0 ? 1 : -1;
-                  this.xxa = (float) i;
-                  double dd0 = this.getTarget().getX() - this.getX();
-                  double dd1 = this.getTarget().getZ() - this.getZ();
-                  float f = MathHelper.sqrt(dd0 * dd0 + dd1 * dd1);
-                  Vector3d motion = this.getDeltaMovement();
-                  double mx = motion.x + dd0 / (double) f * 2.77D * 0.8D + motion.x * 0.2D;
-                  double mz = motion.z + dd1 / (double) f * 2.77D * 0.8D + motion.z * 0.2D;
-                  double my = 0.2D + (double) this.getBbHeight() * 0.1D;
-                  this.setDeltaMovement(mx, my, mz);
-                  this.getNavigation().stop();
-                  this.leapTo = false;
-                  this.pulling += 20;
-                  this.canPull = false;
-               }
-
-               this.setParasiteStatus(2);
                this.setTargetedEntity(0);
             }
          } else {
-            this.setParasiteStatus(0);
             this.setTargetedEntity(0);
          }
       }
 
-      if (this.getTargetedEntity() != null && this.distanceToSqr(this.getTargetedEntity()) > 36.0D) {
+      if (this.getTargetedEntity() != null && this.distanceToSqr(this.getTargetedEntity()) > (double)0.0F) {
          LivingEntity target = this.getTargetedEntity();
          target.stopRiding();
-         double str = 0.6D;
-         Vector3d targetMotion = target.getDeltaMovement();
-         double tx = targetMotion.x + (Math.signum(this.getX() - target.getX()) * str - targetMotion.x) * str;
-         double tz = targetMotion.z + (Math.signum(this.getZ() - target.getZ()) * str - targetMotion.z) * str;
-         double ty = targetMotion.y;
-         str = 0.015D;
-         if (target.getY() > this.getY() + 1.0D) {
-            ty -= (Math.signum(this.getY() - target.getY()) * str - ty) * str;
-         } else if (target.getY() < this.getY()) {
-            ty += (Math.signum(this.getY() - target.getY()) * str - ty) * str;
+         double str = 0.6;
+         double deltaX = this.getX() - target.getX();
+         double deltaY = this.getY() - target.getY();
+         double deltaZ = this.getZ() - target.getZ();
+         str = 0.2;
+         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+         if (distance == (double)0.0F) {
+            return;
          }
-         target.setDeltaMovement(tx, ty, tz);
+
+         deltaX /= distance;
+         deltaY /= distance;
+         deltaZ /= distance;
+         target.xd += deltaX * str;
+         target.yd += deltaY * str;
+         target.zd += deltaZ * str;
       }
 
       if (!this.level.isClientSide) {
          this.setBesideClimbableBlock(this.horizontalCollision);
       }
+
+   }
+
+   protected void handleParasiteStatus() {
+      int k = this.getParasiteStatus();
+      if (this.getAttackCooldownAni() != 0 || k == 1 || k == 2 || k == 3) {
+         if (this.getAttackCooldownAni() != 0) {
+            int i = this.getAttackCooldownAni() - 1;
+            this.setAttackCooldownAni(i);
+         }
+
+         if (k == 1 || k == 2 || k == 3) {
+            if (this.getTarget() != null) {
+               if (!this.getTarget().isAlive()) {
+                  this.setTarget((LivingEntity)null);
+                  this.setParasiteStatus(0);
+               } else if (!this.canPull) {
+                  this.setParasiteStatus(Math.min(k, 2));
+               }
+            } else {
+               this.setParasiteStatus(0);
+               this.setTarget((LivingEntity)null);
+            }
+         }
+      }
+
    }
 
    public boolean isBesideClimbableBlock() {
@@ -227,12 +256,8 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
 
    public void setTargetedEntity(int entityId) {
       if (this.canPull || entityId == 0) {
-         if (entityId != 0) {
-            this.leapTo = true;
-         } else {
-            this.leapTo = false;
-         }
-
+         this.pulling = 0;
+         this.canPull = true;
          this.entityData.set(TARGET_ENTITY, entityId);
       }
    }
@@ -245,7 +270,6 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
       }
    }
 
-   @Nullable
    public LivingEntity getTargetedEntity() {
       if (!this.hasTargetedEntity()) {
          return null;
@@ -253,9 +277,9 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
          if (this.targetedEntity != null) {
             return this.targetedEntity;
          } else {
-            Entity entity = this.level.getEntity(this.entityData.get(TARGET_ENTITY));
+            Entity entity = this.level.getEntity((Integer)this.entityData.get(TARGET_ENTITY));
             if (entity instanceof LivingEntity) {
-               this.targetedEntity = (LivingEntity) entity;
+               this.targetedEntity = (LivingEntity)entity;
                return this.targetedEntity;
             } else {
                return null;
@@ -263,6 +287,28 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
          }
       } else {
          return this.getTarget();
+      }
+   }
+
+   public void setPStatus(int in) {
+      this.setParasiteStatus(in);
+   }
+
+   public void setPullingMobEffects(LivingEntity mob) {
+      mob.addEffect(new EffectInstance(Effects.WEAKNESS, 100, 5, false, false));
+   }
+
+   public int getAcceleration() {
+      return 4;
+   }
+
+   public boolean checkAttackTarget(LivingEntity check) {
+      return this.getTarget() == check;
+   }
+
+   public void push(Entity entityIn) {
+      if (this.getTargetedEntity() != entityIn) {
+         super.push(entityIn);
       }
    }
 
@@ -274,36 +320,27 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
       }
    }
 
-   @Override
-   public boolean attackEntityBodyFrom(DamageSource source, float amount, int id, boolean notify) {
+   public boolean func_70965_a(MultiPartEntityPart part, DamageSource source, float damage) {
       if (this.random.nextBoolean()) {
          SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), this, 80, 0);
       }
-      return this.hurt(source, amount * 3.0F);
+
+      return super.hurt(source, damage);
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
-      if (flag) {
-         if (entityIn instanceof LivingEntity) {
-            switch (this.getSkin()) {
-               case 5:
-                  SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 100, 0);
-                  break;
-               case 6:
-                  SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
-                  break;
-            }
+      if (flag && entityIn instanceof LivingEntity) {
+         switch (this.getSkin()) {
+            case 5:
+               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 100, 0);
+               break;
+            case 6:
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
          }
-         this.canPull = false;
-         this.pulling = 80;
       }
-      return flag;
-   }
 
-   @Override
-   public void setBodyPartDead(int id) {
+      return flag;
    }
 
    @Override
@@ -395,7 +432,7 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
    }
 
    protected SoundEvent getStepSound() {
-      return SRPSounds.ARANRAC_STEP.get();
+      return SRPSounds.HEAVY_STEPS_MULTIPLE.get();
    }
 
    @Override
@@ -432,37 +469,43 @@ public class EntityRanracAdapted extends EntityPAdapted implements EntityBodyPar
          } else {
             this.setParasiteStatus(11);
             this.getNavigation().stop();
-            if (this.border == 0) {
-            }
-            if (this.border <= 2) {
-            }
-            if (this.tickCount % 20 == 0) {
+            if (this.border == 2) {
+               float v = this.random.nextFloat() * 0.4F + 1.0F;
+               this.playSound(SRPSounds.ATTACKRANRAC.get(), 4.0F, v);
                ++this.border;
-               if (this.getTarget() == null) {
-                  this.skillpulling = true;
-                  this.setParasiteStatus(0);
-                  this.border = 0;
-               } else if (!this.canSee(this.getTarget())) {
-                  this.skillpulling = true;
-                  this.setParasiteStatus(0);
-                  this.border = 0;
-               } else {
-                  LivingEntity entitylivingbase = this.getTarget();
-                  Vector3d vec3d = this.getViewVector(1.0F);
-                  double d2 = entitylivingbase.getX() - (this.getX() + vec3d.x);
-                  double d3 = entitylivingbase.getBoundingBox().maxY + (double) (entitylivingbase.getBbHeight() + 0.8F)
-                        - (0.5D + this.getY() + (double) (this.getBbHeight() / 1.0F));
-                  double d4 = entitylivingbase.getZ() - (this.getZ() + vec3d.z);
-                  EntityProjectilePullball entitylargefireball = new EntityProjectilePullball(this.level, this, d2, d3,
-                        d4, (byte) 2);
-                  entitylargefireball.setPos(this.getX() + vec3d.x, this.getY() + (double) this.getEyeHeight() - 0.2D,
-                        this.getZ() + vec3d.z);
-                  this.level.addFreshEntity(entitylargefireball);
-                  if (this.border > 6) {
+            } else {
+               if (this.border <= 2) {
+               }
+
+               if (this.tickCount % 20 == 0) {
+                  ++this.border;
+                  if (this.getTarget() == null) {
                      this.skillpulling = true;
                      this.setParasiteStatus(0);
                      this.border = 0;
-                     this.pulling = 60;
+                  } else if (!this.canSee(this.getTarget())) {
+                     this.skillpulling = true;
+                     this.setParasiteStatus(0);
+                     this.border = 0;
+                  } else {
+                     this.lookAt(this.getTarget());
+                     LivingEntity entitylivingbase = this.getTarget();
+                     Vector3d vec3d = this.getViewVector(1.0F);
+                     double d2 = entitylivingbase.getX() - (this.getX() + vec3d.x);
+                     double d3 = entitylivingbase.getBoundingBox().maxY + (double)(entitylivingbase.height + 0.8F) - ((double)0.5F + this.getY() + (double)(this.height / 1.0F));
+                     double d4 = entitylivingbase.getZ() - (this.getZ() + vec3d.z);
+                     EntityProjectilePullball entitylargefireball = new EntityProjectilePullball(this.level, this, d2, d3, d4);
+                     entitylargefireball.getX() = this.getX() + vec3d.x;
+                     entitylargefireball.getY() = this.getY() + (double)this.getStandingEyeHeight() - 0.2;
+                     entitylargefireball.getZ() = this.getZ() + vec3d.z;
+                     this.level.addFreshEntity(entitylargefireball);
+                     if (this.border > 6) {
+                        this.skillpulling = true;
+                        this.setParasiteStatus(0);
+                        this.border = 0;
+                        this.pulling = 60;
+                     }
+
                   }
                }
             }

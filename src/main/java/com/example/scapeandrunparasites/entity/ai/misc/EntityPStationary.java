@@ -1,12 +1,16 @@
 package com.example.scapeandrunparasites.entity.ai.misc;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus;
 import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.world.SRPSaveData;
+import java.util.List;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,7 +26,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.particles.BlockParticleData;
 import net.minecraft.particles.ParticleTypes;
+import net.minecraft.potion.EffectInstance;
+import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EntityPredicates;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -58,6 +65,7 @@ public abstract class EntityPStationary extends EntityPMalleable {
         this.relocate = false;
         this.valueEvDeath = SRPConfig.turretLoosingEPValue;
         this.delayBuried = 0;
+      this.setScentHPMultiplier(1.5F);
     }
 
     @Override
@@ -69,7 +77,7 @@ public abstract class EntityPStationary extends EntityPMalleable {
                     this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.5D, 0.0D));
                 }
 
-                if (SRPConfigSystems.useEvolution && this.srpTicks == 20 && SRPConfigSystems.damageStationaryRS && this.getRSChance(SRPSaveData.get(this.level).getEvolutionPhase(SRPSaveData.getDimId(this.level))) == 0.0D) {
+            if (SRPConfigSystems.useEvolution && this.srpTicks == 20 && SRPConfigSystems.damageStationaryRS && ParasiteEventEntity.getRSchance(this.level) == (double)0.0F) {
                     this.hurt(DamageSource.OUT_OF_WORLD, 1.0F);
                 }
             }
@@ -168,54 +176,92 @@ public abstract class EntityPStationary extends EntityPMalleable {
         return 0.08D;
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean flag = super.hurt(source, amount);
-        if (flag && source == DamageSource.IN_WALL && this.getBlockH() != 0.0F) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (this.level.isClientSide) {
+         return super.hurt(source, amount);
+      } else {
+         if (source.getEntity() instanceof LivingEntity) {
+            LivingEntity attacker = (LivingEntity)source.getEntity();
+            if (attacker.hasEffect(SRPPotions.KILLNEX_E)) {
+               int amp = attacker.getEffect(SRPPotions.KILLNEX_E).getAmplifier();
+               float totalRed = MathHelper.clamp(SRPConfigSystems.parasiteKillingReduction * ((float)amp + 1.0F), 0.0F, 0.95F);
+               float reduced = amount * (1.0F - totalRed);
+               return super.hurt(source, Math.max(0.0F, reduced));
+            }
+         }
+
+         boolean flag = super.hurt(source, amount);
+         if (flag && source == DamageSource.IN_WALL && this.getBlockH() != 0.0F) {
             this.skillBreakBlocks();
-        }
-        return flag;
-    }
+         }
+
+         return flag;
+      }
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      if (SRPConfigSystems.disloSameVersionDyeing && this.disloNumberTwentytwo) {
+         boolean flag = super.onDeathDislo(cause);
+         if (!flag && cause.getEntity() instanceof LivingEntity) {
+            int count = SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 22);
+            LivingEntity target = (LivingEntity)cause.getEntity();
+            if (count >= 1) {
+               target.removeEffect(SRPPotions.KILLPRI_E);
+               target.removeEffect(SRPPotions.KILLADA_E);
+               target.removeEffect(SRPPotions.KILLPUR_E);
+               target.removeEffect(SRPPotions.KILLFER_E);
+               target.removeEffect(SRPPotions.KILLCRU_E);
+               SRPPotions.applyStackPotion(SRPPotions.KILLNEX_E, target, 1200, count);
+            }
+         }
+
+         return flag;
+      } else {
+         return super.onDeathDislo(cause);
+      }
+   }
 
     @OnlyIn(Dist.CLIENT)
     public double getFloorTimer() {
         return this.isNoAi() ? -0.1D : this.buried;
     }
 
-    public double getRSChance(byte in) {
-        switch (in) {
-            case 1:
-                return SRPConfigSystems.reinforcementSystemChanceOne;
-            case 2:
-                return SRPConfigSystems.reinforcementSystemChanceTwo;
-            case 3:
-                return SRPConfigSystems.reinforcementSystemChanceThree;
-            case 4:
-                return SRPConfigSystems.reinforcementSystemChanceFour;
-            case 5:
-                return SRPConfigSystems.reinforcementSystemChanceFive;
-            case 6:
-                return SRPConfigSystems.reinforcementSystemChanceSix;
-            case 7:
-                return SRPConfigSystems.reinforcementSystemChanceSeven;
-            case 8:
-                return SRPConfigSystems.reinforcementSystemChanceEight;
-            case 9:
-                return SRPConfigSystems.reinforcementSystemChanceNine;
-            case 10:
-                return SRPConfigSystems.reinforcementSystemChanceTen;
-            default:
-                return 0.0D;
-        }
-    }
-
     @Override
     public void push(Entity entityIn) {
     }
 
-    @Override
-    protected void doPush(Entity entityIn) {
-    }
+   protected void doPush(Entity entityIn) {
+      if (entityIn instanceof EntityFishHook) {
+         entityIn.remove();
+      }
+
+   }
+
+   protected void pushEntities() {
+      List<Entity> list = this.level.getEntities(this, this.getBoundingBox().inflate(1.1), EntityPredicates.NO_CREATIVE_OR_SPECTATOR);
+      if (!list.isEmpty()) {
+         int i = this.level.getGameRules().getInt("maxEntityCramming");
+         if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
+            int j = 0;
+
+            for(int k = 0; k < list.size(); ++k) {
+               if (!((Entity)list.get(k)).isPassenger()) {
+                  ++j;
+               }
+            }
+
+            if (j > i - 1) {
+               this.hurt(DamageSource.CRAMMING, 6.0F);
+            }
+         }
+
+         for(int l = 0; l < list.size(); ++l) {
+            Entity entity = (Entity)list.get(l);
+            this.doPush(entity);
+         }
+      }
+
+   }
 
     @Override
     public void knockback(float strength, double xRatio, double zRatio) {
@@ -225,6 +271,12 @@ public abstract class EntityPStationary extends EntityPMalleable {
     public boolean isPushedByFluid() {
         return false;
     }
+
+   public void addEffect(EffectInstance potioneffectIn) {
+      if (potioneffectIn.getEffect() != Effects.GLOWING) {
+         super.addEffect(potioneffectIn);
+      }
+   }
 
     @Override
     public void addAdditionalSaveData(CompoundNBT compound) {
@@ -258,46 +310,50 @@ public abstract class EntityPStationary extends EntityPMalleable {
         }
     }
 
-    public void skillBreakBlocks() {
-        if (this.getBlockH() != 0.0F) {
-            int blocksbroke = 0;
-            int i1 = MathHelper.floor(this.getY() + 0.1D);
-            double l1 = this.getX();
-            double i2 = this.getZ();
-            boolean flag = false;
-            int Brangeatm = this.BGrange;
-            int offsetT = -1;
-            for (int k2 = -1 * this.BGrange; 1 * this.BGrange >= k2; ++k2) {
-                for (int l2 = -1 * this.BGrange; 1 * this.BGrange >= l2; ++l2) {
-                    for (int j = 1 + offsetT; this.BGheight + offsetT >= j; ++j) {
-                        double i3 = l1 + (double) k2;
-                        double k = (double) (i1 + j);
-                        double l = i2 + (double) l2;
-                        BlockPos blockpos = new BlockPos(i3, k, l);
-                        BlockState iblockstate = this.level.getBlockState(blockpos);
-                        Block block = iblockstate.getBlock();
-                        float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                        if (this.getBlockH() >= bHard && bHard > 0.0F && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ColonyOutpost.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != SRPBlocks.dodN.get()) {
-                            String name = block.getRegistryName().toString();
-                            if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
-                                if (!SRPConfig.cystActive) {
-                                    this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
-                                } else {
-                                    flag = this.destroyBlockPos(blockpos, false) || flag;
-                                    if (SRPConfig.doTileDrops) {
-                                        this.addToBlockInv(name + ";0");
-                                    }
-                                }
-                                ++blocksbroke;
-                            }
+   public void skillBreakBlocks() {
+      if (this.getBlockH() != 0.0F) {
+         int blocksbroke = 0;
+         int i1 = MathHelper.floor(this.getY() + 0.1);
+         double l1 = this.getX();
+         double i2 = this.getZ();
+         boolean flag = false;
+         int Brangeatm = this.BGrange;
+         int offsetT = -1;
+
+         for(int k2 = -1 * this.BGrange; k2 <= this.BGrange; ++k2) {
+            for(int l2 = -1 * this.BGrange; l2 <= this.BGrange; ++l2) {
+               for(int j = 1 + offsetT; j <= this.BGheight + offsetT; ++j) {
+                  double i3 = l1 + (double)k2;
+                  double k = (double)(i1 + j);
+                  double l = i2 + (double)l2;
+                  BlockPos blockpos = new BlockPos(i3, k, l);
+                  BlockState iblockstate = this.level.getBlockState(blockpos);
+                  Block block = iblockstate.getBlock();
+                  float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
+                  if (bHard <= this.getBlockH() && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != SRPBlocks.dodN.get()) {
+                     String name = block.getRegistryName().toString();
+                     if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
+                        if (!SRPConfig.cystActive) {
+                           this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
+                        } else {
+                           int meta = block.getValue(iblockstate);
+                           flag = this.destroyBlockPos(blockpos, false) || flag;
+                           if (SRPConfig.doTileDrops) {
+                              this.addToBlockInv(name + ";" + meta);
+                           }
                         }
-                    }
-                }
+
+                        ++blocksbroke;
+                     }
+                  }
+               }
             }
-            this.BGrange = Brangeatm;
-            this.SkillBGflag = true;
-        }
-    }
+         }
+
+         this.BGrange = Brangeatm;
+         this.SkillBGflag = true;
+      }
+   }
     @Override
     public boolean isPickable() {
         return true;

@@ -7,6 +7,7 @@ import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import java.util.List;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
@@ -111,7 +112,7 @@ public class EntityDropPod extends EntityParasiteBase {
                int limit = 0;
                int cap = 0;
                while (SRPConfigMobs.oroncoMaxMobPod > limit && 5 > cap) {
-                  if (ParasiteEventEntity.SummonM(this, SRPConfigMobs.oroncoMobList, 1, this.getX(), this.getY(), this.getZ(), this.getTarget(), false)) {
+                  if (ParasiteSummon.SummonM(this, SRPConfigMobs.oroncoMobList, 1, this.getX(), this.getY(), this.getZ(), this.getTarget(), false)) {
                      ++limit;
                   } else {
                      ++cap;
@@ -119,7 +120,7 @@ public class EntityDropPod extends EntityParasiteBase {
                }
                break;
             case 63:
-               ParasiteEventEntity.spawnM(this, SRPConfigMobs.oroncoMobList, 0, false, this.getName().getString());
+               ParasiteSummon.spawnM(this, SRPConfigMobs.oroncoMobList, 0, false, this.getCustomName());
                break;
          }
       }

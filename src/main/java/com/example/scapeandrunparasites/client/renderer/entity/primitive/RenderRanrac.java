@@ -25,6 +25,7 @@ public class RenderRanrac extends RenderMalleable<EntityRanrac, ModelRanrac> {
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/ranrach.png");
     private static final ResourceLocation GUARDIAN_BEAM_TEXTURE = new ResourceLocation("textures/entity/guardian_beam.png");
     public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sranrac.png");
+   public static final ResourceLocation FROZEN_TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/primitivearacfrozen.png");
 
     public RenderRanrac(EntityRendererManager manager) {
         super(manager, new ModelRanrac(), 0.9F);

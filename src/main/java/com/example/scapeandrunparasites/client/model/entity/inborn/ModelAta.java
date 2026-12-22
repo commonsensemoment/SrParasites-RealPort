@@ -1,10 +1,11 @@
 package com.example.scapeandrunparasites.client.model.entity.inborn;
 
-import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.monster.inborn.EntityAta;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelAta extends ModelSRP<EntityAta> {
@@ -567,143 +568,180 @@ public class ModelAta extends ModelSRP<EntityAta> {
         this.mainbody.addChild(this.hair_jointRTL);
     }
 
-    @Override
-    public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
-        this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-    }
+     @Override
+     public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+          this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+     }
 
-    @Override
-    public void setupAnim(EntityAta parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.jointFLLX.yRot = 0.0F;
-        this.jointFLLY.zRot = 0.0F;
-        this.jointFRLX.yRot = 0.0F;
-        this.jointFRLY.zRot = 0.0F;
-        this.jointFLL1.zRot = 0.0F;
-        this.jointFRL1.zRot = 0.0F;
-        this.jointMLLX.yRot = 0.0F;
-        this.jointMLLY.zRot = 0.0F;
-        this.jointMRLX.yRot = 0.0F;
-        this.jointMRLY.zRot = 0.0F;
-        this.jointBLLX.yRot = 0.0F;
-        this.jointBLLY.zRot = 0.0F;
-        this.jointBRLX.yRot = 0.0F;
-        this.jointBRLY.zRot = 0.0F;
-        this.mainbody.y = 18.5F;
-        this.mainbody.xRot = 0.0F;
-        int i = parasite.getParasiteStatus();
-        if (i == 0) {
-            if (!parasite.getStillAni()) {
-                float GS = 2.7F;
-                float GD = 0.4F;
-                this.swingY(this.jointFLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointFLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointFRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointFRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointMLLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointMLLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointMRLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointMRLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointBLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointBLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointBRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointBRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.moveY(this.mainbody, 0.4F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
-            }
+     @Override
+     public void setupAnim(EntityAta parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+         this.jointFLLX.yRot = 0.0F;
+         this.jointFLLY.zRot = 0.0F;
+         this.jointFRLX.yRot = 0.0F;
+         this.jointFRLY.zRot = 0.0F;
+         this.jointFLL1.zRot = 0.0F;
+         this.jointFRL1.zRot = 0.0F;
+         this.jointMLLX.yRot = 0.0F;
+         this.jointMLLY.zRot = 0.0F;
+         this.jointMRLX.yRot = 0.0F;
+         this.jointMRLY.zRot = 0.0F;
+         this.jointBLLX.yRot = 0.0F;
+         this.jointBLLY.zRot = 0.0F;
+         this.jointBRLX.yRot = 0.0F;
+         this.jointBRLY.zRot = 0.0F;
+         this.mainbody.y = 18.5F;
+         this.mainbody.xRot = 0.0F;
+         int i = parasite.getParasiteStatus();
+         if (i == 0) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.7F;
+                 float GD = 0.4F;
+                 this.swingY(this.jointFLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointFRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMLLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMLLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMRLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMRLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.4F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
+             }
 
-            float f2 = MathHelper.cos(ageInTicks * 0.1F) * 0.05F;
-            float nf2 = -1.0F * f2;
-            this.hair_jointM1.xRot = f2;
-            this.hair_jointM2.xRot = f2;
-            this.hair_jointM3.xRot = f2;
-            this.hair_jointM4.xRot = f2;
-            this.hair_jointM5.xRot = f2;
-            this.hair_jointM6.xRot = f2;
-            this.hair_jointL1.xRot = nf2;
-            this.hair_jointL2.xRot = nf2;
-            this.hair_jointL3.xRot = nf2;
-            this.hair_jointL4.xRot = nf2;
-            this.hair_jointL5.xRot = nf2;
-            this.hair_jointL6.xRot = nf2;
-            this.hair_jointR1.xRot = nf2;
-            this.hair_jointR2.xRot = nf2;
-            this.hair_jointR3.xRot = nf2;
-            this.hair_jointR4.xRot = nf2;
-            this.hair_jointR5.xRot = nf2;
-            this.hair_jointR6.xRot = nf2;
-        } else if (i != 1 && i != 2) {
-            if (i == 10) {
-                float f2 = MathHelper.cos(ageInTicks * 0.9F) * 0.04F;
-                this.jointFLLY.zRot = -0.3F + f2;
-                this.jointFRLY.zRot = -0.3F + f2;
-                this.jointFLL1.zRot = -0.1F + f2 * 0.5F;
-                this.jointFRL1.zRot = -0.1F + f2 * 0.5F;
-                this.jointMLLY.zRot = f2 * -1.2F;
-                this.jointMRLY.zRot = f2 * -1.2F;
-                this.jointBLLY.zRot = f2 * 1.2F;
-                this.jointBRLY.zRot = f2 * 1.2F;
-                this.mainbody.xRot = -0.9F;
-                f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
-                float nf2 = 0.6F + -1.0F * f2;
-                this.hair_jointM1.xRot = f2;
-                this.hair_jointM2.xRot = f2;
-                this.hair_jointM3.xRot = f2;
-                this.hair_jointM4.xRot = f2;
-                this.hair_jointM5.xRot = f2;
-                this.hair_jointM6.xRot = f2;
-                this.hair_jointL1.xRot = nf2;
-                this.hair_jointL2.xRot = nf2;
-                this.hair_jointL3.xRot = nf2;
-                this.hair_jointL4.xRot = nf2;
-                this.hair_jointL5.xRot = nf2;
-                this.hair_jointL6.xRot = nf2;
-                this.hair_jointR1.xRot = nf2;
-                this.hair_jointR2.xRot = nf2;
-                this.hair_jointR3.xRot = nf2;
-                this.hair_jointR4.xRot = nf2;
-                this.hair_jointR5.xRot = nf2;
-                this.hair_jointR6.xRot = nf2;
-            }
-        } else {
-            if (!parasite.getStillAni()) {
-                float GS = 1.2F;
-                float GD = 0.5F;
-                this.swingY(this.jointFLLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointFLLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointFRLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointFRLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointMLLX, 0.6F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointMLLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointMRLX, 0.6F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointMRLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointBLLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointBLLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointBRLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointBRLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
-                this.moveY(this.mainbody, 1.2F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
-            }
+             float f2 = MathHelper.cos(ageInTicks * 0.1F) * 0.05F;
+             float nf2 = -1.0F * f2;
+             this.hair_jointM1.xRot = f2;
+             this.hair_jointM2.xRot = f2;
+             this.hair_jointM3.xRot = f2;
+             this.hair_jointM4.xRot = f2;
+             this.hair_jointM5.xRot = f2;
+             this.hair_jointM6.xRot = f2;
+             this.hair_jointL1.xRot = nf2;
+             this.hair_jointL2.xRot = nf2;
+             this.hair_jointL3.xRot = nf2;
+             this.hair_jointL4.xRot = nf2;
+             this.hair_jointL5.xRot = nf2;
+             this.hair_jointL6.xRot = nf2;
+             this.hair_jointR1.xRot = nf2;
+             this.hair_jointR2.xRot = nf2;
+             this.hair_jointR3.xRot = nf2;
+             this.hair_jointR4.xRot = nf2;
+             this.hair_jointR5.xRot = nf2;
+             this.hair_jointR6.xRot = nf2;
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.7F;
+                 float GD = 0.4F;
+                 this.swingY(this.jointFLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointFRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMLLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMLLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMRLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMRLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.4F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
+             }
 
-            float f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
-            float nf2 = 0.6F + -1.0F * f2;
-            this.hair_jointM1.xRot = f2;
-            this.hair_jointM2.xRot = f2;
-            this.hair_jointM3.xRot = f2;
-            this.hair_jointM4.xRot = f2;
-            this.hair_jointM5.xRot = f2;
-            this.hair_jointM6.xRot = f2;
-            this.hair_jointL1.xRot = nf2;
-            this.hair_jointL2.xRot = nf2;
-            this.hair_jointL3.xRot = nf2;
-            this.hair_jointL4.xRot = nf2;
-            this.hair_jointL5.xRot = nf2;
-            this.hair_jointL6.xRot = nf2;
-            this.hair_jointR1.xRot = nf2;
-            this.hair_jointR2.xRot = nf2;
-            this.hair_jointR3.xRot = nf2;
-            this.hair_jointR4.xRot = nf2;
-            this.hair_jointR5.xRot = nf2;
-            this.hair_jointR6.xRot = nf2;
-        }
+             float f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
+             float nf2 = 0.6F + -1.0F * f2;
+             this.hair_jointM1.xRot = f2;
+             this.hair_jointM2.xRot = f2;
+             this.hair_jointM3.xRot = f2;
+             this.hair_jointM4.xRot = f2;
+             this.hair_jointM5.xRot = f2;
+             this.hair_jointM6.xRot = f2;
+             this.hair_jointL1.xRot = nf2;
+             this.hair_jointL2.xRot = nf2;
+             this.hair_jointL3.xRot = nf2;
+             this.hair_jointL4.xRot = nf2;
+             this.hair_jointL5.xRot = nf2;
+             this.hair_jointL6.xRot = nf2;
+             this.hair_jointR1.xRot = nf2;
+             this.hair_jointR2.xRot = nf2;
+             this.hair_jointR3.xRot = nf2;
+             this.hair_jointR4.xRot = nf2;
+             this.hair_jointR5.xRot = nf2;
+             this.hair_jointR6.xRot = nf2;
+         } else if (i == 2) {
+             if (!parasite.getStillAni()) {
+                 float GS = 1.2F;
+                 float GD = 0.5F;
+                 this.swingY(this.jointFLLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFLLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointFRLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFRLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMLLX, 0.6F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMLLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointMRLX, 0.6F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointMRLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBLLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBLLY, 0.6F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBRLX, 0.6F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBRLY, 0.6F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 1.2F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
+             }
 
-        this.underground(parasite, ageInTicks, this.mainbody);
-    }
+             float f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
+             float nf2 = 0.6F + -1.0F * f2;
+             this.hair_jointM1.xRot = f2;
+             this.hair_jointM2.xRot = f2;
+             this.hair_jointM3.xRot = f2;
+             this.hair_jointM4.xRot = f2;
+             this.hair_jointM5.xRot = f2;
+             this.hair_jointM6.xRot = f2;
+             this.hair_jointL1.xRot = nf2;
+             this.hair_jointL2.xRot = nf2;
+             this.hair_jointL3.xRot = nf2;
+             this.hair_jointL4.xRot = nf2;
+             this.hair_jointL5.xRot = nf2;
+             this.hair_jointL6.xRot = nf2;
+             this.hair_jointR1.xRot = nf2;
+             this.hair_jointR2.xRot = nf2;
+             this.hair_jointR3.xRot = nf2;
+             this.hair_jointR4.xRot = nf2;
+             this.hair_jointR5.xRot = nf2;
+             this.hair_jointR6.xRot = nf2;
+         } else if (i == 10) {
+             float f2 = MathHelper.cos(ageInTicks * 0.9F) * 0.04F;
+             this.jointFLLY.zRot = -0.3F + f2;
+             this.jointFRLY.zRot = -0.3F + f2;
+             this.jointFLL1.zRot = -0.1F + f2 * 0.5F;
+             this.jointFRL1.zRot = -0.1F + f2 * 0.5F;
+             this.jointMLLY.zRot = f2 * -1.2F;
+             this.jointMRLY.zRot = f2 * -1.2F;
+             this.jointBLLY.zRot = f2 * 1.2F;
+             this.jointBRLY.zRot = f2 * 1.2F;
+             this.mainbody.xRot = -0.9F;
+             f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
+             float nf2 = 0.6F + -1.0F * f2;
+             this.hair_jointM1.xRot = f2;
+             this.hair_jointM2.xRot = f2;
+             this.hair_jointM3.xRot = f2;
+             this.hair_jointM4.xRot = f2;
+             this.hair_jointM5.xRot = f2;
+             this.hair_jointM6.xRot = f2;
+             this.hair_jointL1.xRot = nf2;
+             this.hair_jointL2.xRot = nf2;
+             this.hair_jointL3.xRot = nf2;
+             this.hair_jointL4.xRot = nf2;
+             this.hair_jointL5.xRot = nf2;
+             this.hair_jointL6.xRot = nf2;
+             this.hair_jointR1.xRot = nf2;
+             this.hair_jointR2.xRot = nf2;
+             this.hair_jointR3.xRot = nf2;
+             this.hair_jointR4.xRot = nf2;
+             this.hair_jointR5.xRot = nf2;
+             this.hair_jointR6.xRot = nf2;
+         }
+
+         this.underground(parasite, ageInTicks, this.mainbody);
+     }
 }

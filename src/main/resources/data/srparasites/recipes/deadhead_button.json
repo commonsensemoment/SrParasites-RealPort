@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "srparasites:parasiteplank"
+    }
+  ],
+  "result": {
+    "item": "srparasites:deadhead_button"
+  }
+}

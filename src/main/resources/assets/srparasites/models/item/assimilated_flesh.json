@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/assimilated_flesh"
-    }
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "SRParasites:items/assimilated_flesh"
+  }
 }

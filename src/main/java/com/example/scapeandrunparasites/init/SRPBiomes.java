@@ -2,7 +2,7 @@ package com.example.scapeandrunparasites.init;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
-import com.example.scapeandrunparasites.world.biome.BiomeInfestedPlain;
+import com.example.scapeandrunparasites.world.biome.BiomeParasiteBoils;
 import net.minecraft.util.RegistryKey;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.Registry;
@@ -18,7 +18,7 @@ public class SRPBiomes {
             DeferredRegister.create(ForgeRegistries.BIOMES, SRPMain.MOD_ID);
 
     public static final RegistryObject<Biome> BIOME_PARASITE =
-            BIOMES.register("biome_parasite", BiomeInfestedPlain::create);
+            BIOMES.register("biome_parasite", BiomeParasiteBoils::create);
 
     public static final RegistryKey<Biome> BIOME_PARASITE_KEY =
             RegistryKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(SRPMain.MOD_ID, "biome_parasite"));

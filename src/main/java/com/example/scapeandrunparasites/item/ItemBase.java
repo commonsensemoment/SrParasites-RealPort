@@ -27,12 +27,13 @@ public class ItemBase extends Item {
         this.version = id;
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable World worldIn, List<ITextComponent> tooltip, ITooltipFlag flagIn) {
-        tooltip.add(new TranslationTextComponent("tootip.srparasites.item." + this.version)
-                .withStyle(TextFormatting.WHITE));
-    }
+   @OnlyIn(Dist.CLIENT)
+   public void appendHoverText(ItemStack stack, World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+      if (this.version != -1) {
+         tooltip.add(TextFormatting.WHITE + I18n.get("tootip.srparasites.item." + this.version, new Object[0]));
+      }
+
+   }
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {

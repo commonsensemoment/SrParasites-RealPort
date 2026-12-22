@@ -20,34 +20,34 @@ import net.minecraft.potion.EffectInstance;
 import net.minecraft.world.World;
 
 public abstract class EntityPAncient extends EntityPMalleable {
-    public EntityPAncient(EntityType<? extends EntityPAncient> type, World worldIn) {
-        super(type, worldIn);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, false, false, (Predicate<LivingEntity>) null, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, !SRPConfigSystems.useOneMind, !SRPConfigSystems.useOneMind, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
-        }
+   public EntityPAncient(EntityType<? extends EntityPAncient> type, World worldIn) {
+      super(type, worldIn);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, false, false, (Predicate)null, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, !SRPConfigSystems.useOneMind, !SRPConfigSystems.useOneMind, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.preeminentSneakPen, SRPConfig.preeminentInviPen));
+      }
 
-        this.xpReward = SRPAttributes.XP_ADAPTED;
-        this.canD = SRPConfig.ancientdespawn;
-        this.damageCap = SRPConfig.ancientCap;
-        this.canModRender = 1;
-        this.killcount = -10.0D;
-        this.noCulling = true;
-        this.pointCap = SRPConfig.ancientPointCap;
-        this.pointReduction = SRPConfig.ancientPointRed;
-        this.chanceLearn = SRPConfig.ancientChanceLe;
-        this.chanceLearnFire = SRPConfig.ancientChanceLeFire;
-        this.DamageTypeCap = SRPConfig.ancientPointDamCap;
-        this.MiniDamage = SRPConfig.ancientMinDamage;
-        this.regen = SRPConfig.ancientRegen * SRPConfig.globalHealthMultiplier;
-        this.oneMindDeathValue = SRPConfig.ancientOneMindDeathV;
-        this.valueEvDeath = SRPConfig.ancientLoosingEPValue;
-    }
+      this.xpReward = SRPAttributes.XP_ADAPTED;
+      this.canD = SRPConfig.ancientdespawn;
+      this.damageCap = SRPConfig.ancientCap;
+      this.canModRender = 1;
+      this.killcount = (double)-10.0F;
+      this.noCulling = true;
+      this.pointCap = SRPConfig.ancientPointCap;
+      this.pointReduction = SRPConfig.ancientPointRed;
+      this.chanceLearn = SRPConfig.ancientChanceLe;
+      this.chanceLearnFire = SRPConfig.ancientChanceLeFire;
+      this.DamageTypeCap = SRPConfig.ancientPointDamCap;
+      this.MiniDamage = SRPConfig.ancientMinDamage;
+      this.regen = SRPConfig.ancientRegen * SRPConfig.globalHealthMultiplier;
+      this.oneMindDeathValue = SRPConfig.ancientOneMindDeathV;
+      this.valueEvDeath = SRPConfig.ancientLoosingEPValue;
+      this.setScentHPMultiplier(0.25F);
+   }
 
     protected void fearPlayer(LivingEntity player) {
         try {

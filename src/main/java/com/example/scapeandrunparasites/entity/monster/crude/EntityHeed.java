@@ -42,24 +42,24 @@ public class EntityHeed extends EntityPCrude implements EntityBodyParts {
     private int border;
     private boolean skillThrow;
 
-    public EntityHeed(EntityType<? extends EntityHeed> type, World worldIn) {
-        super(type, worldIn);
-        this.maxUpStep = 1.0F;
-        this.noCulling = true;
-        this.type = 31;
-        this.skillThrow = false;
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, !SRPConfigSystems.useOneMind, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
-        }
+   public EntityHeed(EntityType<? extends EntityHeed> type, World worldIn) {
+      super(type, worldIn);
+      this.maxUpStep = 1.0F;
+      this.noCulling = true;
+      this.type = 31;
+      this.skillThrow = false;
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, !SRPConfigSystems.useOneMind, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !(entity instanceof VillagerEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.primitiveSneakPen, SRPConfig.primitiveInviPen));
+      }
 
-        this.head = new EntityBody(this, 1.8F, 1.8F, 1.0F, 2.1F, 0.3F, 1, 1, false, 0.2F);
-        this.scentCool = 1000;
-    }
+      this.head = new EntityBody(this, 1.8F, 1.8F, 1.0F, 2.1F, 0.3F, 1, 1, false, 0.2F);
+      this.scentCool = 1000;
+      this.attackSpeedT = 10;
+   }
 
     public EntityHeed(World worldIn) {
         this(SRPEntities.HEED.get(), worldIn);
@@ -70,15 +70,14 @@ public class EntityHeed extends EntityPCrude implements EntityBodyParts {
         return 63;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.095D));
-        this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D, 10));
-        this.goalSelector.addGoal(2, new EntityAISkill(this, 200, 20, false, 1));
-        this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 2, 16));
-    }
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.095));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)8.0F));
+      this.goalSelector.addGoal(2, new EntityAISkill(this, 200, 20, false, 1));
+      this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 2, 16));
+   }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return EntityParasiteBase.createDefaultParasiteAttributes()
@@ -94,7 +93,7 @@ public class EntityHeed extends EntityPCrude implements EntityBodyParts {
     public void aiStep() {
         super.aiStep();
         --this.scentCool;
-        if (0 > this.scentCool && this.srpTicks == 10 && SRPConfigSystems.useScent && this.level instanceof ServerWorld) {
+      if (this.scentCool < 0 && this.srpTicks == 10 && SRPConfigSystems.useScent && this.getLevelCreated() >= SRPConfigSystems.deveScentUse) {
             int count = this.level.getEntitiesOfClass(EntityParasiticScent.class, this.getBoundingBox().inflate(256.0D)).size();
             if (count > SRPConfigSystems.scentCap) {
                 return;

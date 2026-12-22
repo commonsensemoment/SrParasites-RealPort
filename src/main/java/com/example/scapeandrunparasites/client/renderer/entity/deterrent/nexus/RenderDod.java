@@ -9,11 +9,20 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderDod extends RenderMalleable<EntityDod, ModelDod> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/dod.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sdod.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/dispatcher1snowy.png");
 
     public RenderDod(EntityRendererManager manager) {
         super(manager, new ModelDod(), 0.4F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityDod entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityDod entity) {

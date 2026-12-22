@@ -153,30 +153,31 @@ public class EntityBomb extends Entity {
       }
 
       if (!this.level.isClientSide) {
-         this.level.playSound((PlayerEntity) null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundCategory.BLOCKS, 0.5F, (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F);
+         this.level.playSound((PlayerEntity)null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundCategory.BLOCKS, 0.5F, (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F);
+         float f = 4.0F;
          if (this.tntPlacedBy != null) {
-            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate((double) this.rangeRad);
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)this.rangeRad);
 
-            for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+            for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
                if (!(mob instanceof EntityParasiteBase) && mob.canSee(this)) {
                   mob.hurt(DamageSource.indirectMagic(this, this.tntPlacedBy), this.damage);
                   SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), mob, 300, 0);
                   if (this.tntPlacedBy.isAlive()) {
-                     this.tntPlacedBy.attackEntityAsMobMinimum(mob);
+                     this.tntPlacedBy.attackEntityAsMobMinimum(mob, this.tntPlacedBy.getMiniDamage() * 3.0F);
                   }
                }
             }
          }
 
          if (this.getSkin() == 2) {
-            ParasiteEventEntity.spawnFromList(this, SRPConfigMobs.jinjoMobs, (LivingEntity) null);
+            ParasiteEventEntity.spawnFromList(this, SRPConfigMobs.jinjoMobs, (LivingEntity)null);
          }
 
          EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY(), this.getZ());
-         entityareaeffectcloud.setRadius((float) this.rangeRad, 1.5F);
+         entityareaeffectcloud.setRadius((float)this.rangeRad, 0.5F);
          entityareaeffectcloud.setWaitTime(5);
          entityareaeffectcloud.setDuration(60);
-         entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float) entityareaeffectcloud.getDuration());
+         entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
          entityareaeffectcloud.addEffect(new EffectInstance(Effects.POISON, 300, 0));
          entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
          entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.VIRA_E.get(), 3600, 0, false, false));

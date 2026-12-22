@@ -41,7 +41,7 @@ public class EntityNade extends Entity {
    protected int lastActiveTime;
    protected int timeSinceIgnited;
    protected int timerDDD;
-   EntityPMalleable father;
+   private EntityParasiteBase father;
    private double poosX;
    private double poosZ;
    private float nadeWidth = 0.5F;
@@ -88,10 +88,10 @@ public class EntityNade extends Entity {
          this.setSelfeState(1);
          this.dyingBurst(true, 1);
          if (this.level.isClientSide) {
-            for (int i = 0; 20 > i; ++i) {
+            for(int i = 0; i < 5; ++i) {
                this.spawnParticles(ParticleTypes.SMOKE);
             }
-            for (int i = 0; 10 > i; ++i) {
+            for(int i = 0; i < 2; ++i) {
                this.spawnParticles(ParticleTypes.LARGE_SMOKE);
             }
             return;
@@ -101,10 +101,10 @@ public class EntityNade extends Entity {
          this.setPos(this.poosX, newY, this.poosZ);
       } else {
          if (this.level.isClientSide) {
-            for (int i = 0; 10 > i; ++i) {
+            for(int i = 0; i < 5; ++i) {
                this.spawnParticles(ParticleTypes.SMOKE);
             }
-            for (int i = 0; 5 > i; ++i) {
+            for(int i = 0; i < 2; ++i) {
                this.spawnParticles(ParticleTypes.LARGE_SMOKE);
             }
             return;
@@ -188,7 +188,7 @@ public class EntityNade extends Entity {
                for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
                   if (!(mob instanceof EntityParasiteBase)) {
                      mob.hurt(DamageSource.GENERIC, dmg);
-                     this.father.attackEntityAsMobMinimum(mob);
+                     this.father.attackEntityAsMobMinimum(mob, this.father.getMiniDamage());
                   }
                }
             }
@@ -209,7 +209,7 @@ public class EntityNade extends Entity {
       return new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
    }
 
-   public void setFatherS(EntityPMalleable in) {
+   public void setFatherS(EntityParasiteBase in) {
       this.father = in;
    }
 

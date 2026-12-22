@@ -13,11 +13,26 @@ public class RenderCanraAdapted extends RenderMalleable<EntityCanraAdapted, Mode
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/canraav.png");
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/canraab.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/canraah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/scanraa.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderCanraAdapted(EntityRendererManager manager) {
         super(manager, new ModelCanraAdapted(), 1.3F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityCanraAdapted entity) {
+      switch (entity.getSkin()) {
+         case 5:
+            return TEXTUREV;
+         case 6:
+            return TEXTUREB;
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityCanraAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

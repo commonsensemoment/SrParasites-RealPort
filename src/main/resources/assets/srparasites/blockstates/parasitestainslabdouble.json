@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "half=top,variant=dirt": {
+      "model": "srparasites:block/slabdirt_double"
+    },
+    "half=bottom,variant=dirt": {
+      "model": "srparasites:block/slabdirt_double"
+    },
+    "half=top,variant=mud": {
+      "model": "srparasites:block/slabmud_double"
+    },
+    "half=bottom,variant=mud": {
+      "model": "srparasites:block/slabmud_double"
+    },
+    "half=top,variant=sflesh": {
+      "model": "srparasites:block/slabsflesh_double"
+    },
+    "half=bottom,variant=sflesh": {
+      "model": "srparasites:block/slabsflesh_double"
+    },
+    "half=top,variant=feeler": {
+      "model": "srparasites:block/slabfeeler_double"
+    },
+    "half=bottom,variant=feeler": {
+      "model": "srparasites:block/slabfeeler_double"
+    },
+    "half=top,variant=spore": {
+      "model": "srparasites:block/slabspore_double"
+    },
+    "half=bottom,variant=spore": {
+      "model": "srparasites:block/slabspore_double"
+    },
+    "half=top,variant=red": {
+      "model": "srparasites:block/slabred_double"
+    },
+    "half=bottom,variant=red": {
+      "model": "srparasites:block/slabred_double"
+    },
+    "half=top,variant=sackflesh": {
+      "model": "srparasites:block/slabsackflesh_double"
+    },
+    "half=bottom,variant=sackflesh": {
+      "model": "srparasites:block/slabsackflesh_double"
+    }
+  }
+}

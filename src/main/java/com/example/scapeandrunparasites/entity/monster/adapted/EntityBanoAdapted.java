@@ -25,6 +25,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -78,16 +79,14 @@ public class EntityBanoAdapted extends EntityPAdapted implements EntityCutomAtta
       return 56;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11));
       this.goalSelector.addGoal(2, new EntityAISkill(this, 140, 10, true, 1));
-      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 8.0D, 5.0D));
-      this.goalSelector.addGoal(3, new EntityAIGiveEffectsArea(this, SRPAttributes.ZETMO_A_CD,
-            SRPAttributes.ZETMO_A_RANGE, SRPConfigMobs.zetmoadaptedeffects));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)8.0F, (double)5.0F));
+      this.goalSelector.addGoal(3, new EntityAIGiveEffectsArea(this, SRPAttributes.ZETMO_A_CD, SRPAttributes.ZETMO_A_RANGE, SRPConfigMobs.zetmoadaptedeffects));
       if (SRPConfig.parasiteGenResidue) {
-         this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 2));
+         this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 3));
       }
 
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 3, 32));
@@ -125,19 +124,18 @@ public class EntityBanoAdapted extends EntityPAdapted implements EntityCutomAtta
       }
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
          switch (this.getSkin()) {
             case 5:
-               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 100, 0);
+               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 100, 0);
                break;
             case 6:
-               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
-               break;
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
          }
       }
+
       return flag;
    }
 
@@ -392,38 +390,44 @@ public class EntityBanoAdapted extends EntityPAdapted implements EntityCutomAtta
          this.border = 0;
       } else {
          if (this.border == 2) {
-            float v = (this.random.nextFloat() - this.random.nextFloat()) * 0.4F + 2.0F;
-            this.playSound(this.getHurtSound(DamageSource.GENERIC), 4.0F, v);
+            float v = this.random.nextFloat() * 0.4F + 1.0F;
+            this.playSound(SRPSounds.ATTACKBANO.get(), 4.0F, v);
          }
-         if (20 > this.border) {
-            this.level.broadcastEntityEvent(this, (byte) 100);
+
+         if (this.border < 20) {
+            this.level.broadcastEntityEvent(this, (byte)100);
             this.setParasiteStatus(25);
             this.getNavigation().stop();
             this.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 110, 100, false, false));
          }
+
          ++this.border;
          if (this.border >= 20) {
             this.setParasiteStatus(3);
             if (this.border == 0) {
                this.playSound(SRPSounds.SWIPE.get(), 5.0F, 1.0F);
             }
+
             if (this.border % 7 == 0) {
                this.playSound(SRPSounds.SWIPE.get(), 5.0F, 1.0F);
             }
-            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D,
-                  this.getY() + 1.0D, this.getZ() + 1.0D)).inflate(7.0D, 3.0D, 7.0D);
-            for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
+
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)7.0F, (double)3.0F, (double)7.0F);
+
+            for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, axisalignedbb)) {
                if (mob != this && !(mob instanceof EntityParasiteBase) && this.canSee(mob)) {
                   this.doHurtTarget(mob);
-                  mob.knockback(2.0F, mob.getX() - this.getX(), mob.getZ() - this.getZ());
+                  mob.knockback(mob, 2.0F, mob.getX() - this.getX(), mob.getZ() - this.getZ());
                }
             }
          }
+
          if (this.border > 100) {
             this.skillEnraged = true;
             this.setParasiteStatus(0);
             this.border = 0;
          }
+
       }
    }
 }

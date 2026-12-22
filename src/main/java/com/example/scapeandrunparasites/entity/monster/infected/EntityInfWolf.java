@@ -15,15 +15,19 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ILivingEntityData;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
@@ -31,6 +35,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -41,14 +46,15 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
     private float aSize;
     private int sound;
 
-    public EntityInfWolf(EntityType<? extends EntityInfWolf> type, World worldIn) {
-        super(type, worldIn);
-        this.aSize = 1.0F;
-        this.canModRender = 1;
-        this.type = 13;
-        this.fuseTime = 40;
-        this.thisMelting = true;
-    }
+   public EntityInfWolf(EntityType<? extends EntityInfWolf> type, World worldIn) {
+      super(type, worldIn);
+      this.aSize = 1.0F;
+      this.canModRender = 1;
+      this.type = 13;
+      this.fuseTime = 40;
+      this.thisMelting = true;
+      this.attackSpeedT = 10;
+   }
 
     public EntityInfWolf(World worldIn) {
         this(SRPEntities.INF_WOLF.get(), worldIn);
@@ -64,15 +70,14 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
         return SRPConfigMobs.infwolfCanSpawnAssimilatedNat;
     }
 
-    @Override
-    protected void registerGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08D));
-        this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 0.0D, 10));
-        this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-        this.goalSelector.addGoal(4, new LeapAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
-    }
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)0.0F));
+      this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
+      this.goalSelector.addGoal(4, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 1, 16));
+   }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return EntityParasiteBase.createDefaultParasiteAttributes()
@@ -84,12 +89,43 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
                 .add(Attributes.FOLLOW_RANGE, SRPConfig.infectedFollow);
     }
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HEIGH, 0.0F);
-        this.entityData.define(MELTING, false);
-    }
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(HEIGH, 0.0F);
+      this.entityData.define(MELTING, false);
+      this.entityData.define(TAMED_WOLF_TEXTURE, false);
+   }
+
+   public boolean hasTamedWolfTexture() {
+      return (Boolean)this.entityData.get(TAMED_WOLF_TEXTURE);
+   }
+
+   public void setTamedWolfTexture(boolean value) {
+      this.entityData.set(TAMED_WOLF_TEXTURE, value);
+   }
+
+   public boolean func_184652_a(PlayerEntity player) {
+      return !this.func_110167_bD();
+   }
+
+   public void addAdditionalSaveData(CompoundNBT compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putBoolean("TamedWolfTexture", this.hasTamedWolfTexture());
+   }
+
+   public void readAdditionalSaveData(CompoundNBT compound) {
+      super.readAdditionalSaveData(compound);
+      this.setTamedWolfTexture(compound.getBoolean("TamedWolfTexture"));
+   }
+
+   public ILivingEntityData finalizeSpawn(DifficultyInstance difficulty, ILivingEntityData livingdata) {
+      livingdata = super.finalizeSpawn(difficulty, livingdata);
+      if (!this.level.isClientSide) {
+         this.setTamedWolfTexture(this.random.nextInt(100) == 0);
+      }
+
+      return livingdata;
+   }
 
     @Override
     public EntitySize getDimensions(Pose poseIn) {
@@ -111,7 +147,7 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
         }
 
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFWOLF_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_wolfhead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_wolfhead;1;1"}, 0, false, this.getCustomName());
         }
     }
 
@@ -190,7 +226,7 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.infwolfmob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.infwolfmob}, 0, false, this.getCustomName());
     }
 
     @Override
@@ -214,12 +250,14 @@ public class EntityInfWolf extends EntityPInfected implements EntityCanMelt {
     }
 
     @Override
-    public EntityPFeral getFeral() {
-        return null;
-    }
-
-    @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);
     }
+
+   static {
+      TAMED_WOLF_TEXTURE = EntityDataManager.defineId(EntityInfWolf.class, DataSerializers.BOOLEAN);
+      HEIGH = EntityDataManager.defineId(EntityInfWolf.class, DataSerializers.FLOAT);
+      MELTING = EntityDataManager.defineId(EntityInfWolf.class, DataSerializers.BOOLEAN);
+   }
+   private static final DataParameter<Boolean> TAMED_WOLF_TEXTURE;
 }

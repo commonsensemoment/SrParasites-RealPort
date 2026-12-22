@@ -2,15 +2,21 @@ package com.example.scapeandrunparasites.util;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.block.*;
+import com.example.scapeandrunparasites.block.BlockInfestedBush;
+import com.example.scapeandrunparasites.block.BlockParasiteSapling;
+import com.example.scapeandrunparasites.block.BlockParasiteSpreading;
+import com.example.scapeandrunparasites.init.SRPBiomes;
 import com.example.scapeandrunparasites.init.SRPBlocks;
+import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.network.SRPCommandDislodgment;
+import com.example.scapeandrunparasites.network.SRPCommandEvolution;
+import com.example.scapeandrunparasites.network.SRPPacketBiomeChange;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import com.example.scapeandrunparasites.world.SRPSaveData;
 import com.example.scapeandrunparasites.world.SRPWorldData;
-import com.example.scapeandrunparasites.init.SRPBiomes;
-import com.example.scapeandrunparasites.network.SRPPacketBiomeChange;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBall;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBigBall;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteBush;
@@ -21,20 +27,10 @@ import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteSpine;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTallFlower;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTenFlower;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTree;
-import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeThin;
-import com.example.scapeandrunparasites.block.BlockInfestedBush;
-import com.example.scapeandrunparasites.block.BlockParasiteSapling;
 import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeAbstract;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeContainer;
-import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.IChunk;
-import net.minecraftforge.fml.network.PacketDistributor;
-import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteTreeThin;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
@@ -49,35 +45,31 @@ import net.minecraft.block.TNTBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeContainer;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.IChunk;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.common.IPlantable;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import net.minecraftforge.fml.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public class ParasiteEventWorld {
-    public static int blockInfestedCount;
-    public static int blockParasiteCount;
 
-    public static int getTimer(int meta) {
-        int timer = 40;
-        if (meta == 1) {
-            timer = 20 * SRPConfigMobs.venkrolBlockTime;
-        } else if (meta == 2) {
-            timer = 20 * SRPConfigMobs.venkrolsiiBlockTime;
-        } else if (meta == 3) {
-            timer = 20 * SRPConfigMobs.venkrolsiiiBlockTime;
-        }
-        return timer;
-    }
-
-    private static boolean blockException(World worldIn, BlockPos pos, Block block, BlockState state, String[] list, boolean invert, float maxHardness) {
+   public static boolean blockException(World worldIn, BlockPos pos, Block block, BlockState state, String[] list, boolean invert, float maxHardness) {
         float bHard = state.getDestroySpeed(worldIn, pos);
         if (block instanceof BreakableBlock && state.getMaterial() == Material.ICE) {
             return false;
@@ -103,6 +95,52 @@ public class ParasiteEventWorld {
                 ? SRPWorldData.get(worldIn).nearestHeartAge(pos, spread, 0)
                 : -1;
     }
+
+   public static int canBiomeStillExistType(World worldIn, BlockPos pos, boolean spread) {
+      return SRPConfigWorld.nodesActivated && SRPConfigWorld.biomeRegster ? SRPWorldData.get(worldIn).nearestHeartType(pos, spread, 0) : -1;
+   }
+
+   public static int placeHeartInWorld(World worldIn, BlockPos pos, int type) {
+      type = 0;
+      if (!SRPConfigWorld.nodesActivated) {
+         return 3;
+      } else if (!SRPConfigWorld.biomeRegster) {
+         return 4;
+      } else if (!chechBlackListNodes(worldIn)) {
+         return 2;
+      } else {
+         BlockPos origin = worldIn.getSharedSpawnPos();
+         if (getDistanceSQ((double)origin.getX(), (double)origin.getY(), (double)origin.getZ(), (double)pos.getX(), (double)pos.getY(), (double)pos.getZ()) < (double)(SRPConfigWorld.minimumDistanceFromSpawnPoint * SRPConfigWorld.minimumDistanceFromSpawnPoint)) {
+            return 5;
+         } else {
+            SRPWorldData data = SRPWorldData.get(worldIn);
+            SRPSaveData dataS = SRPSaveData.get(worldIn);
+            if (SRPConfigSystems.useEvolution) {
+               if (dataS.getEvolutionPhase(SRPSaveData.getDimId(worldIn)) < SRPConfigSystems.evolutionNodeUnlock && dataS.getDeveLevel() < SRPConfigSystems.deveNodesUse) {
+                  return 6;
+               }
+            } else if (!SRPConfigWorld.venkrolNode) {
+               return 10;
+            }
+
+            pos = ParasiteEventEntity.getFloor(worldIn, pos, 100);
+            if (pos == null) {
+               return 7;
+            } else {
+               int key = data.setNode(pos.getX(), pos.getY(), pos.getZ(), type);
+               if (key == 1) {
+                  WorldGenParasiteNodeCore gen = new WorldGenParasiteNodeCore(false, 1, type);
+                  gen.generate(worldIn, new Random(), pos);
+                  BlockParasiteSpreading.SpreadBiome(worldIn, pos, 1, type);
+                  ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.nodeWarning, 100);
+                  return 1;
+               } else {
+                  return key;
+               }
+            }
+         }
+      }
+   }
 
     private static Field biomesArrayField;
 
@@ -270,7 +308,12 @@ public class ParasiteEventWorld {
 
     public static boolean removeHeartInWorld(World worldIn, BlockPos pos) {
         if (SRPConfigWorld.nodesActivated && SRPConfigWorld.biomeRegster) {
-            return SRPWorldData.get(worldIn).removeNode(pos.getX(), pos.getY(), pos.getZ());
+         if (data.removeNode(pos.getX(), pos.getY(), pos.getZ())) {
+            setDisloWorldPhase(worldIn, SRPAttributes.EVENTPARANODEC, SRPConfigSystems.chanceEventParaNodeC, 0, (BlockPos)null);
+            return true;
+         } else {
+            return false;
+         }
         }
         return false;
     }
@@ -282,6 +325,13 @@ public class ParasiteEventWorld {
     public static int nodesPoints(World worldIn) {
         return SRPWorldData.get(worldIn).totalNodePoints(0);
     }
+
+   private static double getDistanceSq(BlockPos pos, Entity entityIn) {
+      double d0 = (double)pos.getX() - entityIn.getX();
+      double d1 = (double)pos.getY() - entityIn.getY();
+      double d2 = (double)pos.getZ() - entityIn.getZ();
+      return d0 * d0 + d1 * d1 + d2 * d2;
+   }
 
     public static void canInfestBlock(World worldIn, BlockPos pos, Random rand, int stage, boolean fromVenkrol) {
         if (blockInfestedCount > SRPConfig.BlockInfestedLimit) return;
@@ -599,30 +649,42 @@ public class ParasiteEventWorld {
     public static void checkNodeStatus(World worldIn) {
         SRPWorldData.get(worldIn).checkHeartExistance(worldIn);
     }
-    public static int placeColonyInWorld(World worldIn, BlockPos pos) {
-        if (!SRPConfigWorld.coloniesActivated) return 3;
-        if (!checkBlackListColonies(worldIn)) return 2;
-        SRPWorldData data = SRPWorldData.get(worldIn);
-        if (SRPConfigSystems.useEvolution) {
-            if (SRPConfigSystems.evolutionColonyUnlock > SRPSaveData.get(worldIn).getEvolutionPhase(SRPSaveData.getDimId(worldIn))) {
-                return 4;
+
+   public static int placeColonyInWorld(World worldIn, BlockPos pos) {
+      if (!SRPConfigWorld.coloniesActivated) {
+         return 3;
+      } else if (!chechBlackListColonies(worldIn)) {
+         return 2;
+      } else {
+         SRPWorldData data = SRPWorldData.get(worldIn);
+         SRPSaveData dataS = SRPSaveData.get(worldIn);
+         if (SRPConfigSystems.useEvolution) {
+            if (dataS.getEvolutionPhase(SRPSaveData.getDimId(worldIn)) < SRPConfigSystems.evolutionColonyUnlock && dataS.getDeveLevel() < SRPConfigSystems.deveColoniesUse) {
+               return 4;
             }
-        } else if (!SRPConfigWorld.dodColony) {
+         } else if (!SRPConfigWorld.dodColony) {
             return 6;
-        }
-        int newX = findNumberMultipleOf(pos.getX(), 26);
-        int newZ = findNumberMultipleOf(pos.getZ(), 26);
-        BlockPos newPos = ParasiteEventEntity.getFloor(worldIn, new BlockPos(newX, pos.getY(), newZ), 100);
-        if (newPos == null) return 5;
-        int key = data.setColony(newPos.getX(), newPos.getY(), newPos.getZ());
-        if (key == 1) {
-            new WorldGenParasiteColonyCore(false).generate(worldIn, worldIn.random, newPos);
-            worldIn.setBlock(newPos, SRPBlocks.ColonyHeart.get().defaultBlockState(), 3);
-            ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.colonyWarning, 101);
-            return 1;
-        }
-        return key;
-    }
+         }
+
+         int newX = findNumberMultipleOf(pos.getX(), 26);
+         int newZ = findNumberMultipleOf(pos.getZ(), 26);
+         BlockPos newPos = new BlockPos(newX, pos.getY(), newZ);
+         newPos = ParasiteEventEntity.getFloor(worldIn, newPos, 100);
+         if (newPos == null) {
+            return 5;
+         } else {
+            int key = data.setColony(newPos.getX(), newPos.getY(), newPos.getZ());
+            if (key == 1) {
+               WorldGenParasiteColonyCore gen = new WorldGenParasiteColonyCore(false, 1);
+               gen.generate(worldIn, new Random(), newPos);
+               ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.colonyWarning, 101);
+               return 1;
+            } else {
+               return key;
+            }
+         }
+      }
+   }
     private static boolean checkBlackListColonies(World worldIn) {
         int dim = SRPSaveData.getDimId(worldIn);
         for (int i : SRPConfigWorld.blackListedDimensionsColonies) {
@@ -648,6 +710,7 @@ public class ParasiteEventWorld {
         SRPWorldData data = SRPWorldData.get(worldIn);
         if (data.removeColony(pos.getX(), pos.getY(), pos.getZ())) {
             data.resetGlobalAdaptation();
+            setDisloWorldPhase(worldIn, SRPAttributes.EVENTPARACOLONYC, SRPConfigSystems.chanceEventParaColonyC, 0, (BlockPos)null);
             return true;
         }
         return false;
@@ -664,4 +727,131 @@ public class ParasiteEventWorld {
     public static void checkColonyStatus(World worldIn) {
         SRPWorldData.get(worldIn).checkColonyExistance(worldIn);
     }
+
+   public static int placeOriginInWorld(World worldIn, BlockPos pos, int health, int radius) {
+      if (!SRPConfigWorld.originActivated) {
+         return 3;
+      } else {
+         SRPWorldData data = SRPWorldData.get(worldIn);
+         health *= SRPCommandEvolution.getVectorHealthBonus(SRPSaveData.get(worldIn, -421).getEvolutionPhase(SRPSaveData.getDimId(worldIn)));
+         int key = data.setOrigin(worldIn, pos.getX(), pos.getY(), pos.getZ(), health, radius);
+         PlayerEntity nearestPlayer = worldIn.getNearestPlayer((double)pos.getX(), (double)pos.getY(), (double)pos.getZ(), (double)-1.0F, false);
+         if (nearestPlayer != null) {
+            double horizontalDistance = Math.sqrt(Math.pow((double)pos.getX() - nearestPlayer.getX(), (double)2.0F) + Math.pow((double)pos.getZ() - nearestPlayer.getZ(), (double)2.0F));
+            SRPMain.logger.debug("[EIV DEBUG] placeOriginInWorld called. pos={} health={} radius={} resultKey={} nearestPlayer={} playerPos={} horizontalDistance={} trueDistance={} totalOrigins={}", pos, health, radius, key, nearestPlayer.getString(), nearestPlayer.blockPosition(), String.format("%.2f", horizontalDistance), String.format("%.2f", nearestPlayer.distanceToSqr((double)pos.getX(), (double)pos.getY(), (double)pos.getZ())), data.getorigins("x").size());
+         } else {
+            SRPMain.logger.debug("[EIV DEBUG] placeOriginInWorld called. pos={} health={} radius={} resultKey={} no nearest player found. totalOrigins={}", pos, health, radius, key, data.getorigins("x").size());
+         }
+
+         if (key == 1) {
+            if (SRPConfigWorld.originNewMess.length() > 0) {
+               ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.originNewMess, 400);
+            } else {
+               ParasiteEventEntity.alertAllPlayerDim(worldIn, "", 400);
+            }
+         } else if (key == 2) {
+            if (SRPConfigWorld.originNewOutbreakMess.length() > 0) {
+               ParasiteEventEntity.alertAllPlayerSer(worldIn, SRPConfigWorld.originNewOutbreakMess, 401);
+            } else {
+               ParasiteEventEntity.alertAllPlayerSer(worldIn, "", 401);
+            }
+         }
+
+         return key;
+      }
+   }
+
+   public static boolean removeOriginInWorld(World worldIn, BlockPos pos) {
+      if (!SRPConfigWorld.originActivated) {
+         return false;
+      } else {
+         SRPWorldData data = SRPWorldData.get(worldIn);
+         pos = data.nearestInfectionPosition(false, pos);
+         if (pos == null) {
+            return false;
+         } else if (data.removeOrigin(pos.getX(), pos.getY(), pos.getZ(), worldIn)) {
+            if (SRPSaveData.getDimId(worldIn) == -1) {
+               if (SRPConfigWorld.originGoneOB.length() > 0) {
+                  ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.originGoneOB, 402);
+               }
+            } else if (SRPConfigWorld.originGone.length() > 0) {
+               ParasiteEventEntity.alertAllPlayerDim(worldIn, SRPConfigWorld.originGone, 402);
+            }
+
+            return true;
+         } else {
+            return false;
+         }
+      }
+   }
+
+   public static boolean setOriginInHealth(World worldIn, BlockPos pos, int amount, boolean plus) {
+      if (pos != null && amount != 0) {
+         SRPWorldData data = SRPWorldData.get(worldIn);
+         return data.setOriginHealth(worldIn, pos, amount, plus);
+      } else {
+         return false;
+      }
+   }
+
+   public static void setDisloWorldPhase(World world, ArrayList<Byte> disloEvent, double chance, int cothCheck, BlockPos pos) {
+      if (!world.isClientSide) {
+         if (disloCool <= 0) {
+            SRPSaveData data = SRPSaveData.get(world);
+            if (data.getEvolutionPhase(SRPSaveData.getDimId(world)) >= SRPConfigSystems.evolutionDislodgment || data.getDeveLevel() >= SRPConfigSystems.deveDisloUse) {
+               if (!(world.random.nextDouble() > chance)) {
+                  if (disloEvent.size() != 0) {
+                     if (cothCheck > 1 && pos != null) {
+                        int coth = 0;
+
+                        for(LivingEntity mob : world.getEntitiesOfClass(LivingEntity.class, (new AxisAlignedBB(pos)).inflate((double)5.0F, (double)3.0F, (double)5.0F))) {
+                           if (mob.hasEffect(SRPPotions.COTH_E.get())) {
+                              ++coth;
+                           }
+                        }
+
+                        if (coth < cothCheck) {
+                           return;
+                        }
+                     }
+
+                     int dim = SRPSaveData.getDimId(world);
+                     int phase = data.getEvolutionPhase(dim);
+                     byte[] disloEve = SRPCommandDislodgment.getDisloPhase(phase);
+                     if (disloEve != null) {
+                        ArrayList<Byte> halo = new ArrayList();
+
+                        for(int i = 0; i < disloEve.length; ++i) {
+                           for(int k = 0; k < disloEvent.size(); ++k) {
+                              if (disloEve[i] == (Byte)disloEvent.get(k)) {
+                                 halo.add(disloEvent.get(k));
+                              }
+                           }
+                        }
+
+                        if (halo.size() != 0) {
+                           boolean looop = false;
+
+                           byte dislo;
+                           int cost;
+                           int duration;
+                           int value;
+                           for(int gggg = 10; gggg > 0 && !looop; looop = data.setCurrentCode(SRPSaveData.getDimId(world), dislo, value, duration, world, true, cost)) {
+                              --gggg;
+                              dislo = (Byte)halo.get(world.random.nextInt(halo.size()));
+                              cost = (int)((double)SRPCommandDislodgment.getDisloPointPrice(dislo) * SRPCommandDislodgment.getDisloPhaseCost((byte)phase));
+                              duration = (int)((double)SRPCommandDislodgment.getDisloDuration(dislo) * SRPCommandDislodgment.getDisloPhaseDuration((byte)phase));
+                              value = (int)((double)SRPCommandDislodgment.getDisloValue(dislo) * SRPCommandDislodgment.getDisloPhaseValue((byte)phase));
+                           }
+
+                           disloCool = SRPConfigSystems.disloGlobalCooldown;
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+   public static int disloCool;
 }

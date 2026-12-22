@@ -13,7 +13,10 @@ import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import java.util.Arrays;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -50,14 +53,10 @@ public class EntityDodSIV extends EntityPDispatcher implements EntityBodyParts {
       this.mobID = new int[3];
       this.mobPT = new int[3];
       this.stage = 4;
-      this.xpReward = SRPAttributes.XP_INFECTED * 2;
-
-      for (int i = 0; i < this.mobID.length; ++i) {
-         this.mobID[i] = -777;
-      }
+      Arrays.fill(this.mobID, -777);
 
       this.head = new EntityBodyModel(this, 1.2F, 2.5F, 1.0F, 0.0F, 6.3F, -1, 1, false, 0.2F);
-      this.head.setSkin(1);
+      this.head.setSkin(0);
       this.valueEvDeath = SRPConfig.nexussivLoosingEPValue;
    }
 
@@ -187,11 +186,10 @@ public class EntityDodSIV extends EntityPDispatcher implements EntityBodyParts {
       this.bossInfo.removePlayer(player);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && source.getEntity() != null && source.getEntity() instanceof ServerPlayerEntity) {
-         this.bossInfo.addPlayer((ServerPlayerEntity) source.getEntity());
+         this.bossInfo.addPlayer((ServerPlayerEntity)source.getEntity());
       }
 
       return flag;
@@ -243,5 +241,10 @@ public class EntityDodSIV extends EntityPDispatcher implements EntityBodyParts {
             ParasiteEventEntity.spawnNext(this, new EntityDodSIII(this.level), true, false);
          }
       }
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      ParasiteEventWorld.setDisloWorldPhase(this.level, SRPAttributes.EVENTPARANEXUSIVD, SRPConfigSystems.chanceEventParaNexusIVD, 0, (BlockPos)null);
+      return super.onDeathDislo(cause);
    }
 }

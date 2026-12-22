@@ -1,10 +1,12 @@
 package com.example.scapeandrunparasites.client.model.entity.inborn;
 
 import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.inborn.EntityMudo;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelMudo extends ModelSRP<EntityMudo> {
@@ -734,17 +736,22 @@ public class ModelMudo extends ModelSRP<EntityMudo> {
             this.hair_jointRR4.xRot = f2;
             this.hair_jointRR5.xRot = f2;
             this.hair_jointRR6.xRot = f2;
-        } else if (i != 1 && i != 2) {
-            if (i == 10) {
-                float f2 = MathHelper.cos(ageInTicks * 0.9F) * 0.04F;
-                this.jointFLLY.zRot = -0.3F + f2;
-                this.jointFRLY.zRot = -0.3F + f2;
-                this.jointFLL1.zRot = -0.1F + f2 * 0.5F;
-                this.jointFRL1.zRot = -0.1F + f2 * 0.5F;
-                this.jointBLLY.zRot = f2 * 1.2F;
-                this.jointBRLY.zRot = f2 * 1.2F;
-                this.mainbody.xRot = -0.9F;
-                f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.7F;
+                 float GD = 0.4F;
+                 this.swingY(this.jointFLLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFLLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointFRLX, 0.2F * GS, 1.5F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointFRLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBLLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBLLY, 0.2F * GS, 1.0F * GD, -1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointBRLX, 0.2F * GS, 1.5F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointBRLY, 0.2F * GS, 1.0F * GD, 1, 1.0F, 0.0F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.4F * GS, 1, limbSwing, limbSwingAmount, 0.02F);
+             }
+
+             float f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
                 float nf2 = 0.6F + -1.0F * f2;
                 this.hair_jointM1.xRot = f2;
                 this.hair_jointM2.xRot = f2;
@@ -776,8 +783,7 @@ public class ModelMudo extends ModelSRP<EntityMudo> {
                 this.hair_jointRR4.xRot = f2;
                 this.hair_jointRR5.xRot = f2;
                 this.hair_jointRR6.xRot = f2;
-            }
-        } else {
+         } else if (i == 2) {
             if (!parasite.getStillAni()) {
                 float GS = 1.2F;
                 float GD = 0.5F;
@@ -824,6 +830,47 @@ public class ModelMudo extends ModelSRP<EntityMudo> {
             this.hair_jointRR4.xRot = f2;
             this.hair_jointRR5.xRot = f2;
             this.hair_jointRR6.xRot = f2;
+         } else if (i == 10) {
+             float f2 = MathHelper.cos(ageInTicks * 0.9F) * 0.04F;
+             this.jointFLLY.zRot = -0.3F + f2;
+             this.jointFRLY.zRot = -0.3F + f2;
+             this.jointFLL1.zRot = -0.1F + f2 * 0.5F;
+             this.jointFRL1.zRot = -0.1F + f2 * 0.5F;
+             this.jointBLLY.zRot = f2 * 1.2F;
+             this.jointBRLY.zRot = f2 * 1.2F;
+             this.mainbody.xRot = -0.9F;
+             f2 = 0.3F + MathHelper.cos(ageInTicks * 0.8F) * 0.08F;
+             float nf2 = 0.6F + -1.0F * f2;
+             this.hair_jointM1.xRot = f2;
+             this.hair_jointM2.xRot = f2;
+             this.hair_jointM3.xRot = f2;
+             this.hair_jointM4.xRot = f2;
+             this.hair_jointM5.xRot = f2;
+             this.hair_jointM6.xRot = f2;
+             this.hair_jointL1.xRot = nf2;
+             this.hair_jointL2.xRot = nf2;
+             this.hair_jointL3.xRot = nf2;
+             this.hair_jointL4.xRot = nf2;
+             this.hair_jointL5.xRot = nf2;
+             this.hair_jointL6.xRot = nf2;
+             this.hair_jointR1.xRot = nf2;
+             this.hair_jointR2.xRot = nf2;
+             this.hair_jointR3.xRot = nf2;
+             this.hair_jointR4.xRot = nf2;
+             this.hair_jointR5.xRot = nf2;
+             this.hair_jointR6.xRot = nf2;
+             this.hair_jointLL1.xRot = f2;
+             this.hair_jointLL2.xRot = f2;
+             this.hair_jointLL3.xRot = f2;
+             this.hair_jointLL4.xRot = f2;
+             this.hair_jointLL5.xRot = f2;
+             this.hair_jointLL6.xRot = f2;
+             this.hair_jointRR1.xRot = f2;
+             this.hair_jointRR2.xRot = f2;
+             this.hair_jointRR3.xRot = f2;
+             this.hair_jointRR4.xRot = f2;
+             this.hair_jointRR5.xRot = f2;
+             this.hair_jointRR6.xRot = f2;
         }
 
         this.underground(parasite, ageInTicks, this.mainbody);

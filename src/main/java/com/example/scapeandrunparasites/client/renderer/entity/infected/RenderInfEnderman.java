@@ -1,6 +1,7 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.ModelInfEnderman;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.EntityInfEnderman;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
@@ -8,12 +9,22 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
-public class RenderInfEnderman extends MobRenderer<EntityInfEnderman, ModelInfEnderman> {
+public class RenderInfEnderman extends RenderSRP<EntityInfEnderman> {
     public static final ResourceLocation TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/infenderman.png");
+   public static final ResourceLocation TEXTURE_1 = new ResourceLocation("srparasites:textures/entity/monster/infenderman1.png");
+   public static final ResourceLocation TEXTURE_ARIRAL = new ResourceLocation("srparasites:textures/entity/monster/infenderman_ariral.png");
 
     public RenderInfEnderman(EntityRendererManager manager) {
         super(manager, new ModelInfEnderman(), 0.5F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityInfEnderman entity) {
+      if (entity.isAriral()) {
+         return TEXTURE_ARIRAL;
+      } else {
+         return entity.getTextureVariant() == 1 ? TEXTURE_1 : TEXTURE;
+      }
+   }
 
     @Override
     protected void scale(EntityInfEnderman entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

@@ -9,11 +9,20 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderUnvo extends RenderMalleable<EntityUnvo, ModelUnvo> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/unvo.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sunvo.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/sentryfrozen.png");
 
     public RenderUnvo(EntityRendererManager manager) {
         super(manager, new ModelUnvo(), 0.5F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityUnvo entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityUnvo entity) {

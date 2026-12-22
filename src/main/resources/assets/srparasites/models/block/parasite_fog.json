@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "block/cube",
   "textures": {
     "particle": "srparasites:block/parasite_fog",
     "down": "srparasites:block/parasite_fog",

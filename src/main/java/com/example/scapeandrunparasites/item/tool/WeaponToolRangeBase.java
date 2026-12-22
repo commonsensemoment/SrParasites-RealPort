@@ -4,6 +4,7 @@ import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
@@ -15,6 +16,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ArrowItem;
 import net.minecraft.item.BowItem;
+import net.minecraft.item.IItemPropertyGetter;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemModelsProperties;
 import net.minecraft.item.ItemStack;
@@ -39,16 +41,40 @@ public class WeaponToolRangeBase extends BowItem {
     private final boolean calling;
     private final byte idTool;
 
-    public WeaponToolRangeBase(String name, int durability, int bonus, int damageCap, int damage, boolean fear, byte id) {
-        super(new Item.Properties()
-                .durability(durability)
-                .tab(SRPMain.SRP_CREATIVETAB));
-        this.bonus = bonus;
-        this.damageCap = damageCap;
-        this.damage = damage;
-        this.calling = fear;
-        this.idTool = id;
-    }
+   public WeaponToolRangeBase(String name, int durability, int bonus, int damageC, int damage, boolean fear, byte id) {
+      this.setRegistryName("weapon_" + name);
+      this.stacksTo("srparasites.weapon_" + name);
+      this.field_77777_bU = 1;
+      this.bonus = bonus;
+      this.damageCap = damageC;
+      this.damage = damage;
+      this.calling = fear;
+      this.idTool = id;
+      this.func_77656_e(durability);
+      this;
+      this.func_185043_a(new ResourceLocation("pull"), new IItemPropertyGetter() {
+         @OnlyIn(Dist.CLIENT)
+         public float call(ItemStack stack, @Nullable World worldIn, @Nullable LivingEntity entityIn) {
+            if (entityIn == null) {
+               return 0.0F;
+            } else {
+               return !(entityIn.getUseItem().getItem() instanceof WeaponToolRangeBase) ? 0.0F : (float)(stack.func_77988_m() - entityIn.func_184605_cv()) / 50.0F;
+            }
+         }
+      });
+      this.func_185043_a(new ResourceLocation("pulling"), new IItemPropertyGetter() {
+         @OnlyIn(Dist.CLIENT)
+         public float call(ItemStack stack, @Nullable World worldIn, @Nullable LivingEntity entityIn) {
+            return entityIn != null && entityIn.isUsingItem() && entityIn.getUseItem() == stack ? 1.0F : 0.0F;
+         }
+      });
+      this.func_185043_a(new ResourceLocation("vinni"), new IItemPropertyGetter() {
+         @OnlyIn(Dist.CLIENT)
+         public float call(ItemStack stack, @Nullable World worldIn, @Nullable LivingEntity entityIn) {
+            return 0.0F;
+         }
+      });
+   }
 
     @Override
     public void releaseUsing(ItemStack stack, World worldIn, LivingEntity entityLiving, int timeLeft) {
@@ -74,6 +100,11 @@ public class WeaponToolRangeBase extends BowItem {
                     boolean isInfiniteArrow = player.abilities.instabuild || (ammo.getItem() instanceof ArrowItem && ((ArrowItem) ammo.getItem()).isInfinite(ammo, stack, player));
 
                     if (!worldIn.isClientSide) {
+                  if (entityarrow instanceof EntityTippedArrow) {
+                     EntityTippedArrow tipped = (EntityTippedArrow)entityarrow;
+                     tipped.func_184558_a(new EffectInstance(SRPPotions.BLEED_E.get(), 200, 0, false, true));
+                     tipped.func_184558_a(new EffectInstance(SRPPotions.DOD_SMOKE_TRAIL_E, 200, 0, false, true));
+                  }
                         ArrowItem arrowItem = (ArrowItem) (ammo.getItem() instanceof ArrowItem ? ammo.getItem() : Items.ARROW);
                         AbstractArrowEntity arrow = arrowItem.createArrow(worldIn, ammo, player);
                         arrow.shootFromRotation(player, player.xRot, player.yRot, 0.0F, velocity * 4.4F, 0.0F);
@@ -130,14 +161,13 @@ public class WeaponToolRangeBase extends BowItem {
         return 10;
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
-        if (!worldIn.isClientSide && entityIn instanceof LivingEntity && this.calling && SRPConfigSystems.useScent
-                && worldIn.random.nextInt(10) == 0 && entityIn.tickCount % 40 == 0) {
-            ((LivingEntity) entityIn).addEffect(new EffectInstance(SRPPotions.PREY_E.get(), 1200, 0, false, false));
-        }
-    }
+   public void inventoryTick(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+      super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
+      if (!worldIn.isClientSide && this.calling && SRPConfigSystems.useScent && worldIn.random.nextInt(10) == 0 && entityIn.tickCount % 40 == 0 && SRPSaveData.get(worldIn).getDeveLevel() >= SRPConfigSystems.deveScentUse) {
+         ((LivingEntity)entityIn).addEffect(new EffectInstance(SRPPotions.PREY_E.get(), 1200, 0, false, false));
+      }
+
+   }
 
     @Override
     @OnlyIn(Dist.CLIENT)

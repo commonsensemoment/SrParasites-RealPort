@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
@@ -150,7 +151,7 @@ public class EntityDamage extends Entity {
                                 BlockState iblockstate = this.level.getBlockState(blockpos);
                                 Block block = iblockstate.getBlock();
                                 float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                                if (0.3D >= (double) bHard && bHard > 0.0F && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ColonyOutpost.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this.getCaster(), blockpos, iblockstate)) {
+                        if (((double)bHard <= 0.3 && bHard >= 0.0F || block instanceof IMetaName) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get() && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this.getCaster(), blockpos, iblockstate)) {
                                     this.level.destroyBlock(blockpos, true);
                                 }
                             }

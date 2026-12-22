@@ -1,19 +1,29 @@
 package com.example.scapeandrunparasites.entity.monster.derived;
 
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.EntityBody;
+import com.example.scapeandrunparasites.entity.EntityToxicCloud;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeRangeSwitch;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatusAOE;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackRangedStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPCosmical;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPDerived;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.projectile.EntityProjectileAlafhaBall;
+import com.example.scapeandrunparasites.entity.projectile.EntityProjectileHebluLight;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import java.util.EnumSet;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -21,6 +31,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
+import net.minecraft.entity.IRangedAttackMob;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.Pose;
@@ -36,7 +47,9 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.particles.ParticleTypes;
+import net.minecraft.potion.EffectInstance;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -48,17 +61,22 @@ import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, EntityBodyParts {
+public class EntityHeblu extends EntityPDerived implements EntityCutomAttack, EntityBodyParts, IRangedAttackMob, EntityCanFly {
    protected static final DataParameter<Boolean> FLYING = EntityDataManager.defineId(EntityHeblu.class, DataSerializers.BOOLEAN);
    private int flying;
    private float aaa;
    private float sss;
+   private int hebluLightBarrageSoundTimer = 0;
    private EntityBody leftTendril;
    private EntityBody rightTendril;
    private EntityBody head;
    private float leftTendrilHealth;
    private float rightTendrilHealth;
    private float headlHealth;
+   public int vomit;
+   private BlockPos vomitPos;
+   public boolean raining;
+   private int rainingOrbs = 0;
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityHeblu.class, DataSerializers.BYTE);
    private static final DataParameter<Boolean> ATTACKING = EntityDataManager.defineId(EntityHeblu.class, DataSerializers.BOOLEAN);
    private int limit;
@@ -74,17 +92,18 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       this.maxUpStep = 1.0F;
       this.canModRender = 0;
       this.type = 14;
-      this.killcount = -10.0D;
+      this.killcount = (double)-10.0F;
       this.goalSelector.removeGoal(this.folow);
       this.flying = 0;
       this.skillFlame = false;
       this.leftTendril = new EntityBody(this, 3.3F, 2.5F, 1.0F, 4.1F, 3.3F, 1, 1, true);
       this.rightTendril = new EntityBody(this, 3.3F, 2.5F, 1.0F, 4.1F, 3.3F, -1, 2, true);
       this.head = new EntityBody(this, 2.2F, 2.2F, 1.0F, 4.0F, 2.0F, -1, 3, false, 0.2F);
-      this.leftTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-      this.rightTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-      this.headlHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.leftTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.rightTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.headlHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
       this.noCulling = true;
+      this.moveControl = new AIMoveControl(this);
    }
 
    public EntityHeblu(World worldIn) {
@@ -96,13 +115,15 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       return 309;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08D));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 8.0D, 6.0D));
-      this.goalSelector.addGoal(6, new AIMoveRandom());
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.08));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)8.0F, (double)9.0F));
+      this.goalSelector.addGoal(5, new AIMoveRandom());
       this.goalSelector.addGoal(6, new AIFireballAttack(this));
+      this.goalSelector.addGoal(3, new EntityAIFlightAttack(this, SRPConfig.derivedFollow, true, 3));
+      this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 12.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.3, 100, 40.0F, false));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -120,6 +141,12 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       if (!this.isNoAi()) {
          super.aiStep();
          this.killcount = -10.0D;
+         if (!this.level.isClientSide && this.hebluLightBarrageSoundTimer > 0) {
+            --this.hebluLightBarrageSoundTimer;
+            if (this.hebluLightBarrageSoundTimer == 0) {
+               this.level.playSound((PlayerEntity)null, this.getX(), this.getY() + (double)this.height * 0.6, this.getZ(), SRPSounds.HEBLU_LIGHT_IMPACT.get(), SoundCategory.HOSTILE, 1.2F, 1.45F + this.random.nextFloat() * 0.18F);
+            }
+         }
          if (this.headlHealth > 0.0F) {
             this.head.tick();
          }
@@ -133,15 +160,87 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
          }
 
          if (!this.level.isClientSide && this.srpTicks == 10) {
-            if ((this.level.getBlockState(this.blockPosition().below(1)).getBlock() != Blocks.AIR || this.level.getBlockState(this.blockPosition().below(2)).getBlock() != Blocks.AIR) && this.getFlyingState() && this.getTarget() != null) {
+            if ((this.level.getBlockState(this.blockPosition().below(1)).getBlock() != Blocks.AIR || this.level.getBlockState(this.blockPosition().below(2)).getBlock() != Blocks.AIR) && this.getFlyingState() && this.random.nextInt(3) == 0) {
+               this.yd = (double)0.5F;
                Vector3d motion = this.getDeltaMovement();
                this.setDeltaMovement(motion.x, motion.y + 2.5D, motion.z);
             }
 
-            if (this.random.nextInt(9) == 0 && !this.getFlyingState()) {
+            if (this.rainingOrbs > 0) {
+               --this.rainingOrbs;
+               if (this.rainingOrbs <= 15) {
+                  double radius = (double)10.0F;
+                  double x = this.getX() + (this.random.nextDouble() * (double)2.0F - (double)1.0F) * radius;
+                  double y = this.getY() + (double)20.0F;
+                  double z = this.getZ() + (this.random.nextDouble() * (double)2.0F - (double)1.0F) * radius;
+                  if (this.getTarget() != null && this.random.nextBoolean()) {
+                     x = this.getTarget().getX() + (this.random.nextDouble() * (double)2.0F - (double)1.0F) * radius;
+                     z = this.getTarget().getZ() + (this.random.nextDouble() * (double)2.0F - (double)1.0F) * radius;
+                  }
+
+                  new BlockPos(x, y, z);
+                  EntityProjectileAlafhaBall entitylargefireball = new EntityProjectileAlafhaBall(this.level, this, (double)0.0F, (double)-10.0F, (double)0.0F);
+                  entitylargefireball.getX() = x;
+                  entitylargefireball.getY() = y;
+                  entitylargefireball.getZ() = z;
+                  this.level.addFreshEntity(entitylargefireball);
+               }
+            }
+
+            if (this.random.nextInt(25) == 0 && !this.getFlyingState() && this.vomit <= 0) {
                this.changeStateTo(true);
                return;
             }
+         }
+
+         if (this.vomit > 0) {
+            if (!this.level.isClientSide) {
+               this.lookAt((double)this.vomitPos.getX(), (double)this.vomitPos.getY(), (double)this.vomitPos.getZ());
+            }
+
+            --this.vomit;
+            if (this.level.isClientSide) {
+               for(int i = 0; i < 19; ++i) {
+                  Vector3d vec3d = this.getViewVector(1.0F);
+                  double bon = 8.2;
+                  double offsetX = this.getX() + vec3d.x * bon;
+                  double offsetY = this.getY() + (double)this.getStandingEyeHeight() + 2.2;
+                  double offsetZ = this.getZ() + vec3d.z * bon;
+                  if (this.raining) {
+                     if (this.getFlyingState()) {
+                        bon = 4.3;
+                        offsetX = this.getX() + vec3d.x * bon;
+                        offsetY = this.getY() + (double)this.getStandingEyeHeight() + (double)7.5F;
+                        offsetZ = this.getZ() + vec3d.z * bon;
+                     } else {
+                        bon = 6.1;
+                        offsetX = this.getX() + vec3d.x * bon;
+                        offsetY = this.getY() + (double)this.getStandingEyeHeight() + 7.2;
+                        offsetZ = this.getZ() + vec3d.z * bon;
+                     }
+                  }
+
+                  double motionX = (double)(-MathHelper.sin(this.yRot * (float)Math.PI / 180.0F)) * 1.4;
+                  double motionZ = (double)MathHelper.cos(this.yRot * (float)Math.PI / 180.0F) * 1.4;
+                  double motionY = -0.55 + this.random.nextDouble() * (double)0.5F;
+                  double spreadFactor = 0.55;
+                  motionX += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+                  motionZ += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+                  double rain = (double)1.0F;
+                  if (this.raining) {
+                     motionY = (double)4.5F + this.random.nextDouble() * 0.3;
+                     spreadFactor = 0.2;
+                     motionX += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+                     motionZ += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+                     rain = 0.2;
+                  }
+
+                  this.spawnParticles(ParticleTypes.FLAME, offsetX, offsetY, offsetZ, motionX * rain, motionY * rain, motionZ * rain);
+                  this.spawnParticles(SRPEnumParticle.GCLOUD, -255, 0, 0, offsetX, offsetY, offsetZ, motionX * rain, motionY * rain, motionZ * rain);
+               }
+            }
+         } else {
+            this.raining = false;
          }
 
          if (this.flying >= 1) {
@@ -149,7 +248,6 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
          }
 
          if (this.getFlyingState()) {
-            this.aaa += 0.08F;
             this.sss += 0.782F;
             if (this.sss >= 24.0F) {
                this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 5.0F, 0.8F + this.random.nextFloat() * 0.3F);
@@ -176,12 +274,103 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       }
    }
 
+   public void performRangedAttack(LivingEntity target, float distanceFactor) {
+      this.noActionTime = 0;
+      this.vomitPos = target.blockPosition();
+      if (!(target.getY() > this.getY() + (double)5.0F) && !(target.getY() < this.getY())) {
+         this.vomit = 40;
+         if (this.random.nextBoolean()) {
+            this.raining = true;
+            this.rainingOrbs = 19;
+            this.level.broadcastEntityEvent(this, (byte)100);
+            this.playSound(SRPSounds.HEBLU_SHOOT.get(), this.getSoundVolume() * 2.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+         } else {
+            this.level.broadcastEntityEvent(this, (byte)101);
+         }
+
+         if (!this.raining) {
+            Vector3d vec3d = this.getViewVector(1.0F);
+            double bon = (double)12.5F;
+            float rad = 2.0F;
+
+            for(int i = 0; i < 3; ++i) {
+               EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX() + vec3d.x * bon, Math.max(this.getY(), target.getY()), this.getZ() + vec3d.z * bon);
+               entityareaeffectcloud.setRadius(rad + 1.0F, 0.9F);
+               entityareaeffectcloud.setDuration(100);
+               entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
+               entityareaeffectcloud.setOwner(this);
+               this.level.broadcastEntityEvent(entityareaeffectcloud, (byte)77);
+               entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 300, 0, false, true));
+               this.level.addFreshEntity(entityareaeffectcloud);
+               if (i == 1) {
+                  bon += (double)4.0F;
+               }
+
+               bon += (double)7.5F + (double)i;
+               rad += 2.0F;
+            }
+
+            this.vomitPos = new BlockPos(this.getX() + vec3d.x * bon, this.getY(), this.getZ() + vec3d.z * bon);
+         }
+
+         this.setWait(80);
+      } else {
+         double d1 = (double)4.0F;
+         Vector3d vec3d = this.getViewVector(1.0F);
+         double d2 = target.getX() - (this.getX() + vec3d.x * (double)4.0F);
+         double d3 = target.getBoundingBox().minY + (double)(target.height / 2.0F) - ((double)0.5F + this.getY() + (double)(this.height / 2.0F));
+         double d4 = target.getZ() - (this.getZ() + vec3d.z * (double)4.0F);
+         this.level.levelEvent((PlayerEntity)null, 1016, this.blockPosition(), 0);
+         EntityProjectileAlafhaBall entitylargefireball = new EntityProjectileAlafhaBall(this.level, this, d2, d3, d4);
+         entitylargefireball.getX() = this.getX() + vec3d.x * (double)4.0F;
+         entitylargefireball.getY() = this.getY() + (double)(this.height / 2.0F) + (double)0.5F;
+         entitylargefireball.getZ() = this.getZ() + vec3d.z * (double)4.0F;
+         this.level.addFreshEntity(entitylargefireball);
+
+         for(int i = 0; i <= 2; ++i) {
+            this.level.addParticle(ParticleTypes.FLAME, this.getX() + vec3d.x * (double)4.0F, this.getY() + (double)(this.height / 2.0F) + (double)0.5F, this.getZ() + vec3d.z * (double)4.0F, (double)0.0F, (double)-1.0F, (double)0.0F, new int[0]);
+         }
+
+      }
+   }
+
+   public void spawnLightBarrage(LivingEntity target) {
+      this.spawnLightBarrage(target, false);
+   }
+
+   public void spawnLightBarrage(LivingEntity target, boolean forceTarget) {
+      if (!this.level.isClientSide) {
+         if (forceTarget || target != null) {
+            if (forceTarget || !isInvalidLightBarrageTarget(target)) {
+               Vector3d look = this.getViewVector(1.0F);
+               double startX = this.getX() + look.x * (double)2.5F;
+               double startY = this.getY() + (double)this.height * 0.7 + 1.2;
+               double startZ = this.getZ() + look.z * (double)2.5F;
+               this.level.playSound((PlayerEntity)null, this.getX(), this.getY() + (double)this.height * 0.6, this.getZ(), SRPSounds.HEBLU_BELL_CHARGEUP.get(), SoundCategory.HOSTILE, 5.0F, 0.75F + this.random.nextFloat() * 0.08F);
+               this.hebluLightBarrageSoundTimer = 10;
+               int count = Math.max(1, SRPConfigMobs.hebluLightBarrageCount);
+
+               for(int i = 0; i < count; ++i) {
+                  double x = startX + (this.random.nextDouble() - (double)0.5F) * (double)3.5F;
+                  double y = startY + (this.random.nextDouble() - (double)0.5F) * (double)2.5F;
+                  double z = startZ + (this.random.nextDouble() - (double)0.5F) * (double)3.5F;
+                  EntityProjectileHebluLight shard = new EntityProjectileHebluLight(this.level, this, target, x, y, z, forceTarget);
+                  this.level.addFreshEntity(shard);
+               }
+
+            }
+         }
+      }
+   }
+
+   public void addAdditionalSaveData(boolean swingingArms) {
+   }
+
    public float getaaa() {
       return this.aaa;
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && this.random.nextInt(12) == 0 && !this.getFlyingState()) {
          this.changeStateTo(true);
@@ -228,24 +417,45 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       super.remove();
    }
 
+   protected void spawnCloneCosmical(EntityPCosmical entityout) {
+      entityout.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+      entityout.finalizeSpawn(this.level.finalizeSpawn(new BlockPos(entityout)), (ILivingEntityData)null);
+      if (this.hasCustomName()) {
+         entityout.setCustomName("--" + this.getCustomName() + "--");
+         entityout.setCustomNameVisible(this.isCustomNameVisible());
+      }
+
+      this.level.addFreshEntity(entityout);
+      entityout.particleStatus((byte)7);
+      this.limitClones = entityout.getId();
+      entityout.limitClones = this.getId();
+      this.setShadowStatus(false);
+      entityout.setCloneC();
+      entityout.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(entityout.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.33);
+      entityout.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(entityout.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue() * (double)0.5F);
+      if (this.getFlyingState()) {
+         ((EntityHeblu)entityout).changeStateTo(true);
+      }
+
+   }
+
    @Override
    public boolean causeFallDamage(float distance, float damageMultiplier) {
       return false;
    }
 
    public void changeStateTo(boolean fly) {
-      if (1 > this.limit) {
+      if (this.limit < 1) {
          if (fly) {
             if (!this.getFlyingState()) {
-               if (0.0F >= this.leftTendrilHealth || 0.0F >= this.rightTendrilHealth) {
+               if (this.leftTendrilHealth <= 0.0F || this.rightTendrilHealth <= 0.0F) {
                   return;
                }
 
                this.moveControl = new AIMoveControl(this);
                this.setParasiteStatus(3);
                this.entityData.set(FLYING, true);
-               Vector3d motion = this.getDeltaMovement();
-               this.setDeltaMovement(motion.x, motion.y + 1.0D, motion.z);
+               this.yd = (double)0.5F;
                this.aaa += 0.08F;
                this.flying = 1;
                this.sss = 19.85F;
@@ -258,6 +468,7 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
             this.aaa = 0.0F;
             this.sss = 0.0F;
          }
+
       }
    }
 
@@ -266,8 +477,7 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
       return 1.75F;
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       return super.doHurtTarget(entityIn);
    }
 
@@ -283,24 +493,25 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
    @Override
    protected void spawnGore() {
    }
-   @Override
+
    protected SoundEvent getAmbientSound() {
-      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.MOBSILENCE.get();
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.HEBLU_GROWL.get();
    }
-   @Override
+
    protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-      return SoundEvents.ENDER_DRAGON_HURT;
+      return SRPSounds.HEBLU_HURT.get();
    }
    @Override
    protected float getSoundVolume() {
       return 5.0F;
    }
-   @Override
+
    protected SoundEvent getDeathSound() {
-      return SRPSounds.MOBSILENCE.get();
+      return SRPSounds.HEBLU_DEATH.get();
    }
+
    protected SoundEvent getStepSound() {
-      return SoundEvents.IRON_GOLEM_STEP;
+      return SRPSounds.HEAVY_STEPS.get();
    }
    @Override
    protected void playStepSound(BlockPos pos, BlockState blockIn) {
@@ -349,8 +560,8 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
    public float getHead() {
       return this.headlHealth;
    }
+
    @OnlyIn(Dist.CLIENT)
-   @Override
    public void handleEntityEvent(byte id) {
       if (id == 11) {
          this.leftTendrilHealth = 0.0F;
@@ -358,20 +569,30 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
          this.rightTendrilHealth = 0.0F;
       } else if (id == 33) {
          this.headlHealth = 0.0F;
+      } else if (id == 100) {
+         this.vomit = 40;
+         this.raining = true;
+      } else if (id == 101) {
+         this.vomit = 40;
       } else {
          super.handleEntityEvent(id);
       }
+
+   }
+
+   protected EntityPCosmical getThis() {
+      return new EntityHeblu(this.level);
    }
    @Override
    public void move(MoverType type, Vector3d pos) {
       super.move(type, pos);
       this.checkInsideBlocks();
    }
-   @Override
+
    protected void defineSynchedData() {
       super.defineSynchedData();
-      this.entityData.define(VEX_FLAGS, (byte) 0);
-      this.entityData.define(FLYING, false);
+      this.entityData.define(VEX_FLAGS, (byte)0);
+      this.entityData.define(FLYING, true);
       this.entityData.define(ATTACKING, false);
    }
    private boolean getVexFlag(int mask) {
@@ -393,6 +614,15 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
    }
    public void setAttacking(boolean attacking) {
       this.entityData.set(ATTACKING, attacking);
+   }
+
+   private static boolean isInvalidLightBarrageTarget(LivingEntity target) {
+      if (!(target instanceof PlayerEntity)) {
+         return false;
+      } else {
+         PlayerEntity player = (PlayerEntity)target;
+         return player.isCreative() || player.isSpectator();
+      }
    }
    @Override
    public boolean getFinished(byte attID) {
@@ -491,101 +721,132 @@ public class EntityHeblu extends EntityPCosmical implements EntityCutomAttack, E
          }
       }
    }
+
    class AIMoveRandom extends Goal {
       public AIMoveRandom() {
-         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+         this.setFlags(1);
       }
-      @Override
+
       public boolean canUse() {
-         return EntityHeblu.this.random.nextInt(7) == 0 && EntityHeblu.this.getFlyingState();
+         return !EntityHeblu.this.getMoveControl().hasWanted() && EntityHeblu.this.random.nextInt(5) == 0 && EntityHeblu.this.getFlyingState();
       }
-      @Override
+
       public boolean canContinueToUse() {
          return false;
       }
-      @Override
+
       public void tick() {
-         BlockPos blockpos = EntityHeblu.this.blockPosition();
+         BlockPos blockpos = new BlockPos(EntityHeblu.this);
          byte flag = 1;
-         double speed = 0.5D;
+         double speed = (double)0.5F;
          if (EntityHeblu.this.getTarget() != null) {
-            if (EntityHeblu.this.distanceToSqr(EntityHeblu.this.getTarget()) > 100.0D) {
-               blockpos = EntityHeblu.this.getTarget().blockPosition();
+            if (EntityHeblu.this.distanceToSqr(EntityHeblu.this.getTarget()) > (double)100.0F) {
+               blockpos = new BlockPos(EntityHeblu.this.getTarget());
                flag = 2;
-            } else if (36.0D > EntityHeblu.this.distanceToSqr(EntityHeblu.this.getTarget())) {
-               blockpos = EntityHeblu.this.getTarget().blockPosition();
+               speed += (double)0.25F;
+            } else if (EntityHeblu.this.distanceToSqr(EntityHeblu.this.getTarget()) < (double)36.0F) {
+               blockpos = new BlockPos(EntityHeblu.this.getTarget());
                flag = 3;
-               speed += 0.25D;
+               speed += (double)0.25F;
             }
          }
-         for (int i = 0; 3 > i; ++i) {
+
+         for(int i = 0; i < 3; ++i) {
             BlockPos blockpos1 = blockpos.offset(EntityHeblu.this.random.nextInt(15) - 7, EntityHeblu.this.random.nextInt(11) - 5, EntityHeblu.this.random.nextInt(15) - 7);
             if (flag == 2) {
                blockpos1 = blockpos.offset(EntityHeblu.this.random.nextInt(6) - 2, EntityHeblu.this.random.nextInt(7) - 2, EntityHeblu.this.random.nextInt(6) - 2);
             } else if (flag == 3) {
                blockpos1 = blockpos.offset(EntityHeblu.this.random.nextInt(4) + 3, EntityHeblu.this.random.nextInt(5) + 4, EntityHeblu.this.random.nextInt(4) + 3);
             }
+
             if (EntityHeblu.this.level.isEmptyBlock(blockpos1)) {
-               EntityHeblu.this.moveControl.setWantedPosition((double) blockpos1.getX() + 0.5D, (double) blockpos1.getY() + 0.5D, (double) blockpos1.getZ() + 0.5D, speed);
+               EntityHeblu.this.moveControl.setWantedPosition((double)blockpos1.getX() + (double)0.5F, (double)blockpos1.getY() + (double)0.5F, (double)blockpos1.getZ() + (double)0.5F, speed);
                if (EntityHeblu.this.getTarget() == null) {
-                  EntityHeblu.this.getLookControl().setLookAt((double) blockpos1.getX() + 0.5D, (double) blockpos1.getY() + 0.5D, (double) blockpos1.getZ() + 0.5D, 180.0F, 20.0F);
+                  EntityHeblu.this.getLookControl().setLookAt((double)blockpos1.getX() + (double)0.5F, (double)blockpos1.getY() + (double)0.5F, (double)blockpos1.getZ() + (double)0.5F, 180.0F, 20.0F);
                }
                break;
             }
          }
+
       }
    }
+
    static class AIFireballAttack extends Goal {
       private final EntityHeblu parentEntity;
       public int attackTimer;
+
       public AIFireballAttack(EntityHeblu ghast) {
          this.parentEntity = ghast;
       }
-      @Override
+
       public boolean canUse() {
          return this.parentEntity.getTarget() != null && this.parentEntity.getFlyingState() && this.parentEntity.headlHealth > 0.0F;
       }
-      @Override
+
       public void start() {
          this.attackTimer = 0;
       }
-      @Override
+
       public void stop() {
          this.parentEntity.setAttacking(false);
       }
-      @Override
+
       public void tick() {
          LivingEntity entitylivingbase = this.parentEntity.getTarget();
-         double d0 = 64.0D;
+         double d0 = (double)64.0F;
          if (entitylivingbase != null) {
-            if (4096.0D > entitylivingbase.distanceToSqr(this.parentEntity) && this.parentEntity.canSee(entitylivingbase)) {
+            if (entitylivingbase.distanceToSqr(this.parentEntity) < (double)4096.0F && this.parentEntity.canSee(entitylivingbase)) {
                World world = this.parentEntity.level;
                ++this.attackTimer;
                if (this.parentEntity.hasEffect(SRPPotions.RAGE_E.get())) {
                   ++this.attackTimer;
                }
+
                this.parentEntity.resetIdleTime();
                if (this.attackTimer == 10) {
                }
+
                if (this.attackTimer == 20) {
-                  double d1 = 4.0D;
+                  int specialAttack = this.parentEntity.level.random.nextInt(2);
+                  if (specialAttack == 0 && entitylivingbase.onGround) {
+                     this.parentEntity.vomitPos = entitylivingbase.blockPosition();
+                     this.parentEntity.vomit = 40;
+                     this.parentEntity.raining = true;
+                     this.parentEntity.rainingOrbs = 19;
+                     world.broadcastEntityEvent(this.parentEntity, (byte)100);
+                     this.parentEntity.playSound(SRPSounds.HEBLU_SHOOT.get(), this.parentEntity.getSoundVolume() * 2.0F, (this.parentEntity.level.random.nextFloat() - this.parentEntity.level.random.nextFloat()) * 0.2F + 1.0F);
+                     this.attackTimer = -60;
+                     return;
+                  }
+
+                  if (specialAttack == 1 && !EntityHeblu.isInvalidLightBarrageTarget(entitylivingbase)) {
+                     this.parentEntity.spawnLightBarrage(entitylivingbase);
+                     this.attackTimer = -85;
+                     return;
+                  }
+
+                  double d1 = (double)4.0F;
                   Vector3d vec3d = this.parentEntity.getViewVector(1.0F);
-                  double d2 = entitylivingbase.getX() - (this.parentEntity.getX() + vec3d.x * 4.0D);
-                  double d3 = entitylivingbase.getBoundingBox().minY + (double) (entitylivingbase.getBbHeight() / 2.0F) - (0.5D + this.parentEntity.getY() + (double) (this.parentEntity.getBbHeight() / 2.0F));
-                  double d4 = entitylivingbase.getZ() - (this.parentEntity.getZ() + vec3d.z * 4.0D);
-                  world.levelEvent((PlayerEntity) null, 1016, this.parentEntity.blockPosition(), 0);
+                  double d2 = entitylivingbase.getX() - (this.parentEntity.getX() + vec3d.x * (double)4.0F);
+                  double d3 = entitylivingbase.getBoundingBox().minY + (double)(entitylivingbase.height / 2.0F) - ((double)0.5F + this.parentEntity.getY() + (double)(this.parentEntity.height / 2.0F));
+                  double d4 = entitylivingbase.getZ() - (this.parentEntity.getZ() + vec3d.z * (double)4.0F);
+                  world.levelEvent((PlayerEntity)null, 1016, new BlockPos(this.parentEntity), 0);
                   EntityProjectileAlafhaBall entitylargefireball = new EntityProjectileAlafhaBall(world, this.parentEntity, d2, d3, d4);
-                  entitylargefireball.setPos(this.parentEntity.getX() + vec3d.x * 4.0D, this.parentEntity.getY() + (double) (this.parentEntity.getBbHeight() / 2.0F) + 0.5D, this.parentEntity.getZ() + vec3d.z * 4.0D);
+                  entitylargefireball.getX() = this.parentEntity.getX() + vec3d.x * (double)4.0F;
+                  entitylargefireball.getY() = this.parentEntity.getY() + (double)(this.parentEntity.height / 2.0F) + (double)0.5F;
+                  entitylargefireball.getZ() = this.parentEntity.getZ() + vec3d.z * (double)4.0F;
                   world.addFreshEntity(entitylargefireball);
                   this.parentEntity.noActionTime = 0;
-                  this.attackTimer = -5;
-                  for (int i = 0; 2 >= i; ++i) {
-                     this.parentEntity.level.addParticle(ParticleTypes.FLAME, this.parentEntity.getX() + vec3d.x * 4.0D, this.parentEntity.getY() + (double) (this.parentEntity.getBbHeight() / 2.0F) + 0.5D, this.parentEntity.getZ() + vec3d.z * 4.0D, 0.0D, -1.0D, 0.0D);
+                  this.attackTimer = -45;
+
+                  for(int i = 0; i <= 2; ++i) {
+                     this.parentEntity.level.addParticle(ParticleTypes.FLAME, this.parentEntity.getX() + vec3d.x * (double)4.0F, this.parentEntity.getY() + (double)(this.parentEntity.height / 2.0F) + (double)0.5F, this.parentEntity.getZ() + vec3d.z * (double)4.0F, (double)0.0F, (double)-1.0F, (double)0.0F, new int[0]);
                   }
                }
             } else if (this.attackTimer > 0) {
                --this.attackTimer;
             }
+
             this.parentEntity.setAttacking(this.attackTimer > 10);
          }
       }

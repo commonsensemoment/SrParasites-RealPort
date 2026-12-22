@@ -15,7 +15,13 @@ public class EntityAIInfectedSearch extends Goal {
     private final EntityParasiteBase parent;
     private World world;
     private double moveSpeed;
-    private boolean canmelt;
+
+   public EntityAIInfectedSearch(EntityParasiteBase animal, double speedIn) {
+      this.parent = animal;
+      this.world = animal.level;
+      this.moveSpeed = speedIn;
+      this.parentID = animal.getId();
+   }
 
     public EntityAIInfectedSearch(EntityParasiteBase animal, double speedIn, boolean melt) {
         this.parent = animal;
@@ -52,7 +58,7 @@ public class EntityAIInfectedSearch extends Goal {
                 }
             }
 
-            if (count >= 3 && this.canmelt) {
+         if (count >= 3) {
                 EntityCanMelt meh = (EntityCanMelt) this.parent;
                 meh.melt();
             } else {
@@ -62,7 +68,7 @@ public class EntityAIInfectedSearch extends Goal {
                         if (!meh.isMelting()) {
                             ++count;
                             meh.melt();
-                            if (count >= 3 && this.canmelt) {
+                     if (count >= 3) {
                                 EntityCanMelt moh = (EntityCanMelt) this.parent;
                                 moh.melt();
                                 return;
@@ -71,13 +77,11 @@ public class EntityAIInfectedSearch extends Goal {
                     }
                 }
 
-                if (this.canmelt) {
                     EntityCanMelt out = (EntityCanMelt) this.parent;
                     out.melt();
                 }
             }
         }
-    }
 
     protected boolean LeshCount() {
         int countL = 0;
@@ -102,7 +106,7 @@ public class EntityAIInfectedSearch extends Goal {
             }
         }
 
-        if (countL >= 1 && 3 >= countL && this.canmelt) {
+      if (countL >= 1 && countL <= 3) {
             EntityCanMelt meh = (EntityCanMelt) this.parent;
             meh.melt();
             return false;

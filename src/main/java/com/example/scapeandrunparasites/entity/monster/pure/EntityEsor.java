@@ -22,7 +22,9 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -84,16 +86,15 @@ public class EntityEsor extends EntityPPure implements EntityCutomAttack, Entity
       return 50;
    }
 
-   @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new EntityAISkill(this, 100, 100, 10, true, 14));
-      this.setskillLeapValues(1.2F, 2.5D, 7);
+      this.setskillLeapValues(1.2F, (double)2.5F, 7);
       this.goalSelector.addGoal(2, new EntityAISkill(this, 100, 7, true, 1));
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12D));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 7));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3D, false, 8.0D, 5.0D));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 50, 10, 4));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.12));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 7));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatusAOE(this, 1.3, false, (double)8.0F, (double)5.0F));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 50, 10, (double)4.0F));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -193,7 +194,7 @@ public class EntityEsor extends EntityPPure implements EntityCutomAttack, Entity
    }
 
    @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag) {
          entityIn.setDeltaMovement(entityIn.getDeltaMovement().add(0.0D, 0.5000000059604645D, 0.0D));
@@ -237,9 +238,8 @@ public class EntityEsor extends EntityPPure implements EntityCutomAttack, Entity
       return flag;
    }
 
-   @Override
-   protected void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.HEAVY_STEPS.get(), 0.15F, 1.0F);
    }
 
    @Override

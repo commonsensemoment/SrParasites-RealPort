@@ -16,6 +16,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.SRPReference;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
@@ -115,6 +116,18 @@ public class EntityInfPlayer extends EntityPInfected implements EntityCanMelt {
         }
     }
 
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.ASSIM_ADVENTURER_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return SRPSounds.ASSIM_ADVENTURER_HURT.get();
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.ASSIM_ADVENTURER_DEATH.get();
+   }
+
     @Override
     public void killed(ServerWorld world, LivingEntity entityLivingIn) {
         super.killed(world, entityLivingIn);
@@ -131,7 +144,7 @@ public class EntityInfPlayer extends EntityPInfected implements EntityCanMelt {
         }
 
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFADVENTURER_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_adventurerhead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_adventurerhead;1;1"}, 0, false, this.getCustomName());
         }
     }
 
@@ -218,7 +231,7 @@ public class EntityInfPlayer extends EntityPInfected implements EntityCanMelt {
     @Override
     protected void selfExplode() {
         super.selfExplode();
-        ParasiteEventEntity.spawnM(this, new String[]{SRPConfigMobs.infadventurermob}, 0, false, this.getName().getString());
+      ParasiteSummon.spawnM(this, new String[]{SRPConfigMobs.infadventurermob}, 0, false, this.getCustomName());
     }
 
     @Override

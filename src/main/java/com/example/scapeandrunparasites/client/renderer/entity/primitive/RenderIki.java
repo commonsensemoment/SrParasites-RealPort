@@ -11,6 +11,7 @@ import net.minecraft.util.math.MathHelper;
 public class RenderIki extends RenderMalleable<EntityIki, ModelIki> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/vermin.png");
     public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/vermin.png");
+   public static final ResourceLocation FROZEN_TEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/primitiveverminfrozen.png");
 
     public RenderIki(EntityRendererManager manager) {
         super(manager, new ModelIki(), 0.2F);

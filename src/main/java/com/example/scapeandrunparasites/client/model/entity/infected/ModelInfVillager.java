@@ -1,10 +1,11 @@
 package com.example.scapeandrunparasites.client.model.entity.infected;
 
-import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.monster.infected.EntityInfVillager;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelInfVillager extends ModelSRP<EntityInfVillager> {
@@ -335,125 +336,164 @@ public class ModelInfVillager extends ModelSRP<EntityInfVillager> {
         this.body_1.addChild(this.body_2);
     }
 
-    @Override
-    public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
-        this.coat.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-        this.coatLL.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-        this.coat_1.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-        this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-        this.coatRL.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-    }
+     @Override
+     public void renderToBuffer(MatrixStack matrixStackIn, IVertexBuilder bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+          this.coat.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+          this.coatLL.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+          this.coat_1.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+          this.mainbody.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+          this.coatRL.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+     }
 
-    @Override
-    public void setupAnim(EntityInfVillager parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.jointLL.xRot = 0.0F;
-        this.coatLL.xRot = 0.0F;
-        this.jointRL.xRot = 0.0F;
-        this.coatRL.xRot = 0.0F;
-        this.jointLL1.xRot = 0.0F;
-        this.jointRL1.xRot = 0.0F;
-        this.mainbody.y = 2.6F;
-        this.mainbody.zRot = 0.0F;
-        this.mainbody.xRot = 0.0F;
-        this.coat.y = 1.0F;
-        this.coat_1.y = 10.4F;
-        this.coatLL.y = 10.4F;
-        this.coatRL.y = 10.4F;
-        this.jointLA.xRot = 0.0F;
-        this.jointLA.yRot = 0.0F;
-        this.jointRA.xRot = 0.0F;
-        this.jointRA.yRot = 0.0F;
-        this.jointLA1.yRot = 0.0F;
-        this.jointRA1.yRot = 0.0F;
-        this.jointLAC1.zRot = 0.0F;
-        this.jointLAC2.zRot = 0.0F;
-        this.jointRAC1.zRot = 0.0F;
-        this.jointRAC2.zRot = 0.0F;
-        this.jointM.xRot = 0.0F;
-        this.jointH.xRot = headPitch * 0.016F;
-        this.jointH.yRot = netHeadYaw * 0.016F;
-        int i = parasite.getParasiteStatus();
-        if (i == 0) {
-            if (!parasite.getStillAni()) {
-                float GS = 2.0F;
-                float GD = 1.0F;
-                this.swingX(this.jointLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.coatLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.coatRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
-                this.moveY(this.coat, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
-                this.moveY(this.coat_1, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
-                this.moveY(this.coatLL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
-                this.moveY(this.coatRL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
-                this.swingX(this.jointLA, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingX(this.jointRA, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointLAC1, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointLAC2, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointRAC1, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointRAC2, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
-            } else {
-                float f5 = MathHelper.cos(ageInTicks * 0.111F) * 0.2F;
-                float f6 = MathHelper.cos(ageInTicks * 0.1721F) * 0.05F;
-                this.jointLA.xRot = -1.0F * f5;
-                this.jointRA.xRot = f5;
-                this.jointLA.zRot = -1.0F * f6;
-                this.jointRA.zRot = f6;
-            }
+     @Override
+     public void setupAnim(EntityInfVillager parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+         this.jointLL.xRot = 0.0F;
+         this.coatLL.xRot = 0.0F;
+         this.jointRL.xRot = 0.0F;
+         this.coatRL.xRot = 0.0F;
+         this.jointLL1.xRot = 0.0F;
+         this.jointRL1.xRot = 0.0F;
+         this.mainbody.y = 2.6F;
+         this.mainbody.zRot = 0.0F;
+         this.mainbody.xRot = 0.0F;
+         this.coat.y = 1.0F;
+         this.coat_1.y = 10.4F;
+         this.coatLL.y = 10.4F;
+         this.coatRL.y = 10.4F;
+         this.jointLA.xRot = 0.0F;
+         this.jointLA.yRot = 0.0F;
+         this.jointRA.xRot = 0.0F;
+         this.jointRA.yRot = 0.0F;
+         this.jointLA1.yRot = 0.0F;
+         this.jointRA1.yRot = 0.0F;
+         this.jointLAC1.zRot = 0.0F;
+         this.jointLAC2.zRot = 0.0F;
+         this.jointRAC1.zRot = 0.0F;
+         this.jointRAC2.zRot = 0.0F;
+         this.jointM.xRot = 0.0F;
+         this.jointH.xRot = headPitch * 0.016F;
+         this.jointH.yRot = netHeadYaw * 0.016F;
+         int i = parasite.getParasiteStatus();
+         if (i == 0) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.0F;
+                 float GD = 1.0F;
+                 this.swingX(this.jointLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coat, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coat_1, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coatLL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coatRL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.swingX(this.jointLA, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRA, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC1, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC2, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC1, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC2, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+             } else {
+                 float f5 = MathHelper.cos(ageInTicks * 0.111F) * 0.2F;
+                 float f6 = MathHelper.cos(ageInTicks * 0.1721F) * 0.05F;
+                 this.jointLA.xRot = -1.0F * f5;
+                 this.jointRA.xRot = f5;
+                 this.jointLA.zRot = -1.0F * f6;
+                 this.jointRA.zRot = f6;
+             }
 
-            float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
-            float f2 = MathHelper.cos(ageInTicks * 0.19599F) * 0.1112F;
-            this.jointM.xRot = f2;
-            this.jointLAC1.zRot = f1;
-            this.jointLAC2.zRot = -1.0F * f1;
-            this.jointRAC1.zRot = f1;
-            this.jointRAC2.zRot = -1.0F * f1;
-        } else if (i != 1 && i == 2) {
-            if (!parasite.getStillAni()) {
-                float GS = 0.8F;
-                float GD = 0.5F;
-                this.swingX(this.jointLL, 0.4F * GS, 2.1F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.coatLL, 0.4F * GS, 2.1F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointLL1, 0.4F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointRL, 0.4F * GS, 2.1F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.coatRL, 0.4F * GS, 2.1F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointRL1, 0.4F * GS, 1.0F * GD, -1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
-                this.moveY(this.mainbody, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
-                this.moveY(this.coat, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
-                this.moveY(this.coat_1, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
-                this.moveY(this.coatLL, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
-                this.moveY(this.coatRL, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
-                this.mainbody.xRot = 0.0F;
-                this.jointH.xRot = -0.1F;
-                this.swingZ(this.jointLAC1, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointLAC2, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointRAC1, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingZ(this.jointRAC2, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
-                this.swingY(this.jointLA, 0.6F * GS, 1.5F * GD, -1, 2.0F, -0.8F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointLA, 0.6F * GS, 1.5F * GD, -1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointLA1, 0.6F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
-                ModelRenderer var10000 = this.jointLA;
-                var10000.xRot += -1.0F;
-                this.swingY(this.jointRA, 0.6F * GS, 1.5F * GD, -1, 2.0F, 0.8F, limbSwing, limbSwingAmount);
-                this.swingX(this.jointRA, 0.6F * GS, 1.5F * GD, 1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
-                this.swingY(this.jointRA1, 0.6F * GS, 1.0F * GD, 1, 0.0F, -0.2F, limbSwing, limbSwingAmount);
-                var10000 = this.jointRA;
-                var10000.xRot += -1.0F;
-            }
+             float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
+             float f2 = MathHelper.cos(ageInTicks * 0.19599F) * 0.1112F;
+             this.jointM.xRot = f2;
+             this.jointLAC1.zRot = f1;
+             this.jointLAC2.zRot = -1.0F * f1;
+             this.jointRAC1.zRot = f1;
+             this.jointRAC2.zRot = -1.0F * f1;
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 2.0F;
+                 float GD = 1.0F;
+                 this.swingX(this.jointLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatLL, 0.3F * GS, 1.0F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatRL, 0.3F * GS, 1.0F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coat, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coat_1, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coatLL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.moveY(this.coatRL, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.05F);
+                 this.swingX(this.jointLA, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRA, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC1, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC2, 0.3F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC1, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC2, 0.3F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 ModelRenderer var10000 = this.jointLA;
+                 var10000.xRot += -1.2F;
+                 var10000 = this.jointRA;
+                 var10000.xRot += -1.3F;
+             } else {
+                 float f5 = MathHelper.cos(ageInTicks * 0.111F) * 0.2F;
+                 float f6 = MathHelper.cos(ageInTicks * 0.1721F) * 0.05F;
+                 this.jointLA.xRot = -1.0F * f5;
+                 this.jointRA.xRot = f5;
+                 this.jointLA.zRot = -1.0F * f6;
+                 this.jointRA.zRot = f6;
+             }
 
-            float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
-            float f2 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
-            this.jointM.xRot = 0.2F + f2;
-            this.jointLAC1.zRot = f1;
-            this.jointLAC2.zRot = -1.0F * f1;
-            this.jointRAC1.zRot = f1;
-            this.jointRAC2.zRot = -1.0F * f1;
-        }
+             float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
+             float f2 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
+             this.jointM.xRot = 0.2F + f2;
+             this.jointLAC1.zRot = f1;
+             this.jointLAC2.zRot = -1.0F * f1;
+             this.jointRAC1.zRot = f1;
+             this.jointRAC2.zRot = -1.0F * f1;
+         } else if (i == 2) {
+             if (!parasite.getStillAni()) {
+                 float GS = 0.8F;
+                 float GD = 0.5F;
+                 this.swingX(this.jointLL, 0.4F * GS, 2.1F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatLL, 0.4F * GS, 2.1F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLL1, 0.4F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL, 0.4F * GS, 2.1F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.coatRL, 0.4F * GS, 2.1F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL1, 0.4F * GS, 1.0F * GD, -1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.moveY(this.coat, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.moveY(this.coat_1, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.moveY(this.coatLL, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.moveY(this.coatRL, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.mainbody.xRot = 0.0F;
+                 this.jointH.xRot = -0.1F;
+                 this.swingZ(this.jointLAC1, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC2, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC1, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC2, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointLA, 0.6F * GS, 1.5F * GD, -1, 2.0F, -0.8F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLA, 0.6F * GS, 1.5F * GD, -1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointLA1, 0.6F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
+                 ModelRenderer var27 = this.jointLA;
+                 var27.xRot += -1.0F;
+                 this.swingY(this.jointRA, 0.6F * GS, 1.5F * GD, -1, 2.0F, 0.8F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRA, 0.6F * GS, 1.5F * GD, 1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointRA1, 0.6F * GS, 1.0F * GD, 1, 0.0F, -0.2F, limbSwing, limbSwingAmount);
+                 var27 = this.jointRA;
+                 var27.xRot += -1.0F;
+             }
 
-        this.underground(parasite, ageInTicks, this.coat);
-        this.underground(parasite, ageInTicks, this.coatLL);
-        this.underground(parasite, ageInTicks, this.coat_1);
-        this.underground(parasite, ageInTicks, this.mainbody);
-        this.underground(parasite, ageInTicks, this.coatRL);
-    }
+             float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
+             float f2 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
+             this.jointM.xRot = 0.2F + f2;
+             this.jointLAC1.zRot = f1;
+             this.jointLAC2.zRot = -1.0F * f1;
+             this.jointRAC1.zRot = f1;
+             this.jointRAC2.zRot = -1.0F * f1;
+         }
+
+         this.underground(parasite, ageInTicks, this.coat);
+         this.underground(parasite, ageInTicks, this.coatLL);
+         this.underground(parasite, ageInTicks, this.coat_1);
+         this.underground(parasite, ageInTicks, this.mainbody);
+         this.underground(parasite, ageInTicks, this.coatRL);
+     }
 }

@@ -38,15 +38,15 @@ public class EntityAISkill extends Goal {
         this.ignoreStatus = iS;
     }
 
-    @Override
-    public boolean canUse() {
-        if (this.ignoreStatus) {
-            return true;
-        } else {
-            int status = this.parentEntity.getParasiteStatus();
-            return (status > 0 && 3 > status) || this.attacking >= 1;
-        }
-    }
+   public boolean canUse() {
+      if (this.ignoreStatus) {
+         return true;
+      } else if (this.attID != 13 && this.attID != 31) {
+         return (this.parentEntity.getParasiteStatus() > 0 && this.parentEntity.getParasiteStatus() < 3 || this.attacking >= 1) && this.parentEntity.getGeneMod(5);
+      } else {
+         return true;
+      }
+   }
 
     @Override
     public void start() {

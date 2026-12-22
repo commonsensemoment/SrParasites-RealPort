@@ -4,6 +4,7 @@ import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.EntityAIBlockInfest;
 import com.example.scapeandrunparasites.entity.ai.EntityAINexusGrow;
 import com.example.scapeandrunparasites.entity.ai.EntityAIVenkrolSummon;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPBeckon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
@@ -13,7 +14,9 @@ import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import java.util.Arrays;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Pose;
@@ -22,15 +25,16 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class EntityVenkrolSII extends EntityPStationaryArchitect {
+public class EntityVenkrolSII extends EntityPBeckon {
    public EntityAIVenkrolSummon summonV;
 
    public EntityVenkrolSII(EntityType<? extends EntityVenkrolSII> type, World worldIn) {
       super(type, worldIn);
-      this.summonV = new EntityAIVenkrolSummon(this, SRPConfigMobs.venkrolsiilimit, 20 * SRPConfigMobs.venkrolsiiCooldown, 2, SRPConfigMobs.venkrolsiiCAMinimumV, (double) SRPConfigMobs.venkrolsiiCAExtraM);
-      this.buriedT = 4.4D;
+      this.summonV = new EntityAIVenkrolSummon(this, SRPConfigMobs.venkrolsiilimit, 20 * SRPConfigMobs.venkrolsiiCooldown, 2, SRPConfigMobs.venkrolsiiCAMinimumV, (double)SRPConfigMobs.venkrolsiiCAExtraM);
+      this.buriedT = 4.4;
       this.totalP = SRPConfigMobs.venkrolsiiTotalActiveMobs;
       this.mobID = new int[this.totalP + SRPConfigMobs.venkrolsiilimit];
       this.mobPT = new int[this.totalP + SRPConfigMobs.venkrolsiilimit];
@@ -40,10 +44,7 @@ public class EntityVenkrolSII extends EntityPStationaryArchitect {
          this.goalSelector.addGoal(3, new EntityAIBlockInfest(this, 2));
       }
 
-      for (int i = 0; i < this.mobID.length; ++i) {
-         this.mobID[i] = -777;
-      }
-
+      Arrays.fill(this.mobID, -777);
       this.setBODY(1.0F);
       this.goalSelector.addGoal(2, this.summonV);
       this.damageCap = SRPConfig.nexussiiCap;
@@ -152,5 +153,10 @@ public class EntityVenkrolSII extends EntityPStationaryArchitect {
             ParasiteEventEntity.spawnNext(this, new EntityVenkrol(this.level), true, false);
          }
       }
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      ParasiteEventWorld.setDisloWorldPhase(this.level, SRPAttributes.EVENTPARANEXUSIID, SRPConfigSystems.chanceEventParaNexusIID, 0, (BlockPos)null);
+      return super.onDeathDislo(cause);
    }
 }

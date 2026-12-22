@@ -2,6 +2,7 @@ package com.example.scapeandrunparasites.block;
 
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.entity.monster.pure.preeminent.EntityTenn;
+import com.example.scapeandrunparasites.init.SRPSoundTypes;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import java.util.List;
@@ -28,10 +29,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class BlockColonyCore extends BlockBase {
     public static final IntegerProperty ACTIVE = IntegerProperty.create("active", 0, 3);
 
-    public BlockColonyCore(Material material, float hardness, boolean tickRandom, float resistance) {
-        super(material, hardness, tickRandom, resistance);
-        this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, 0));
-    }
+   public BlockColonyCore(Material material, String name, float hardness, boolean creative, boolean tickRandom, float resistance) {
+      super(material, name, hardness, creative, tickRandom, resistance);
+      this.sound(SRPSoundTypes.FLESH);
+      this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, 0));
+   }
 
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -51,24 +53,27 @@ public class BlockColonyCore extends BlockBase {
     public void onBlockExploded(BlockState state, World worldIn, BlockPos pos, Explosion explosionIn) {
         if (!worldIn.isClientSide) {
             ParasiteEventWorld.removeColonyInWorld(worldIn, pos);
+         ParasiteEventWorld.checkColonyStatus(worldIn);
             super.onBlockExploded(state, worldIn, pos, explosionIn);
         }
     }
 
-    @Override
-    public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
-        if (!worldIn.isAreaLoaded(pos, 3)) return;
+   public void onRemove(World worldIn, BlockPos pos, BlockState state) {
+      if (!worldIn.isClientSide && this.getValue(state) > 0) {
+         ParasiteEventWorld.removeColonyInWorld(worldIn, pos);
+         ParasiteEventWorld.checkColonyStatus(worldIn);
+      }
 
-        int meta = state.getValue(ACTIVE);
-        if (meta > 0) {
-            AxisAlignedBB box = new AxisAlignedBB(pos).inflate(20.0D, 5.0D, 20.0D);
-            List<EntityTenn> moblist = worldIn.getEntitiesOfClass(EntityTenn.class, box);
-            if (moblist.isEmpty()) {
-                ParasiteEventEntity.spawnFromBlock(worldIn, new String[]{"srparasites:architect;1"}, 5, pos.above());
-                ParasiteEventEntity.spawnFromBlock(worldIn, new String[]{"srparasites:architect;1"}, 5, pos.above());
-            }
-        }
-    }
+      super.onRemove(worldIn, pos, state);
+   }
+
+   public void randomTick(World worldIn, BlockPos pos, BlockState state, Random rand) {
+      if (!worldIn.isClientSide) {
+         if (worldIn.isAreaLoaded(pos, 3)) {
+            this.getValue(state);
+         }
+      }
+   }
 
     @Override
     protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> builder) {

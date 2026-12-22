@@ -13,11 +13,26 @@ public class RenderNoglaAdapted extends RenderMalleable<EntityNoglaAdapted, Mode
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/noglaav.png");
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/noglaab.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/noglaah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snoglaa.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderNoglaAdapted(EntityRendererManager manager) {
         super(manager, new ModelNoglaAdapted(), 1.3F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityNoglaAdapted entity) {
+      switch (entity.getSkin()) {
+         case 5:
+            return TEXTUREV;
+         case 6:
+            return TEXTUREB;
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     protected void scale(EntityNoglaAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

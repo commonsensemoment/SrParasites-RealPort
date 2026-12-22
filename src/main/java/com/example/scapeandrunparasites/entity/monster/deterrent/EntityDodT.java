@@ -91,6 +91,10 @@ public class EntityDodT extends EntityPStationary {
             this.up = true;
          }
 
+         if (this.srpTicks == 10 && this.father != null && this.father.getTarget() != null) {
+            this.lookAt(this.father.getTarget());
+         }
+
          if (!this.up && this.tickCount > 60 && !this.buried()) {
             if (this.paraToRelo != null) {
                EntityType<?> entityType = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(this.paraToRelo));

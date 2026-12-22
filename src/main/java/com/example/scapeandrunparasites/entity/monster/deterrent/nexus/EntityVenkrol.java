@@ -4,13 +4,17 @@ import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.EntityAIBlockInfest;
 import com.example.scapeandrunparasites.entity.ai.EntityAINexusGrow;
 import com.example.scapeandrunparasites.entity.ai.EntityAIVenkrolSummon;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityPBeckon;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPSounds;
+import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import java.util.Arrays;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -26,13 +30,13 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.World;
 
-public class EntityVenkrol extends EntityPStationaryArchitect {
+public class EntityVenkrol extends EntityPBeckon {
    public EntityAIVenkrolSummon summonV;
 
    public EntityVenkrol(EntityType<? extends EntityVenkrol> type, World worldIn) {
       super(type, worldIn);
-      this.summonV = new EntityAIVenkrolSummon(this, SRPConfigMobs.venkrollimit, 20 * SRPConfigMobs.venkrolCooldown, 1, SRPConfigMobs.venkrolCAMinimumV, (double) SRPConfigMobs.venkrolCAExtraM);
-      this.buriedT = 2.6D;
+      this.summonV = new EntityAIVenkrolSummon(this, SRPConfigMobs.venkrollimit, 20 * SRPConfigMobs.venkrolCooldown, 1, SRPConfigMobs.venkrolCAMinimumV, (double)SRPConfigMobs.venkrolCAExtraM);
+      this.buriedT = 2.6;
       this.totalP = SRPConfigMobs.venkrolTotalActiveMobs;
       this.mobID = new int[this.totalP + SRPConfigMobs.venkrollimit];
       this.mobPT = new int[this.totalP + SRPConfigMobs.venkrollimit];
@@ -42,10 +46,7 @@ public class EntityVenkrol extends EntityPStationaryArchitect {
          this.goalSelector.addGoal(3, new EntityAIBlockInfest(this, 1));
       }
 
-      for (int i = 0; i < this.mobID.length; ++i) {
-         this.mobID[i] = -777;
-      }
-
+      Arrays.fill(this.mobID, -777);
       this.setBODY(1.0F);
       this.goalSelector.addGoal(2, this.summonV);
       this.damageCap = SRPConfig.nexussiCap;
@@ -144,5 +145,10 @@ public class EntityVenkrol extends EntityPStationaryArchitect {
    @Override
    public float getBombDamage() {
       return (float) SRPAttributes.VENKROL_ATTACK_DAMAGE;
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      ParasiteEventWorld.setDisloWorldPhase(this.level, SRPAttributes.EVENTPARANEXUSID, SRPConfigSystems.chanceEventParaNexusID, 0, (BlockPos)null);
+      return super.onDeathDislo(cause);
    }
 }

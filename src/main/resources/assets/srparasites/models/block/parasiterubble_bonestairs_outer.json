@@ -1,8 +1,8 @@
 {
-    "parent": "minecraft:block/outer_stairs",
-    "textures": {
-      "bottom": "srparasites:block/parasiterubble_bone_down",
-      "top": "srparasites:block/parasiterubble_bone_up",
-      "side": "srparasites:block/parasiterubble_bone_side"
-    }
+  "parent": "block/outer_stairs",
+  "textures": {
+    "bottom": "srparasites:block/parasiterubble_bone",
+    "top": "srparasites:block/parasiterubble_bone",
+    "side": "srparasites:block/parasiterubble_bone"
+  }
 }

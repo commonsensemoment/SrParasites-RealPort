@@ -4,6 +4,8 @@ import com.example.scapeandrunparasites.entity.EntityDamage;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanColony;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
@@ -15,6 +17,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import java.util.EnumSet;
+import javax.annotation.Nonnull;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -42,7 +45,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 
-public class EntityLencia extends EntityPPreeminent implements EntityCanShoot {
+public class EntityLencia extends EntityPPreeminent implements EntityCanShoot, EntityCanColony, EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityLencia.class, DataSerializers.BYTE);
    private int timer = 0;
    private boolean camu;
@@ -133,8 +136,8 @@ public class EntityLencia extends EntityPPreeminent implements EntityCanShoot {
       boolean flag = super.summonFlam(in);
       return flag;
    }
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       this.setSSS(false);
       this.timer = 0;
       return super.hurt(source, amount);
@@ -194,6 +197,10 @@ public class EntityLencia extends EntityPPreeminent implements EntityCanShoot {
    }
    @Override
    public boolean onClimbable() {
+      return false;
+   }
+
+   public boolean onlySpawnInside() {
       return false;
    }
    @Override

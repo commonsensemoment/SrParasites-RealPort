@@ -1,7 +1,7 @@
 /*package com.example.scapeandrunparasites.client.model.entity.inborn;
 
 import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.monster.inborn.EntityLesh;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityLesh;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;

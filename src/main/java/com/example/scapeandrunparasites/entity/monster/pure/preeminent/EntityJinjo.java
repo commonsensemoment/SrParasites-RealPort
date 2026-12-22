@@ -3,15 +3,21 @@ package com.example.scapeandrunparasites.entity.monster.pure.preeminent;
 import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
+import com.example.scapeandrunparasites.entity.monster.inborn.EntityKol;
 import com.example.scapeandrunparasites.entity.projectile.EntityBomb;
 import com.example.scapeandrunparasites.init.SRPEntities;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import com.example.scapeandrunparasites.world.SRPWorldData;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -27,12 +33,15 @@ import net.minecraft.entity.ai.goal.LookRandomlyGoal;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 
-public class EntityJinjo extends EntityPPreeminent {
+public class EntityJinjo extends EntityPPreeminent implements EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityJinjo.class, DataSerializers.BYTE);
 
    public EntityJinjo(EntityType<? extends EntityJinjo> type, World worldIn) {
@@ -57,17 +66,31 @@ public class EntityJinjo extends EntityPPreeminent {
       return 65;
    }
 
-   @Override
    protected void registerGoals() {
       super.registerGoals();
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
       this.goalSelector.addGoal(3, new EntityAIFlightAttack(this, SRPConfig.pureFollow));
       this.goalSelector.addGoal(4, new AIChargeAttack());
       this.goalSelector.addGoal(6, new AIMoveRandom());
       this.goalSelector.addGoal(5, new AIBomb(this));
       this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
       this.goalSelector.addGoal(4, new EntityAIFlightLimits(this, 10, false));
-      this.goalSelector.addGoal(4, new EntityAIFlightLimits(this, 25, true));
+   }
+
+   protected SoundEvent getAmbientSound() {
+      return this.getParasiteStatus() != 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.JINJO_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return this.random.nextBoolean() && this.getHitStatus() > 0 ? SRPSounds.MOBSILENCE.get() : SRPSounds.JINJO_HURT.get();
+   }
+
+   protected float getSoundVolume() {
+      return 6.0F;
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.JINJO_DEATH.get();
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -90,6 +113,26 @@ public class EntityJinjo extends EntityPPreeminent {
          if (this.srpTicks == 10 && (this.level.getBlockState(this.blockPosition().below(1)).getBlock() != Blocks.AIR || this.level.getBlockState(this.blockPosition().below(2)).getBlock() != Blocks.AIR) && this.getTarget() != null) {
             Vector3d motion = this.getDeltaMovement();
             this.setDeltaMovement(motion.x, 0.5D, motion.z);
+         }
+         if (this.srpTicks == 10 && this.random.nextInt(7) == 0) {
+            if (!SRPConfigWorld.coloniesActivated) {
+               return;
+            }
+
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)16.0F);
+            List<EntityKol> moblist = this.level.getEntitiesOfClass(EntityKol.class, axisalignedbb);
+            if (moblist.size() > 3) {
+               return;
+            }
+
+            SRPWorldData data = SRPWorldData.get(this.level);
+            BlockPos origin = data.nearestColonyPosition(this.blockPosition(), false);
+            if (origin != null) {
+               EntityKol aaa = new EntityKol(this.level);
+               aaa.copyPosition(this);
+               aaa.setTask(origin, data.getColonyDistanceSpreadByPosition(origin, false));
+               this.level.addFreshEntity(aaa);
+            }
          }
       } else if (this.random.nextInt(30) == 0) {
          for (int i = 0; 20 >= i; ++i) {

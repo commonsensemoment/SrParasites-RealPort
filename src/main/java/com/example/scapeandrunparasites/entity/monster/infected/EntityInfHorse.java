@@ -19,6 +19,7 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -120,7 +121,7 @@ public class EntityInfHorse extends EntityPInfected implements EntityCanMelt {
         }
 
         if (this.deathTime == 20 && !this.level.isClientSide && SRPAttributes.INFHORSE_HEADCHANCE >= this.random.nextDouble()) {
-            ParasiteEventEntity.spawnM(this, new String[]{"srparasites:sim_horsehead;1;1"}, 0, false, this.getName().getString());
+         ParasiteSummon.spawnM(this, new String[]{"srparasites:sim_horsehead;1;1"}, 0, false, this.getCustomName());
         }
     }
 
@@ -235,16 +236,16 @@ public class EntityInfHorse extends EntityPInfected implements EntityCanMelt {
         }
     }
 
-    private void spawnLingeringCloud() {
-        EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY(), this.getZ());
-        entityareaeffectcloud.setRadius(this.getBbWidth() * 1.0F, this.getBbHeight());
-        entityareaeffectcloud.setWaitTime(10);
-        entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() * 2);
-        entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float) entityareaeffectcloud.getDuration());
-        entityareaeffectcloud.addEffect(new EffectInstance(Effects.POISON, 300, 0));
-        entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-        this.level.addFreshEntity(entityareaeffectcloud);
-    }
+   private void spawnLingeringCloud() {
+      EntityToxicCloud entityareaeffectcloud = new EntityToxicCloud(this.level, this.getX(), this.getY(), this.getZ());
+      entityareaeffectcloud.setRadius(this.orbHeight * 1.5F, 0.5F);
+      entityareaeffectcloud.setWaitTime(10);
+      entityareaeffectcloud.setDuration(entityareaeffectcloud.getDuration() * 2);
+      entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
+      entityareaeffectcloud.addEffect(new EffectInstance(Effects.POISON, 300, 0));
+      entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
+      this.level.addFreshEntity(entityareaeffectcloud);
+   }
 
     @Override
     protected float getStandingEyeHeight(Pose poseIn, EntitySize sizeIn) {
@@ -263,10 +264,10 @@ public class EntityInfHorse extends EntityPInfected implements EntityCanMelt {
     protected SoundEvent getDeathSound() {
         return SRPSounds.INFECTEDHORSE_DEATH.get();
     }
-    @Override
-    public EntityPFeral getFeral() {
-        return new EntityFerHorse(this.level);
-    }
+
+   public EntityPFeral getFeral(World in) {
+      return new EntityFerHorse(in);
+   }
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(SoundEvents.HORSE_STEP, 0.15F, 1.0F);

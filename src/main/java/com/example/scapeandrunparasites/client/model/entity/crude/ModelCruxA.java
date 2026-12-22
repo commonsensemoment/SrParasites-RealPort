@@ -1,13 +1,14 @@
 package com.example.scapeandrunparasites.client.model.entity.crude;
 
 import com.example.scapeandrunparasites.client.model.ModelSRP;
-import com.example.scapeandrunparasites.entity.monster.crude.EntityCrux;
+import com.example.scapeandrunparasites.entity.monster.crude.EntityCruxA;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
-public class ModelCruxA extends ModelSRP<EntityCrux> {
+public class ModelCruxA extends ModelSRP<EntityCruxA> {
     public ModelRenderer mainbody;
     public ModelRenderer bodyuy;
     public ModelRenderer jointDZ7;
@@ -1526,7 +1527,7 @@ public class ModelCruxA extends ModelSRP<EntityCrux> {
     }
 
     @Override
-    public void setupAnim(EntityCrux parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+     public void setupAnim(EntityCruxA parasite, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.jointLL0.xRot = 0.0F;
         this.jointLL1.xRot = 0.0F;
         this.jointLL2.xRot = 0.0F;
@@ -1616,7 +1617,42 @@ public class ModelCruxA extends ModelSRP<EntityCrux> {
             this.jointDZ7.zRot = f5;
             this.jointDZ8.zRot = f1;
             this.jointDX1.xRot = f4;
-        } else if (i == 1 || i == 2) {
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 1.1F;
+                 float GD = 0.7F;
+                 this.swingX(this.jointLL0, 0.3F * GS, 0.7F * GD, 1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL0, 0.3F * GS, 0.7F * GD, -1, 1.0F, 0.2F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLL1, 0.3F * GS, 0.5F * GD, 1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL1, 0.3F * GS, 0.5F * GD, -1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLL2, 0.3F * GS, 0.8F * GD, 1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL2, 0.3F * GS, 0.8F * GD, -1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.1F);
+                 this.swingZ(this.jointLA0, 0.3F * GS, 1.0F * GD, 1, 0.2F, -0.5F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointLA1, 0.3F * GS, 0.9F * GD, -1, -1.5F, 0.0F, limbSwing, limbSwingAmount);
+                 this.jointLA1.xRot = -0.5F;
+                 this.swingZ(this.jointRA0, 0.3F * GS, 1.0F * GD, 1, 0.2F, 0.5F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointRA1, 0.3F * GS, 0.9F * GD, -1, -1.5F, 0.0F, limbSwing, limbSwingAmount);
+                 this.jointRA1.xRot = 0.5F;
+             }
+
+             f1 = MathHelper.cos(ageInTicks * 0.45F) * 0.2F;
+             this.jointM.xRot = f1;
+             f1 = MathHelper.cos(ageInTicks * 0.0514F) * 0.23F;
+             f2 = -1.0F * MathHelper.cos(ageInTicks * 0.0613F) * 0.181F;
+             float f3 = MathHelper.cos(ageInTicks * 0.04145F) * 0.25F;
+             float f4 = -1.0F * MathHelper.cos(ageInTicks * 0.04135F) * 0.1772F;
+             float f5 = MathHelper.cos(ageInTicks * 0.05133F) * 0.199F;
+             this.jointDZ1.zRot = f1;
+             this.jointDZ2.zRot = f5;
+             this.jointDZ3.zRot = f2;
+             this.jointDZ4.zRot = f3;
+             this.jointDZ5.zRot = f2;
+             this.jointDZ6.zRot = f4;
+             this.jointDZ7.zRot = f5;
+             this.jointDZ8.zRot = f1;
+             this.jointDX1.xRot = f4;
+         } else if (i == 2) {
             if (!parasite.getStillAni()) {
                 float GS = 0.99F;
                 float GD = 0.7F;
@@ -1667,10 +1703,10 @@ public class ModelCruxA extends ModelSRP<EntityCrux> {
 
         float id2 = parasite.getAttackTimerR();
         if (id2 > 0.0F) {
-            ModelRenderer var36 = this.bodyuy;
-            var36.yRot = (float)((double)var36.yRot - Math.min(1.1, (double)id2));
-            var36 = this.jointRA1;
-            var36.xRot = (float)((double)var36.xRot + Math.min(2.8, (double)id2));
+             ModelRenderer var44 = this.bodyuy;
+             var44.yRot = (float)((double)var44.yRot - Math.min(1.1, (double)id2));
+             var44 = this.jointRA1;
+             var44.xRot = (float)((double)var44.xRot + Math.min(2.8, (double)id2));
         }
 
     }

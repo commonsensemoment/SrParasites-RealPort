@@ -9,11 +9,20 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderNak extends RenderMalleable<EntityNak, ModelNak> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/nak.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/snak.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/seizerfrozen.png");
 
     public RenderNak(EntityRendererManager manager) {
         super(manager, new ModelNak(), 0.4F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityNak entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityNak entity) {

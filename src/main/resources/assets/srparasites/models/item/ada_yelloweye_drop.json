@@ -1,6 +1,6 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "srparasites:item/ada_yelloweye_drop"
-    }
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "SRParasites:items/ada_yelloweye_drop"
+  }
 }

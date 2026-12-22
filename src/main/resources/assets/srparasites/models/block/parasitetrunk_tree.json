@@ -1,12 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "particle": "srparasites:block/parasitetrunk_tree_down",
-    "down": "srparasites:block/parasitetrunk_tree_down",
-    "up": "srparasites:block/parasitetrunk_tree_up",
-    "east": "srparasites:block/parasitetrunk_tree_side",
-    "west": "srparasites:block/parasitetrunk_tree_side",
-    "north": "srparasites:block/parasitetrunk_tree_side",
-    "south": "srparasites:block/parasitetrunk_tree_side"
+    "particle": "srparasites:block/parasitetrunk_tree",
+    "end": "srparasites:block/parasitetrunk_tree",
+    "side": "srparasites:block/parasitetrunk_tree_side"
   }
 }

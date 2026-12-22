@@ -9,11 +9,20 @@ import net.minecraft.util.ResourceLocation;
 
 public class RenderDodSIII extends RenderMalleable<EntityDodSIII, ModelDodSIII> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/dodsiii.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sdodiii.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/dispatcher3snowy.png");
 
     public RenderDodSIII(EntityRendererManager manager) {
         super(manager, new ModelDodSIII(), 0.4F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityDodSIII entity) {
+      switch (entity.getSkin()) {
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURES;
+      }
+   }
 
     @Override
     public ResourceLocation getTextureLocation(EntityDodSIII entity) {

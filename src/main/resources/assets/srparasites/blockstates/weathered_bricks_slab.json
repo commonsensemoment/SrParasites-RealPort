@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/weathered_bricks_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/weathered_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/weathered_bricks_slab_double"
+    }
+  }
+}

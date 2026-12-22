@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.ai;
 
+import com.example.scapeandrunparasites.block.BlockBase;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
@@ -46,7 +47,9 @@ public class EntityAIBlockLight extends Goal {
     @Override
     public boolean canUse() {
         ++this.ticks;
-        if (40 > this.ticks) {
+      if (!this.parent.getGeneMod(7)) {
+         return false;
+      } else if (this.ticks < 40) {
             return false;
         } else {
             this.ticks = 0;
@@ -145,64 +148,57 @@ public class EntityAIBlockLight extends Goal {
         }
     }
 
-    private BlockPos findSource() {
-        if (this.lightTrigger > this.world.getBrightness(LightType.BLOCK, this.parent.blockPosition()) && this.world.random.nextInt(3) != 0) {
-            return null;
-        } else {
-            double distanceM = 40000.0D;
-            BlockPos light = null;
-            if (this.parent.isPassenger()) {
-                return light;
-            } else {
-                List<BlockPos> sources = new ArrayList<BlockPos>();
+   private BlockPos findSource() {
+      if (this.world.getBrightness(LightType.BLOCK, this.parent.blockPosition()) < this.lightTrigger && this.world.random.nextInt(3) != 0) {
+         return null;
+      } else {
+         double distanceM = (double)40000.0F;
+         BlockPos light = null;
+         if (this.parent.isPassenger()) {
+            return light;
+         } else {
+            List<BlockPos> sources = new ArrayList();
 
-                for (int i = -this.range; this.range >= i; ++i) {
-                    for (int j = -4; this.parent.getBbHeight() >= (float) j; ++j) {
-                        for (int k = -this.range; this.range >= k; ++k) {
-                            BlockPos atm = new BlockPos(this.parent.getX() + (double) i, this.parent.getY() + (double) j, this.parent.getZ() + (double) k);
-                            BlockState state = this.world.getBlockState(atm);
-                            Block block = state.getBlock();
-                            if (!(block instanceof FlowingFluidBlock)
-                                    && !(block instanceof NetherPortalBlock)
-                                    && !(block instanceof EndGatewayBlock)
-                                    && !(block instanceof EndPortalFrameBlock)
-                                    && state.getMaterial() != Material.BARRIER
-                                    && block.getRegistryName() != null
-                                    && !ParasiteEventEntity.checkName(block.getRegistryName().toString(), SRPConfig.parasiteGriefingBlackList, SRPConfig.parasiteGriefingWhite)
-                                    && (state.getLightEmission() >= this.lightTrigger || state.getMaterial() == Material.FIRE)) {
-                                if (this.cant.isEmpty()) {
-                                    sources.add(atm);
-                                } else {
-                                    boolean canAdd = true;
+            for(int i = -this.range; i <= this.range; ++i) {
+               for(int j = -4; (float)j <= this.parent.height; ++j) {
+                  for(int k = -this.range; k <= this.range; ++k) {
+                     BlockPos atm = new BlockPos(this.parent.getX() + (double)i, this.parent.getY() + (double)j, this.parent.getZ() + (double)k);
+                     BlockState state = this.world.getBlockState(atm);
+                     Block block = state.getBlock();
+                     if (!(block instanceof FlowingFluidBlock) && !(block instanceof BlockPortal) && !(block instanceof BlockEndGateway) && !(block instanceof BlockEndPortalFrame) && !(block instanceof BlockBase) && state.getMaterial() != Material.field_151567_E && !ParasiteEventEntity.checkName(block.getRegistryName().toString(), SRPConfig.parasiteGriefingBlackList, SRPConfig.parasiteGriefingWhite) && (state.getLightEmission() >= this.lightTrigger || state.getMaterial() == Material.FIRE)) {
+                        if (this.cant.size() == 0) {
+                           sources.add(atm);
+                        } else {
+                           boolean canAdd = true;
 
-                                    for (int p = 0; this.cant.size() > p; ++p) {
-                                        if (this.cant.get(p) == atm.asLong()) {
-                                            canAdd = false;
-                                            break;
-                                        }
-                                    }
+                           for(int p = 0; p < this.cant.size(); ++p) {
+                              if ((Long)this.cant.get(p) == atm.asLong()) {
+                                 canAdd = false;
+                                 break;
+                              }
+                           }
 
-                                    if (canAdd) {
-                                        sources.add(atm);
-                                    }
-                                }
-                            }
+                           if (canAdd) {
+                              sources.add(atm);
+                           }
                         }
-                    }
-                }
-
-                for (BlockPos pos : sources) {
-                    double distance = pos.distSqr(this.parent.getX(), this.parent.getY(), this.parent.getZ(), true);
-                    if (distanceM > distance) {
-                        light = pos;
-                        distanceM = distance;
-                    }
-                }
-
-                return light;
+                     }
+                  }
+               }
             }
-        }
-    }
+
+            for(BlockPos pos : sources) {
+               double distance = pos.distSqr(this.parent.getX(), this.parent.getY(), this.parent.getZ());
+               if (distance < distanceM) {
+                  light = pos;
+                  distanceM = distance;
+               }
+            }
+
+            return light;
+         }
+      }
+   }
 
     private double realdistanceSq(BlockPos pos, double toX, double toY, double toZ) {
         double d0 = (double) pos.getX() + 0.5D - toX;

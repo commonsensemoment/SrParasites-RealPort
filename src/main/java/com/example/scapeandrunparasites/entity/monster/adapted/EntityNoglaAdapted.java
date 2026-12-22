@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.entity.monster.adapted;
 import com.example.scapeandrunparasites.SRPMain;
 import com.example.scapeandrunparasites.entity.EntityBody;
 import com.example.scapeandrunparasites.entity.EntityDamage;
+import com.example.scapeandrunparasites.entity.EntityHitbox;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
 import com.example.scapeandrunparasites.entity.ai.EntityAIBlockResidue;
 import com.example.scapeandrunparasites.entity.ai.EntityAIEvade;
@@ -26,7 +27,9 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -59,6 +62,7 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
    private EntityBody rightTendril;
    private float leftTendrilHealth;
    private float rightTendrilHealth;
+   private EntityHitbox head;
    private int attacking;
    private double targetX;
    private double targetY;
@@ -70,8 +74,10 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       this.maxUpStep = 1.0F;
       this.leftTendril = new EntityBody(this, 0.6F, 2.0F, 1.0F, 0.9F, 0.9F, 1, 1, true);
       this.rightTendril = new EntityBody(this, 0.6F, 2.0F, 1.0F, 0.9F, 0.9F, -1, 2, true);
-      this.leftTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
-      this.rightTendrilHealth = (float) ((double) this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.leftTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.rightTendrilHealth = (float)((double)this.getMaxHealth() * SRPConfig.tendrilHealth);
+      this.head = new EntityHitbox(this, 1.6F, 1.35F, 1.9F, 0.9F, 0.9F, 1.25F);
+      this.hitboxes = new EntityHitbox[]{this.head};
       this.skillCharge = false;
    }
 
@@ -84,20 +90,18 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       return 54;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11D));
-      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, 1.5D, 3, 20, 0));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D));
-      this.goalSelector.addGoal(7, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.11));
+      this.goalSelector.addGoal(2, new EntityAIWaterLeapAtTargetStatus(this, 0.7F, (double)1.5F, 3, 20, 0));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)8.0F));
       this.goalSelector.addGoal(2, new EntityAISkill(this, 40, 32, 8, true, 1));
       if (SRPConfig.parasiteGenResidue) {
          this.goalSelector.addGoal(9, new EntityAIBlockResidue(this, 2));
       }
 
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 3, 32));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, 4));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 25, 10, (double)4.0F));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -122,18 +126,16 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
-         ((LivingEntity) entityIn).addEffect(new EffectInstance(Effects.POISON, 120, 1));
+         ((LivingEntity)entityIn).addEffect(new EffectInstance(Effects.POISON, 120, 1));
          switch (this.getSkin()) {
             case 5:
-               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 100, 0);
+               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 100, 0);
                break;
             case 6:
-               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
-               break;
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
          }
       }
 
@@ -238,9 +240,9 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       return flag;
    }
-   @Override
-   protected void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound(SRPSounds.MONSTER_STEP.get(), 0.15F, 1.0F);
+
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.HEAVY_STEPS_TWO.get(), 0.15F, 1.0F);
    }
    @Override
    public void remove() {
@@ -339,23 +341,26 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
       }
       super.doSpecialSkill(id);
    }
+
    private void charge() {
       ++this.attacking;
       this.miniCapA = true;
-      if (20 > this.attacking) {
-         this.level.broadcastEntityEvent(this, (byte) 100);
+      if (this.attacking < 20) {
+         this.level.broadcastEntityEvent(this, (byte)100);
          if (this.attacking == 2) {
-            float v = (this.random.nextFloat() - this.random.nextFloat()) * 0.4F + 2.0F;
-            this.playSound(this.getHurtSound(DamageSource.GENERIC), 4.0F, v);
+            float v = this.random.nextFloat() * 0.4F + 1.0F;
+            this.playSound(SRPSounds.ATTACKNOGLA.get(), 4.0F, v);
          }
+
          LivingEntity entitylivingbase = this.getTarget();
-         if (entitylivingbase == null || !this.onGround || this.isInWater() || entitylivingbase.getY() > this.getY() && entitylivingbase.isOnGround()) {
+         if (entitylivingbase == null || !this.onGround || this.isInWater() || entitylivingbase.getY() > this.getY() && entitylivingbase.onGround) {
             this.skillCharge = true;
             this.attacking = 0;
             this.miniCapA = false;
             this.setParasiteStatus(0);
             return;
          }
+
          if (!entitylivingbase.isAlive()) {
             this.skillCharge = true;
             this.attacking = 0;
@@ -363,36 +368,43 @@ public class EntityNoglaAdapted extends EntityPAdapted implements EntityBodyPart
             this.setParasiteStatus(0);
             return;
          }
-         if (19 >= this.attacking) {
-            double dis = (double) this.distanceTo(entitylivingbase);
+
+         if (this.attacking <= 19) {
+            double dis = (double)this.distanceTo(entitylivingbase);
             this.setParasiteStatus(3);
             this.getNavigation().stop();
-            this.targetX = this.getX() + 15.0D * (entitylivingbase.getX() - this.getX()) / dis;
-            this.targetY = this.getY() + 15.0D * (entitylivingbase.getY() - this.getY()) / dis;
-            this.targetZ = this.getZ() + 15.0D * (entitylivingbase.getZ() - this.getZ()) / dis;
+            this.targetX = this.getX() + (double)15.0F * (entitylivingbase.getX() - this.getX()) / dis;
+            this.targetY = this.getY() + (double)15.0F * (entitylivingbase.getY() - this.getY()) / dis;
+            this.targetZ = this.getZ() + (double)15.0F * (entitylivingbase.getZ() - this.getZ()) / dis;
          }
       }
+
       if (this.attacking == 20) {
-         this.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, 3.0D);
+         this.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, (double)3.0F);
       }
+
       if (this.attacking >= 20) {
-         for (LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2.0D, 0.0D, 2.0D))) {
+         for(LivingEntity mob : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate((double)2.0F, (double)0.0F, (double)2.0F))) {
             if (mob != this && !(mob instanceof EntityParasiteBase)) {
-               float f = (float) MathHelper.atan2(mob.getZ() - this.getZ(), mob.getX() - this.getX());
+               float f = (float)MathHelper.atan2(mob.getZ() - this.getZ(), mob.getX() - this.getX());
                EntityDamage damage = new EntityDamage(this.level, mob.getX(), mob.getY(), mob.getZ(), f, this, 1.0F, false, 0.5F);
                this.level.addFreshEntity(damage);
             }
          }
       }
+
       this.skillBreakBlocks();
       if (!this.onGround) {
-         this.setDeltaMovement(this.getDeltaMovement().multiply(0.7D, 1.0D, 0.7D));
+         this.xd *= 0.7;
+         this.zd *= 0.7;
       }
+
       if (this.attacking >= 60 && this.getX() == this.xo && this.getZ() == this.zo) {
          this.attacking = 0;
          this.miniCapA = false;
          this.skillCharge = true;
          this.setParasiteStatus(2);
       }
+
    }
 }

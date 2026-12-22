@@ -16,7 +16,7 @@ public class EntityAIWanderStatus extends Goal {
     protected final double speed;
     protected int executionChance;
     protected boolean mustUpdate;
-    protected final float probability;
+   protected float probability;
     protected boolean avoidW;
 
     public EntityAIWanderStatus(EntityParasiteBase creatureIn, double speedIn, float prob, boolean avoidWater) {
@@ -32,33 +32,36 @@ public class EntityAIWanderStatus extends Goal {
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
-    @Override
-    public boolean canUse() {
-        if (this.entity.getParasiteStatus() != 0) {
+   public boolean canUse() {
+      if (this.entity.getParasiteStatus() != 0) {
+         return false;
+      } else {
+         if (!this.mustUpdate && this.executionChance > 0) {
+            if (this.entity.getNoActionTime() >= 100) {
+               return false;
+            }
+
+            if (this.entity.getRandom().nextInt(this.executionChance) != 0) {
+               return false;
+            }
+         }
+
+         Vector3d vec3d = this.getPosition();
+         if (vec3d == null) {
             return false;
-        } else {
-            if (!this.mustUpdate) {
-                if (this.entity.getNoActionTime() >= 100) {
-                    return false;
-                }
-
-                if (this.entity.getRandom().nextInt(this.executionChance) != 0) {
-                    return false;
-                }
-            }
-
-            Vector3d vec3d = this.getPosition();
-            if (vec3d == null) {
-                return false;
+         } else {
+            this.x = vec3d.x;
+            this.y = vec3d.y;
+            this.z = vec3d.z;
+            this.mustUpdate = false;
+            if (!this.entity.checkPositionWander(this.x, this.y, this.y)) {
+               return false;
             } else {
-                this.x = vec3d.x;
-                this.y = vec3d.y;
-                this.z = vec3d.z;
-                this.mustUpdate = false;
-                return this.entity.getNavigation().getPath() == null;
+               return this.entity.getNavigation().getPath() == null || this.executionChance == 0;
             }
-        }
-    }
+         }
+      }
+   }
 
     @Nullable
     protected Vector3d getPosition() {
@@ -98,7 +101,8 @@ public class EntityAIWanderStatus extends Goal {
         this.mustUpdate = true;
     }
 
-    public void setExecutionChance(int newchance) {
-        this.executionChance = newchance;
-    }
+   public void setExecutionValues(int newProb, float newChance) {
+      this.executionChance = newProb;
+      this.probability = newChance;
+   }
 }

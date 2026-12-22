@@ -8,11 +8,13 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootContext;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
@@ -29,21 +31,25 @@ public class BlockParasiteCanister extends BlockBase {
         this.registerDefaultState(this.stateDefinition.any().setValue(VARIANT, EnumType.SAC));
     }
 
-    @Override
-    public VoxelShape getShape(BlockState state, IBlockReader worldIn, BlockPos pos, ISelectionContext context) {
-        if (state.getValue(VARIANT) == EnumType.CYST) {
-            return CYST_SHAPE;
-        }
-        return VoxelShapes.block();
-    }
+   public AxisAlignedBB getShape(BlockState state, IBlockReader source, BlockPos pos) {
+      return state.getValue(VARIANT) == BlockParasiteCanister.EnumType.CYST ? TALL_GRASS_AABB : super.getShape(state, source, pos);
+   }
 
     @Override
     public void randomTick(BlockState state, ServerWorld worldIn, BlockPos pos, Random rand) {
         if (!worldIn.isAreaLoaded(pos, 3)) return;
-        if (state.getValue(VARIANT) == EnumType.CYST && worldIn.getBlockState(pos.below()).isAir()) {
+         if (!worldIn.isClientSide && state.getValue(VARIANT) == BlockParasiteCanister.EnumType.CYST && worldIn.getBlockState(pos.below()).getBlock() == Blocks.AIR) {
             worldIn.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         }
     }
+
+   public int quantityDropped(BlockState state, int fortune, Random random) {
+      if (state.getValue(VARIANT) == BlockParasiteCanister.EnumType.SAC) {
+         return random.nextDouble() < 0.05 ? 1 : 0;
+      } else {
+         return super.quantityDropped(state, fortune, random);
+      }
+   }
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {

@@ -13,9 +13,11 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -49,55 +51,56 @@ public abstract class EntityPPure extends EntityPMalleable implements EntityCanS
     protected int[] mobPT;
     private int ggg;
 
-    public EntityPPure(EntityType<? extends EntityPPure> type, World worldIn) {
-        super(type, worldIn);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, SRPConfig.pureWalls, false, (Predicate<LivingEntity>) null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        if (SRPConfig.canOrbAttack) {
-            this.goalSelector.addGoal(2, new EntityAISkill(this, 80, 5, false, 21));
-        }
+   public EntityPPure(EntityType<? extends EntityPPure> type, World worldIn) {
+      super(type, worldIn);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, SRPConfig.pureWalls, false, (Predicate)null, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      if (SRPConfig.canOrbAttack) {
+         this.goalSelector.addGoal(2, new EntityAISkill(this, 60, 5, false, 21));
+      }
 
-        if (SRPConfig.mobattacking) {
-            this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, SRPConfig.pureWalls, false, new Predicate<LivingEntity>() {
-                @Override
-                public boolean test(@Nullable LivingEntity entity) {
-                    return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
-                }
-            }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
-        }
+      if (SRPConfig.mobattacking) {
+         this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, MobEntity.class, 0, SRPConfig.pureWalls, false, new Predicate<MobEntity>() {
+            public boolean apply(@Nullable MobEntity entity) {
+               return !(entity instanceof WaterMobEntity) && !(entity instanceof AnimalEntity) && !ParasiteEventEntity.checkEntity(entity, SRPConfig.mobattackingBlackList, SRPConfig.mobattackingBlackListWhite);
+            }
+         }, SRPConfig.pureSneakPen, SRPConfig.pureInviPen));
+      }
 
-        this.goalSelector.removeGoal(this.folow);
-        this.xpReward = SRPAttributes.XP_ADAPTED;
-        this.canD = SRPConfig.puredespawn;
-        this.damageCap = SRPConfig.pureCap;
-        this.canModRender = 1;
-        this.fuseTime = 70;
-        this.type = 51;
-        this.killcount = 10.0D;
-        this.fuseOrb = 20;
-        this.orbStartTimer = 5;
-        this.foodSteal = SRPConfig.pureFoodSteal;
-        this.orbItemCool = SRPConfig.pureItemOrbCooldown * 20;
-        this.pointCap = SRPConfig.purePointCap;
-        this.pointReduction = SRPConfig.purePointRed;
-        this.chanceLearn = SRPConfig.pureChanceLe;
-        this.chanceLearnFire = SRPConfig.pureChanceLeFire;
-        this.DamageTypeCap = SRPConfig.purePointDamCap;
-        this.MiniDamage = SRPConfig.pureMinDamage;
-        this.regen = SRPConfig.pureRegen * SRPConfig.globalHealthMultiplier;
-        this.oneMindDeathValue = SRPConfig.pureOneMindDeathV;
-        this.regenEff = 3;
-        this.foodRott = SRPConfig.pureFoodChance;
-        this.foodRootNumber = SRPConfig.pureFoodAmount;
-        this.totalP = SRPConfig.pureSeiZ;
-        this.mobID = new int[this.totalP];
-        this.mobPT = new int[this.totalP];
+      this.goalSelector.removeGoal(this.folow);
+      this.xpReward = SRPAttributes.XP_ADAPTED;
+      this.canD = SRPConfig.puredespawn;
+      this.damageCap = SRPConfig.pureCap;
+      this.canModRender = 1;
+      this.fuseTime = 70;
+      this.type = 51;
+      this.killcount = (double)10.0F;
+      this.fuseOrb = 23;
+      this.orbStartTimer = 5;
+      this.foodSteal = SRPConfig.pureFoodSteal;
+      this.orbItemCool = SRPConfig.pureItemOrbCooldown * 20;
+      this.pointCap = SRPConfig.purePointCap;
+      this.pointReduction = SRPConfig.purePointRed;
+      this.chanceLearn = SRPConfig.pureChanceLe;
+      this.chanceLearnFire = SRPConfig.pureChanceLeFire;
+      this.DamageTypeCap = SRPConfig.purePointDamCap;
+      this.MiniDamage = SRPConfig.pureMinDamage;
+      this.regen = SRPConfig.pureRegen * SRPConfig.globalHealthMultiplier;
+      this.oneMindDeathValue = SRPConfig.pureOneMindDeathV;
+      this.regenEff = 15;
+      this.foodRott = SRPConfig.pureFoodChance;
+      this.foodRootNumber = SRPConfig.pureFoodAmount;
+      this.cothSpread = SRPConfigSystems.cothPure;
+      this.totalP = SRPConfig.pureSeiZ;
+      this.mobID = new int[this.totalP];
+      this.mobPT = new int[this.totalP];
 
-        for (int i = 0; this.mobID.length > i; ++i) {
-            this.mobID[i] = -777;
-        }
+      for(int i = 0; i < this.mobID.length; ++i) {
+         this.mobID[i] = -777;
+      }
 
-        this.valueEvDeath = SRPConfig.pureLoosingEPValue;
-    }
+      this.valueEvDeath = SRPConfig.pureLoosingEPValue;
+      this.setScentHPMultiplier(1.0F);
+   }
 
     @Override
     public void aiStep() {
@@ -146,14 +149,80 @@ public abstract class EntityPPure extends EntityPMalleable implements EntityCanS
         return flag;
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean flag = super.hurt(source, amount);
-        if (flag && source.getEntity() instanceof LivingEntity) {
-            this.summonTentacles((LivingEntity) source.getEntity());
-        }
-        return flag;
-    }
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (this.level.isClientSide) {
+         return super.hurt(source, amount);
+      } else {
+         if (source.getEntity() instanceof LivingEntity) {
+            LivingEntity attacker = (LivingEntity)source.getEntity();
+            if (attacker.hasEffect(SRPPotions.KILLPUR_E)) {
+               int amp = attacker.getEffect(SRPPotions.KILLPUR_E).getAmplifier();
+               float totalRed = MathHelper.clamp(SRPConfigSystems.parasiteKillingReduction * ((float)amp + 1.0F), 0.0F, 0.95F);
+               float reduced = amount * (1.0F - totalRed);
+               boolean flag = super.hurt(source, Math.max(0.0F, reduced));
+               if (flag) {
+                  this.summonTentacles((LivingEntity)source.getEntity());
+               }
+
+               return flag;
+            }
+         }
+
+         return super.hurt(source, amount);
+      }
+   }
+
+   protected void attackEntityFromEffects(int range, int count) {
+      this.particleStatus((byte)51);
+      double i1 = (double)MathHelper.floor(this.getY() + 0.1);
+      double l1 = this.getX();
+      double i2 = this.getZ();
+      int counttt = 0;
+
+      for(int k2 = -1 * range; k2 <= 1 * range && SRPConfig.paraGore; ++k2) {
+         for(int l2 = -1 * range; l2 <= 1 * range; ++l2) {
+            double i3 = l1 + (double)k2;
+            double l = i2 + (double)l2;
+            BlockPos blockpos = new BlockPos(i3, i1, l);
+            Block block = this.level.getBlockState(blockpos).getBlock();
+            Block blockDown = this.level.getBlockState(blockpos.below()).getBlock();
+            if (block == Blocks.AIR && blockDown != Blocks.AIR && this.level.getBlockState(blockpos.below()).isSolidRender() && blockDown != SRPBlocks.InfestedStain.get() && this.level.random.nextInt(4) == 0) {
+               this.level.setBlock(blockpos, SRPBlocks.gorePur.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.FLAT));
+               ++counttt;
+               if (counttt >= count) {
+                  return;
+               }
+            }
+         }
+      }
+
+   }
+
+   protected void attackEntityFromCap(int go) {
+      for(int i = 0; i < go && SRPConfig.paraGore; ++i) {
+         double d0 = (double)((float)this.getX() + this.level.random.nextFloat());
+         double d1 = (double)((float)this.getY() + this.level.random.nextFloat());
+         double d2 = (double)((float)this.getZ() + this.level.random.nextFloat());
+         double d3 = d0 - this.getX();
+         double d4 = d1 - this.getY();
+         double d5 = d2 - this.getZ();
+         double d6 = (double)MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
+         d3 /= d6;
+         d4 /= d6;
+         d5 /= d6;
+         double d7 = 0.8 / (d6 / (double)4.0F + 0.1);
+         d7 *= (double)(this.level.random.nextFloat() * this.level.random.nextFloat() + 0.3F);
+         d3 *= d7;
+         d4 = d4 * d7 * (double)2.0F;
+         d5 *= d7;
+         EntityGore bomb = new EntityGore(this.level);
+         bomb.setType((byte)4);
+         bomb.copyPosition(this);
+         bomb.setMotion(d3, d4, d5, 0.2, 0.8);
+         this.level.addFreshEntity(bomb);
+      }
+
+   }
 
     @Override
     public boolean causeFallDamage(float distance, float damageMultiplier) {
@@ -165,7 +234,7 @@ public abstract class EntityPPure extends EntityPMalleable implements EntityCanS
 
     protected void summonTentacles(LivingEntity in) {
         if (this.ggg == 20) {
-            if (!SRPConfigSystems.useEvolution || this.getRSChance(this.phaseCreated) != 0.0D) {
+         if (!SRPConfigSystems.useEvolution || ParasiteEventEntity.getRSchance(this.level) != (double)0.0F) {
                 double dis = this.distanceToSqr(in);
                 boolean flag = !this.canSee(in);
                 if ((!(dis > 64.0D) || !flag || this.random.nextInt(3) != 0) && this.random.nextInt(10) != 0) {
@@ -205,6 +274,19 @@ public abstract class EntityPPure extends EntityPMalleable implements EntityCanS
         EntityPStationary entityout = new EntityDodT(this.level);
         ((EntityDodT) entityout).setTele(this);
         if (type == 1) {
+         List<Entity> serverList = this.level.field_72996_f;
+         int count = 0;
+
+         for(int k = 0; k < serverList.size(); ++k) {
+            if (serverList.get(k) instanceof EntityNak) {
+               ++count;
+            }
+         }
+
+         if (count >= 7) {
+            entityout.remove();
+            return false;
+         }
             entityout = new EntityNak(this.level);
         }
 
@@ -250,81 +332,43 @@ public abstract class EntityPPure extends EntityPMalleable implements EntityCanS
         entityout.remove();
         return false;
     }
-    public double getRSChance(byte in) {
-        switch (in) {
-            case 1:
-                return SRPConfigSystems.reinforcementSystemChanceOne;
-            case 2:
-                return SRPConfigSystems.reinforcementSystemChanceTwo;
-            case 3:
-                return SRPConfigSystems.reinforcementSystemChanceThree;
-            case 4:
-                return SRPConfigSystems.reinforcementSystemChanceFour;
-            case 5:
-                return SRPConfigSystems.reinforcementSystemChanceFive;
-            case 6:
-                return SRPConfigSystems.reinforcementSystemChanceSix;
-            case 7:
-                return SRPConfigSystems.reinforcementSystemChanceSeven;
-            case 8:
-                return SRPConfigSystems.reinforcementSystemChanceEight;
-            default:
-                return 0.0D;
-        }
-    }
-    protected void spawnGore() {
-        int range = 4;
-        double i1 = (double) MathHelper.floor(this.getY() + 0.1D);
-        double l1 = this.getX();
-        double i2 = this.getZ();
-        for (int k2 = -1 * range; 1 * range >= k2 && SRPConfig.paraGore; ++k2) {
-            for (int l2 = -1 * range; 1 * range >= l2; ++l2) {
-                double i3 = l1 + (double) k2;
-                double l = i2 + (double) l2;
-                BlockPos blockpos = new BlockPos(i3, i1, l);
-                Block block = this.level.getBlockState(blockpos).getBlock();
-                Block blockDown = this.level.getBlockState(blockpos.below()).getBlock();
-                if (block == Blocks.AIR && blockDown != Blocks.AIR && this.level.getBlockState(blockpos.below()).isSolidRender(this.level, blockpos.below()) && blockDown != SRPBlocks.InfestedStain.get() && this.level.random.nextInt(4) == 0) {
-                    this.level.setBlockAndUpdate(blockpos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PURE_FLAT));
-                }
+
+   protected void spawnGore() {
+      this.attackEntityFromEffects(3, 100);
+      if (this.level.getBlockState(this.blockPosition().below()).isSolidRender() && (this.level.getBlockState(this.blockPosition()).getBlock() instanceof BushBlock || this.level.getBlockState(this.blockPosition()).getBlock() == Blocks.AIR)) {
+         this.level.setBlock(this.blockPosition(), SRPBlocks.gorePur.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.BIG));
+         EntityRemain nnn = new EntityRemain(this.level);
+         nnn.moveTo((double)this.blockPosition().getX() + (double)0.5F, (double)this.blockPosition().getY(), (double)this.blockPosition().getZ() + (double)0.5F, 0.0F, 0.0F);
+         nnn.setParasite(EntityList.getType(this).toString());
+         nnn.setSkin((byte)this.getSkin());
+         nnn.setGoal(20 * SRPConfig.pureRemainValue);
+         this.level.addFreshEntity(nnn);
+      }
+
+      this.attackEntityFromCap(5);
+   }
+
+   protected boolean onDeathDislo(DamageSource cause) {
+      if (SRPConfigSystems.disloSameVersionDyeing && this.disloNumberTwentytwo) {
+         boolean flag = super.onDeathDislo(cause);
+         if (!flag && cause.getEntity() instanceof LivingEntity) {
+            int count = SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 22);
+            LivingEntity target = (LivingEntity)cause.getEntity();
+            if (count >= 1) {
+               target.removeEffect(SRPPotions.KILLPRI_E);
+               target.removeEffect(SRPPotions.KILLADA_E);
+               target.removeEffect(SRPPotions.KILLFER_E);
+               target.removeEffect(SRPPotions.KILLCRU_E);
+               target.removeEffect(SRPPotions.KILLNEX_E);
+               SRPPotions.applyStackPotion(SRPPotions.KILLPUR_E, target, 1200, count);
             }
-        }
-        BlockPos pos = this.blockPosition();
-        if (this.level.getBlockState(pos.below()).isSolidRender(this.level, pos.below()) && (this.level.getBlockState(pos).getBlock() instanceof BushBlock || this.level.getBlockState(pos).getBlock() == Blocks.AIR)) {
-            this.level.setBlockAndUpdate(pos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PURE_BIG));
-            EntityRemain nnn = new EntityRemain(this.level);
-            nnn.moveTo((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, 0.0F, 0.0F);
-            ResourceLocation reg = this.getType().getRegistryName();
-            if (reg != null) {
-                nnn.setParasite(reg.toString());
-            }
-            nnn.setSkin((byte) this.getSkin());
-            nnn.setGoal(20 * SRPConfig.pureRemainValue);
-            this.level.addFreshEntity(nnn);
-        }
-        for (int i = 0; 7 > i && SRPConfig.paraGore; ++i) {
-            double d0 = (double) ((float) this.getX() + this.level.random.nextFloat());
-            double d1 = (double) ((float) this.getY() + this.level.random.nextFloat());
-            double d2 = (double) ((float) this.getZ() + this.level.random.nextFloat());
-            double d3 = d0 - this.getX();
-            double d4 = d1 - this.getY();
-            double d5 = d2 - this.getZ();
-            double d6 = (double) MathHelper.sqrt(d3 * d3 + d4 * d4 + d5 * d5);
-            d3 /= d6;
-            d4 /= d6;
-            d5 /= d6;
-            double d7 = 0.5D / (d6 / 4.0D + 0.1D);
-            d7 *= (double) (this.level.random.nextFloat() * this.level.random.nextFloat() + 0.3F);
-            d3 *= d7;
-            d4 = d4 * d7 * 2.0D;
-            d5 *= d7;
-            EntityGore bomb = new EntityGore(this.level);
-            bomb.setType((byte) 4);
-            bomb.copyPosition(this);
-            bomb.setMotion(d3, d4, d5, 0.25D, 0.65D);
-            this.level.addFreshEntity(bomb);
-        }
-    }
+         }
+
+         return flag;
+      } else {
+         return super.onDeathDislo(cause);
+      }
+   }
     @Override
     public int getTotalParasites() {
         return this.totalP;

@@ -11,6 +11,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import java.util.EnumSet;
 import java.util.Random;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -152,8 +153,7 @@ public class EntityOroncoAW extends EntityPAncient {
       this.bossInfo.removePlayer(player);
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag && source != DamageSource.OUT_OF_WORLD) {
       }

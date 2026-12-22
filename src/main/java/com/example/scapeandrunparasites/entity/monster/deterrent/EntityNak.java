@@ -6,8 +6,11 @@ import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.projectile.EntitySRPProjectile;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPItems;
+import com.example.scapeandrunparasites.network.MsgQlipShake;
+import com.example.scapeandrunparasites.network.SRPNetwork;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -19,6 +22,7 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.Item;
 import net.minecraft.network.datasync.DataParameter;
@@ -89,26 +93,25 @@ public class EntityNak extends EntityPStationary {
               .add(Attributes.FOLLOW_RANGE, 6.0D);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (!this.isNoAi()) {
          if (this.up2) {
-            this.attackTimer = (float) ((double) this.attackTimer + 0.15D);
+            this.attackTimer += 0.15F;
             if (this.attackTimer > 1.0F) {
                this.up = false;
             }
          } else {
-            this.attackTimer = (float) ((double) this.attackTimer - 0.2D);
+            this.attackTimer -= 0.2F;
          }
 
          if (!this.up && !this.buried()) {
             if (!this.level.isClientSide) {
                if (this.getTarget() != null) {
                   if (this.getTarget() instanceof PlayerEntity) {
-                     PlayerEntity pa = (PlayerEntity) this.getTarget();
-                     if (pa.abilities.instabuild || pa.isSpectator()) {
-                        this.setTarget((LivingEntity) null);
+                     PlayerEntity pa = (PlayerEntity)this.getTarget();
+                     if (pa.abilities.instabuild || pa.abilities.invulnerable) {
+                        this.setTarget((LivingEntity)null);
                         this.setTargetedEntity(0);
                         this.setParasiteStatus(0);
                         return;
@@ -116,16 +119,20 @@ public class EntityNak extends EntityPStationary {
                   }
 
                   if (!this.getTarget().isAlive()) {
-                     this.setTarget((LivingEntity) null);
+                     this.setTarget((LivingEntity)null);
                      this.setTargetedEntity(0);
                      this.setParasiteStatus(0);
                   } else {
                      this.tak = 0;
-                     if (this.canSee(this.getTarget()) && this.distanceToSqr(this.getTarget()) < 25.0D) {
+                     if (this.canSee(this.getTarget()) && this.distanceToSqr(this.getTarget()) < (double)25.0F) {
                         this.setParasiteStatus(3);
                         this.getTarget().addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 80, 2, false, false));
                         this.setTargetedEntity(this.getTarget().getId());
-                        this.getNavigation().moveTo(this.getTarget(), 0.0D);
+                        this.getNavigation().moveTo(this.getTarget(), (double)0.0F);
+                        this.lookAt(this.getTarget());
+                        if (this.srpTicks == 10 && this.getTarget() instanceof ServerPlayerEntity) {
+                           SRPNetwork.CHANNEL.sendTo(new MsgQlipShake(250, 0, true, false, 4.0F), (ServerPlayerEntity)this.getTarget());
+                        }
                      } else {
                         this.setParasiteStatus(2);
                         this.setTargetedEntity(0);
@@ -134,7 +141,7 @@ public class EntityNak extends EntityPStationary {
                } else {
                   ++this.tak;
                   if (this.tak >= 60) {
-                     this.level.broadcastEntityEvent(this, (byte) 51);
+                     this.level.broadcastEntityEvent(this, (byte)51);
                      this.up = true;
                   }
 
@@ -145,24 +152,24 @@ public class EntityNak extends EntityPStationary {
 
             if (this.getTargetedEntity() != null) {
                double dis = this.distanceToSqr(this.getTargetedEntity());
-               if (dis < 25.0D && dis > 1.0D) {
+               if (dis < (double)25.0F && dis > (double)1.0F) {
                   LivingEntity target = this.getTargetedEntity();
                   target.stopRiding();
-                  double str = 0.5D;
-                  Vector3d motion = target.getDeltaMovement();
-                  double mx = motion.x + (Math.signum(this.getX() - target.getX()) * str - motion.x) * str;
-                  double mz = motion.z + (Math.signum(this.getZ() - target.getZ()) * str - motion.z) * str;
-                  target.setDeltaMovement(mx, motion.y, mz);
-                  target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 20, 2, false, false));
+                  double str = (double)0.5F;
+                  target.xd += (Math.signum(this.getX() - target.getX()) * str - target.xd) * str;
+                  target.zd += (Math.signum(this.getZ() - target.getZ()) * str - target.zd) * str;
+                  if (!this.level.isClientSide) {
+                     target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 20, 2, false, false));
+                  }
                }
             }
+
          }
       }
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
-      if (source.getDirectEntity() instanceof EntitySRPProjectile) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
+      if (source.getEntity() instanceof EntitySRPProjectile) {
          LivingEntity target = this.getTargetedEntity();
          if (target != null) {
             target.hurt(source, amount * 2.0F);

@@ -21,6 +21,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -32,6 +33,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -108,6 +110,30 @@ public class EntityGanro extends EntityPPure implements EntityCutomAttack, Entit
               .add(Attributes.FOLLOW_RANGE, SRPConfig.pureFollow);
    }
 
+   private void maybeLaunchTarget(Entity target) {
+      if (!this.level.isClientSide && target instanceof LivingEntity) {
+         if (!(this.getRandom().nextFloat() >= 0.1F)) {
+            boolean isPlayer = target instanceof PlayerEntity;
+            double BASE_Y = 1.05;
+            double VERT = isPlayer ? 0.525 : 1.05;
+            double HORIZ = 0.4;
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double len = Math.sqrt(dx * dx + dz * dz);
+            if (len < 1.0E-4) {
+               dx = this.getRandom().nextDouble() - (double)0.5F;
+               dz = this.getRandom().nextDouble() - (double)0.5F;
+               len = Math.sqrt(dx * dx + dz * dz);
+            }
+
+            dx /= len;
+            dz /= len;
+            target.push(dx * 0.4, VERT, dz * 0.4);
+            target.hurtMarked = true;
+         }
+      }
+   }
+
    @Override
    public void aiStep() {
       super.aiStep();
@@ -181,11 +207,10 @@ public class EntityGanro extends EntityPPure implements EntityCutomAttack, Entit
       return new PathNavigateClimberStatus(this, worldIn);
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag) {
-         entityIn.setDeltaMovement(entityIn.getDeltaMovement().add(0.0D, 0.5000000059604645D, 0.0D));
+         this.maybeLaunchTarget(entityIn);
       }
 
       return flag;

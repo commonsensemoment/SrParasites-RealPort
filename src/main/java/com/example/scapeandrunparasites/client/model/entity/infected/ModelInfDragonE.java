@@ -5,6 +5,7 @@ import com.example.scapeandrunparasites.entity.monster.infected.EntityInfDragonE
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelInfDragonE extends ModelSRP<EntityInfDragonE> {
@@ -1796,26 +1797,42 @@ public class ModelInfDragonE extends ModelSRP<EntityInfDragonE> {
                 this.jointT7.yRot = f1;
                 this.jointT9.yRot = f1;
                 this.jointT11.yRot = f1;
-            } else if (i != 1 && i != 2) {
-                if (i == 10) {
+             } else if (i == 1) {
+                 if (!parasite.getStillAni()) {
+                     float GS = 0.9F;
+                     float GD = 0.3F;
+                     this.swingX(this.jointLL1, 0.3F * GS, 1.1F * GD, 1, -1.0F, 0.4F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRL1, 0.3F * GS, 1.1F * GD, -1, -1.0F, 0.4F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointLA1, 0.3F * GS, 1.5F * GD, 1, 1.0F, -0.1F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRA1, 0.3F * GS, 1.5F * GD, -1, 1.0F, -0.1F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointLL2, 0.3F * GS, 1.2F * GD, 1, -2.5F, 0.4F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRL2, 0.3F * GS, 1.2F * GD, -1, -2.5F, 0.4F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointLA2, 0.3F * GS, 1.1F * GD, 1, 3.0F, -0.2F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRA2, 0.3F * GS, 1.1F * GD, -1, 3.0F, -0.2F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointLL3, 0.3F * GS, 1.0F * GD, 1, -1.0F, 0.2F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRL3, 0.3F * GS, 1.0F * GD, -1, -1.0F, 0.2F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointLA3, 0.3F * GS, 1.0F * GD, 1, 2.8F, 0.0F, limbSwing, limbSwingAmount);
+                     this.swingX(this.jointRA3, 0.3F * GS, 1.0F * GD, -1, 2.8F, 0.0F, limbSwing, limbSwingAmount);
+                     this.moveY(this.mainbody, 0.6F * GS, 1, limbSwing, limbSwingAmount, 0.18F);
+                 }
                     float f1 = MathHelper.cos(ageInTicks * 0.1F) * 0.3F;
                     this.jointML.xRot = f1;
                     this.jointMR.xRot = -1.0F * f1;
                     f1 = MathHelper.cos(ageInTicks * 0.09F) * 0.08F;
                     this.jointLW1.zRot = -0.1F + f1;
-                    this.jointLW2.zRot = -0.9F + f1;
+                 this.jointLW2.zRot = f1;
                     this.jointRW1.zRot = 0.1F + f1;
-                    this.jointRW2.zRot = 0.9F + f1;
-                    f1 = MathHelper.cos(ageInTicks * 0.015F) * 0.02F;
-                    float f2 = MathHelper.cos(ageInTicks * 0.17F) * 0.21F;
-                    float f3 = MathHelper.cos(ageInTicks * 0.16F) * 0.22F;
+                 this.jointRW2.zRot = f1;
+                 f1 = MathHelper.cos(ageInTicks * 0.03F) * 0.02F;
+                 float f2 = MathHelper.cos(ageInTicks * 0.33F) * 0.21F;
+                 float f3 = MathHelper.cos(ageInTicks * 0.035F) * 0.22F;
                     this.jointRT1.zRot = f1;
                     this.jointRT2.yRot = -1.0F * f2;
                     this.jointRT3.xRot = f3;
                     this.jointRT4.xRot = -1.0F * f2;
-                    f1 = MathHelper.cos(ageInTicks * 0.016F) * 0.02F;
-                    f2 = MathHelper.cos(ageInTicks * 0.15F) * 0.211F;
-                    f3 = MathHelper.cos(ageInTicks * 0.14F) * 0.25F;
+                 f1 = MathHelper.cos(ageInTicks * 0.035F) * 0.02F;
+                 f2 = MathHelper.cos(ageInTicks * 0.3F) * 0.211F;
+                 f3 = MathHelper.cos(ageInTicks * 0.29F) * 0.25F;
                     this.jointMT1.zRot = f2;
                     this.jointMT2.yRot = -1.0F * f1;
                     this.jointMT3.xRot = -1.0F * f3;
@@ -1824,9 +1841,9 @@ public class ModelInfDragonE extends ModelSRP<EntityInfDragonE> {
                     this.jointLT2.yRot = f3;
                     this.jointLT3.xRot = f2;
                     this.jointLT4.xRot = -1.0F * f1;
-                    f1 = MathHelper.cos(ageInTicks * 0.051F) * 0.004F;
-                    f2 = MathHelper.cos(ageInTicks * 0.072F) * 0.00311F;
-                    f3 = MathHelper.cos(ageInTicks * 0.0669F) * 0.00575F;
+                 f1 = MathHelper.cos(ageInTicks * 0.061F) * 0.035F;
+                 f2 = MathHelper.cos(ageInTicks * 0.082F) * 0.02511F;
+                 f3 = MathHelper.cos(ageInTicks * 0.079F) * 0.04575F;
                     this.jointN1.xRot = f1;
                     this.jointN2.xRot = f1;
                     this.jointN3.xRot = f1;
@@ -1842,17 +1859,16 @@ public class ModelInfDragonE extends ModelSRP<EntityInfDragonE> {
                     this.jointN3.zRot = f3;
                     this.jointN4.zRot = f3;
                     this.jointN5.zRot = f3;
-                    f1 = MathHelper.cos(ageInTicks * 0.11F) * 0.2F;
+                 f1 = MathHelper.cos(ageInTicks * 0.21F) * 0.2F;
                     this.jointNM.xRot = 0.15F + f1;
-                    f1 = MathHelper.cos(ageInTicks * 0.091F) * 0.1F;
+                 f1 = MathHelper.cos(ageInTicks * 0.191F) * 0.2F;
                     this.jointT1.yRot = f1;
                     this.jointT3.yRot = f1;
                     this.jointT5.yRot = f1;
                     this.jointT7.yRot = f1;
                     this.jointT9.yRot = f1;
                     this.jointT11.yRot = f1;
-                }
-            } else {
+             } else if (i == 2) {
                 if (!parasite.getStillAni()) {
                     float GS = 0.8F;
                     float GD = 0.25F;
@@ -1925,6 +1941,60 @@ public class ModelInfDragonE extends ModelSRP<EntityInfDragonE> {
                 this.jointT7.yRot = f1;
                 this.jointT9.yRot = f1;
                 this.jointT11.yRot = f1;
+             } else if (i == 10) {
+                 float f1 = MathHelper.cos(ageInTicks * 0.1F) * 0.3F;
+                 this.jointML.xRot = f1;
+                 this.jointMR.xRot = -1.0F * f1;
+                 f1 = MathHelper.cos(ageInTicks * 0.09F) * 0.08F;
+                 this.jointLW1.zRot = -0.1F + f1;
+                 this.jointLW2.zRot = -0.9F + f1;
+                 this.jointRW1.zRot = 0.1F + f1;
+                 this.jointRW2.zRot = 0.9F + f1;
+                 f1 = MathHelper.cos(ageInTicks * 0.015F) * 0.02F;
+                 float f2 = MathHelper.cos(ageInTicks * 0.17F) * 0.21F;
+                 float f3 = MathHelper.cos(ageInTicks * 0.16F) * 0.22F;
+                 this.jointRT1.zRot = f1;
+                 this.jointRT2.yRot = -1.0F * f2;
+                 this.jointRT3.xRot = f3;
+                 this.jointRT4.xRot = -1.0F * f2;
+                 f1 = MathHelper.cos(ageInTicks * 0.016F) * 0.02F;
+                 f2 = MathHelper.cos(ageInTicks * 0.15F) * 0.211F;
+                 f3 = MathHelper.cos(ageInTicks * 0.14F) * 0.25F;
+                 this.jointMT1.zRot = f2;
+                 this.jointMT2.yRot = -1.0F * f1;
+                 this.jointMT3.xRot = -1.0F * f3;
+                 this.jointMT4.xRot = f1;
+                 this.jointLT1.zRot = f2;
+                 this.jointLT2.yRot = f3;
+                 this.jointLT3.xRot = f2;
+                 this.jointLT4.xRot = -1.0F * f1;
+                 f1 = MathHelper.cos(ageInTicks * 0.051F) * 0.004F;
+                 f2 = MathHelper.cos(ageInTicks * 0.072F) * 0.00311F;
+                 f3 = MathHelper.cos(ageInTicks * 0.0669F) * 0.00575F;
+                 this.jointN1.xRot = f1;
+                 this.jointN2.xRot = f1;
+                 this.jointN3.xRot = f1;
+                 this.jointN4.xRot = f1;
+                 this.jointN5.xRot = f1;
+                 this.jointN1.yRot = f2;
+                 this.jointN2.yRot = f2;
+                 this.jointN3.yRot = f2;
+                 this.jointN4.yRot = f2;
+                 this.jointN5.yRot = f2;
+                 this.jointN1.zRot = f3;
+                 this.jointN2.zRot = f3;
+                 this.jointN3.zRot = f3;
+                 this.jointN4.zRot = f3;
+                 this.jointN5.zRot = f3;
+                 f1 = MathHelper.cos(ageInTicks * 0.11F) * 0.2F;
+                 this.jointNM.xRot = 0.15F + f1;
+                 f1 = MathHelper.cos(ageInTicks * 0.091F) * 0.1F;
+                 this.jointT1.yRot = f1;
+                 this.jointT3.yRot = f1;
+                 this.jointT5.yRot = f1;
+                 this.jointT7.yRot = f1;
+                 this.jointT9.yRot = f1;
+                 this.jointT11.yRot = f1;
             }
 
             this.underground(parasite, ageInTicks, this.mainbody);

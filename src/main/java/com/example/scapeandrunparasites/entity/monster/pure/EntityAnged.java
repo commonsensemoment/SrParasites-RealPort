@@ -18,6 +18,7 @@ import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
@@ -67,13 +68,12 @@ public class EntityAnged extends EntityPPure implements IRangedAttackMob, Entity
       return 25;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
       this.goalSelector.addGoal(0, new SwimGoal(this));
       this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 5.0F));
-      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatus(this, 1.5D, false, 0.0D));
-      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.5D, 10, 20, 32.0F));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatus(this, (double)1.5F, false, (double)0.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, (double)1.5F, 20, (float)SRPConfig.pureFollow / 2.0F, false));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -103,11 +103,10 @@ public class EntityAnged extends EntityPPure implements IRangedAttackMob, Entity
       return 3.0F;
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
-         ((LivingEntity)entityIn).knockback(1.0F, this.getX() - entityIn.getX(), this.getZ() - entityIn.getZ());
+         ((LivingEntity)entityIn).knockback(entityIn, 1.0F, this.getX() - entityIn.getX(), this.getZ() - entityIn.getZ());
       }
 
       return flag;

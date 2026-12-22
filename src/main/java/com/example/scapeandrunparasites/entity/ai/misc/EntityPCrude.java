@@ -9,10 +9,11 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class EntityPCrude extends EntityParasiteBase {
-    public EntityPCrude(EntityType<? extends EntityPCrude> type, World worldIn) {
-        super(type, worldIn);
-        this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, false, false, (Predicate<LivingEntity>) null, 1.0D, 1.0F));
-    }
+   public EntityPCrude(EntityType<? extends EntityPCrude> type, World worldIn) {
+      super(type, worldIn);
+      this.targetSelector.addGoal(4, new EntityAINearestAttackableTargetStatus(this, PlayerEntity.class, 0, false, false, (Predicate)null, (double)1.0F, 1.0F));
+      this.setScentHPMultiplier(1.5F);
+   }
 
     @Override
     public void aiStep() {

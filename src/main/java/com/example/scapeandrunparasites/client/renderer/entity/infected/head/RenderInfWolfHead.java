@@ -1,13 +1,14 @@
 package com.example.scapeandrunparasites.client.renderer.entity.infected.head;
 
 import com.example.scapeandrunparasites.client.model.entity.infected.head.ModelInfWolfHead;
+import com.example.scapeandrunparasites.client.renderer.RenderSRP;
 import com.example.scapeandrunparasites.entity.monster.infected.head.EntityInfWolfHead;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
-public class RenderInfWolfHead extends MobRenderer<EntityInfWolfHead, ModelInfWolfHead> {
+public class RenderInfWolfHead extends RenderSRP<EntityInfWolfHead> {
     public static final ResourceLocation TEXTURES = new ResourceLocation("srparasites:textures/entity/monster/wolfh.png");
 
     public RenderInfWolfHead(EntityRendererManager manager) {

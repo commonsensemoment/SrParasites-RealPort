@@ -1,5 +1,6 @@
 package com.example.scapeandrunparasites.entity.monster.pure.preeminent;
 
+import com.example.scapeandrunparasites.block.IMetaName;
 import com.example.scapeandrunparasites.entity.EntityBody;
 import com.example.scapeandrunparasites.entity.EntityDamage;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeRangeSwitch;
@@ -10,6 +11,7 @@ import com.example.scapeandrunparasites.entity.ai.EntityAIEvadeDash;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAISwimmingDiving;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityBodyParts;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanColony;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCutomAttack;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPreeminent;
@@ -24,6 +26,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import java.util.List;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -54,8 +57,7 @@ import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraftforge.event.ForgeEventFactory;
 
-public class EntityPheon extends EntityPPreeminent
-      implements EntityBodyParts, IRangedAttackMob, EntityCutomAttack, EntityCanShoot {
+public class EntityPheon extends EntityPPreeminent implements EntityCanColony, EntityBodyParts, IRangedAttackMob, EntityCutomAttack, EntityCanShoot {
    private EntityBody head;
    private EntityBody middle;
 
@@ -78,16 +80,15 @@ public class EntityPheon extends EntityPPreeminent
       return 87;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.15D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.15));
       this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 10.0F));
-      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, 1.0D, false, 100.0D, 5.0D));
-      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, 1.0D, 20, 40, 40.0F));
+      this.goalSelector.addGoal(2, new EntityAIAttackMeleeStatusAOE(this, (double)1.0F, false, (double)100.0F, (double)5.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, (double)1.0F, 40, 40.0F, false));
       this.goalSelector.addGoal(6, new EntityAIAttackProjectile(this, 60, 10, 3));
       this.goalSelector.addGoal(3, new EntityAIFlightAttack(this, SRPConfig.preeminentFollow, true, 3));
-      this.goalSelector.addGoal(2, new EntityAIEvadeDash(this, 40, 2, 4, 5.0D, 100));
+      this.goalSelector.addGoal(2, new EntityAIEvadeDash(this, 40, 2, 4, (double)5.0F, 100));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -156,8 +157,7 @@ public class EntityPheon extends EntityPPreeminent
       }
    }
 
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       boolean flag = super.hurt(source, amount);
       if (flag) {
       }
@@ -269,11 +269,10 @@ public class EntityPheon extends EntityPPreeminent
    public void playProjSound() {
    }
 
-   @Override
    public void skillBreakBlocks() {
       if (this.getBlockH() != 0.0F) {
          int blocksbroke = 0;
-         int i1 = MathHelper.floor(this.getY() + 0.1D);
+         int i1 = MathHelper.floor(this.getY() + 0.1);
          double l1 = this.getX();
          double i2 = this.getZ();
          boolean flag = false;
@@ -281,53 +280,55 @@ public class EntityPheon extends EntityPPreeminent
          int offsetT = 0;
          if (this.getTarget() != null) {
             LivingEntity target = this.getTarget();
-            if (9.0D > target.distanceToSqr(this.getX(), target.getY(), this.getZ())) {
-               if (-1.0D > target.getY() - this.getY()) {
+            if (target.distanceToSqr(this.getX(), target.getY(), this.getZ()) < (double)9.0F) {
+               if (target.getY() - this.getY() < (double)-1.0F) {
                   offsetT -= 2;
                   if (!this.onGround) {
                      --offsetT;
                   }
-               } else if (target.getY() - this.getY() > 2.0D) {
+               } else if (target.getY() - this.getY() > (double)2.0F) {
                   ++offsetT;
                   this.BGrange = 0;
                }
             }
          }
-         for (int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
-            for (int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
-               for (int j = 1 + offsetT; j <= 8 + offsetT; ++j) {
-                  double i3 = l1 + (double) k2;
-                  double k = (double) (i1 + j);
-                  double l = i2 + (double) l2;
+
+         for(int k2 = -1 * this.BGrange; k2 <= 1 * this.BGrange; ++k2) {
+            for(int l2 = -1 * this.BGrange; l2 <= 1 * this.BGrange; ++l2) {
+               for(int j = 1 + offsetT; j <= 8 + offsetT; ++j) {
+                  double i3 = l1 + (double)k2;
+                  double k = (double)(i1 + j);
+                  double l = i2 + (double)l2;
                   BlockPos blockpos = new BlockPos(i3, k, l);
                   BlockState iblockstate = this.level.getBlockState(blockpos);
                   Block block = iblockstate.getBlock();
                   float bHard = iblockstate.getDestroySpeed(this.level, blockpos);
-                  if (bHard <= this.getBlockH() && bHard > 0.0F
-                        && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get()
-                        && block != SRPBlocks.ParasiteRubbleDense.get()
-                        && block != SRPBlocks.ParasiteCanisterActive.get()) {
+                  if (bHard <= this.getBlockH() && bHard >= 0.0F && (!(block instanceof IMetaName) || block == SRPBlocks.ParasiteCanister.get()) && block != SRPBlocks.BiomeHeart.get() && block != SRPBlocks.ColonyHeart.get() && block != SRPBlocks.ParasiteRubbleDense.get() && block != SRPBlocks.ParasiteCanisterActive.get()) {
                      String name = block.getRegistryName().toString();
-                     if (!this.blockException(name) && block != Blocks.AIR
-                           && block.canEntityDestroy(iblockstate, this.level, blockpos, this)
-                           && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
+                     if (!this.blockException(name) && block != Blocks.AIR && block.canEntityDestroy(iblockstate, this.level, blockpos, this) && ForgeEventFactory.onEntityDestroyBlock(this, blockpos, iblockstate)) {
                         if (!SRPConfig.cystActive) {
                            this.destroyBlockPos(blockpos, SRPConfig.doTileDrops);
                         } else {
-                           int meta = 0;
+                           int meta = block.getValue(iblockstate);
                            flag = this.destroyBlockPos(blockpos, false) || flag;
                            if (SRPConfig.doTileDrops) {
                               this.addToBlockInv(name + ";" + meta);
                            }
                         }
+
                         ++blocksbroke;
                      }
                   }
                }
             }
          }
+
          this.BGrange = Brangeatm;
          this.SkillBGflag = true;
       }
+   }
+
+   public boolean onlySpawnInside() {
+      return false;
    }
 }

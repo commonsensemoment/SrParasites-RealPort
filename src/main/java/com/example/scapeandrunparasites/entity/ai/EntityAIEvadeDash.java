@@ -60,7 +60,7 @@ public class EntityAIEvadeDash extends Goal {
                     this.inC = false;
                 }
             } else if (target != null) {
-                if (this.parent.distanceToSqr(target) > (double) this.blockDistance && this.parent.canSee(target) && (double) this.maxDis > this.parent.distanceToSqr(target)) {
+            if (this.parent.distanceToSqr(target) > (double)this.blockDistance && this.parent.canSee(target) && this.parent.distanceToSqr(target) < (double)this.maxDis && this.cooldown < this.eCooldown) {
                     ++this.cooldown;
                 }
 

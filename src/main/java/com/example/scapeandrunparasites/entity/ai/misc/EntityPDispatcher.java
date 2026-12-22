@@ -1,8 +1,11 @@
 package com.example.scapeandrunparasites.entity.ai.misc;
 
+import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.world.gen.feature.WorldGenParasiteNexusProtection1;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.CompoundNBT;
@@ -21,10 +24,10 @@ public abstract class EntityPDispatcher extends EntityPStationaryArchitect {
         super(type, worldIn);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-    }
+   public void aiStep() {
+      super.aiStep();
+      this.setScentHPMultiplier(0.5F);
+   }
 
     public boolean storeLodo(EntityParasiteBase in, boolean upgrade) {
         if (in.getParasiteIDRegister() == 5 && upgrade) {
@@ -255,6 +258,14 @@ public abstract class EntityPDispatcher extends EntityPStationaryArchitect {
     public ArrayList<String> getMobList() {
         return this.mobNameId;
     }
+
+   public void generateStructure() {
+      if (SRPConfig.nexusStructures) {
+         WorldGenParasiteNexusProtection1 p1 = new WorldGenParasiteNexusProtection1(false, 1);
+         p1.generate(this.level, new Random(), this.blockPosition().below());
+      }
+
+   }
 
     @Override
     public void addAdditionalSaveData(CompoundNBT compound) {

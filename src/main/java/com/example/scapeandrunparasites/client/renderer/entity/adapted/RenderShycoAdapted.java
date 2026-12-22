@@ -16,11 +16,28 @@ public class RenderShycoAdapted extends RenderMalleable<EntityShycoAdapted, Mode
     public static final ResourceLocation TEXTUREV = new ResourceLocation("srparasites:textures/entity/monster/shycoav.png");
     public static final ResourceLocation TEXTUREB = new ResourceLocation("srparasites:textures/entity/monster/shycoab.png");
     public static final ResourceLocation TEXTUREH = new ResourceLocation("srparasites:textures/entity/monster/shycoah.png");
-    public static final ResourceLocation STEXTURE = new ResourceLocation("srparasites:textures/entity/monster/sshycoa.png");
+   public static final ResourceLocation TEXTURE_FROZEN = new ResourceLocation("srparasites:textures/entity/monster/snowvariants/test.png");
 
     public RenderShycoAdapted(EntityRendererManager manager) {
         super(manager, new ModelShycoAdapted(), 1.0F);
     }
+
+   protected ResourceLocation getEntityTexture(EntityShycoAdapted entity) {
+      switch (entity.getSkin()) {
+         case 1:
+            return TEXTURE2;
+         case 5:
+            return TEXTUREV;
+         case 6:
+            return TEXTUREB;
+         case 7:
+            return TEXTUREH;
+         case 120:
+            return TEXTURE_FROZEN;
+         default:
+            return TEXTURE;
+      }
+   }
 
     @Override
     protected void scale(EntityShycoAdapted entitylivingbaseIn, MatrixStack matrixStackIn, float partialTickTime) {

@@ -7,8 +7,15 @@ import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
+import com.example.scapeandrunparasites.world.SRPSaveData;
+import com.example.scapeandrunparasites.world.SRPWorldData;
+import java.util.Random;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
@@ -33,6 +40,7 @@ import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -127,7 +135,7 @@ public class EntityLesh extends EntityParasiteBase {
             this.refreshDimensions();
         }
 
-        if (this.getTimes() >= 4 && this.tickCount % 20 == 0) {
+      if (this.getTimes() >= 4 && this.srpTicks == 10 || this.tickCount > 800 && this.getTimes() > 1) {
             ++this.delay;
             this.st1 = true;
         }
@@ -136,10 +144,17 @@ public class EntityLesh extends EntityParasiteBase {
             this.setSelfeState(1);
         }
 
-        if (!this.level.isClientSide && this.isAlive() && this.getHealth() > 0.0F && this.getMaxHealth() > this.getHealth()) {
+      if (!this.level.isClientSide) {
+         if (SRPConfigSystems.disloGiveBodies && this.isAlive() && this.srpTicks == 10 && SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 20) >= 1) {
+            ParasiteEventEntity.spawnNext(this, ParasiteEventEntity.getRandomPrimitive(this.level), true, false);
+            return;
+         }
+
+         if (!this.removed && this.getHealth() > 0.0F && this.getHealth() < this.getMaxHealth()) {
             this.setHealth(this.getHealth() + 0.007F);
         }
     }
+   }
 
     @Override
     public void tick() {
@@ -193,7 +208,7 @@ public class EntityLesh extends EntityParasiteBase {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
         if (!(entityIn instanceof EntityLesh)) {
             return true;
         } else {
@@ -278,6 +293,10 @@ public class EntityLesh extends EntityParasiteBase {
         return SRPSounds.FLESH_DEATH.get();
     }
 
+   protected void playStepSound(BlockPos pos, Block blockIn) {
+      this.playSound(SRPSounds.LITE_FLESH_SLIDE.get(), 0.3F, 1.0F);
+   }
+
     @Override
     public void addAdditionalSaveData(CompoundNBT compound) {
         super.addAdditionalSaveData(compound);
@@ -320,8 +339,83 @@ public class EntityLesh extends EntityParasiteBase {
     }
     private void spawnPrimitive(EntityLesh host, int code) {
         host.remove();
-        ParasiteEventEntity.merge(this, code, this.getName().getString());
+      this.merge(this, code, this.getCustomName());
     }
+
+   private boolean merge(EntityParasiteBase entityin, int code, String name) {
+      if (SRPConfigSystems.mergeRandom) {
+         entityin.particleStatus((byte)7);
+         Random rand = new Random();
+         int index = rand.nextInt(SRPConfigSystems.mergeMobTable.length);
+         boolean flag = true;
+
+         for(int limit = 0; flag; ++index) {
+            if (index >= SRPConfigSystems.mergeMobTable.length) {
+               index = 0;
+               ++limit;
+            }
+
+            if (limit == 2) {
+               return false;
+            }
+
+            if (SRPConfigSystems.mergeMobTable[index] != null) {
+               String[] entityC = SRPConfigSystems.mergeMobTable[index].split(";");
+               ParasiteSummon.spawnM(entityin, new String[]{entityC[0] + ";1;1"}, 7, true, name);
+               flag = false;
+               if (SRPConfigSystems.useEvolution) {
+                  SRPWorldData data = SRPWorldData.get(entityin.level);
+                  SRPSaveData.get(entityin.level).setTotalKills(SRPSaveData.getDimId(entityin.level), SRPConfigSystems.valueMerge, true, entityin.level, true, 40);
+               }
+
+               return true;
+            }
+         }
+      } else {
+         for(int i = 0; i < SRPConfigSystems.mergeMobTable.length; ++i) {
+            if (SRPConfigSystems.mergeMobTable[i] != null) {
+               String[] entityC = SRPConfigSystems.mergeMobTable[i].split(";");
+               int points = Integer.parseInt(entityC[1]);
+               if (points == code) {
+                  ParasiteSummon.spawnM(entityin, new String[]{entityC[0] + ";1;1"}, 7, true, name);
+                  if (SRPConfigSystems.useEvolution) {
+                     SRPSaveData.get(entityin.level).setTotalKills(SRPSaveData.getDimId(entityin.level), SRPConfigSystems.valueMerge, true, entityin.level, true, 41);
+                  }
+
+                  return true;
+               }
+            }
+         }
+
+         Random rand = new Random();
+         int index = rand.nextInt(SRPConfigSystems.mergeMobTable.length);
+         boolean flag = true;
+
+         for(int limit = 0; flag; ++index) {
+            if (index >= SRPConfigSystems.mergeMobTable.length) {
+               index = 0;
+               ++limit;
+            }
+
+            if (limit == 2) {
+               return false;
+            }
+
+            if (SRPConfigSystems.mergeMobTable[index] != null) {
+               String[] entityC = SRPConfigSystems.mergeMobTable[index].split(";");
+               ParasiteSummon.spawnM(entityin, new String[]{entityC[0] + ";1;1"}, 7, true, name);
+               flag = false;
+               if (SRPConfigSystems.useEvolution) {
+                  SRPSaveData.get(entityin.level).setTotalKills(SRPSaveData.getDimId(entityin.level), SRPConfigSystems.valueMerge, true, entityin.level, true, 42);
+               }
+
+               return true;
+            }
+         }
+      }
+
+      return false;
+   }
     static class EntityAILeshCombine extends Goal {
         private final EntityLesh parent;
         public EntityAILeshCombine(EntityLesh animal, double speedIn) {

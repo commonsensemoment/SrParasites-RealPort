@@ -15,9 +15,12 @@ import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
+import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.example.scapeandrunparasites.world.SRPSaveData;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FlowingFluidBlock;
@@ -31,6 +34,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
 import net.minecraft.entity.ai.goal.NearestAttackableTargetGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -63,7 +67,8 @@ public class EntityInfEndermanHead extends EntityPInfected {
 
    public EntityInfEndermanHead(EntityType<? extends EntityInfEndermanHead> type, World worldIn) {
       super(type, worldIn);
-      this.killcount = -10.0D;
+      this.killcount = (double)-10.0F;
+      this.attackSpeedT = 15;
    }
 
    public EntityInfEndermanHead(World worldIn) {
@@ -80,15 +85,15 @@ public class EntityInfEndermanHead extends EntityPInfected {
       return SRPConfigMobs.infendermanCanSpawnAssimilatedNat;
    }
 
-   @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new EntityAISkill(this, 40, 100, 3, true, 14));
-      this.setskillLeapValues(0.7F, 1.5D, 0);
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+      this.setskillLeapValues(0.7F, (double)2.5F, 0);
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, false, new Class[0]));
       this.goalSelector.addGoal(0, new SwimGoal(this));
       this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, -1.0D));
-      this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, EntityInhooM.class, true));
+      this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)-1.0F));
+      this.targetSelector.addGoal(5, new NearestAttackableTargetGoal(this, EntityInhooM.class, true));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -124,15 +129,21 @@ public class EntityInfEndermanHead extends EntityPInfected {
       this.entityData.define(SCREAMING, false);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (this.level.isClientSide) {
-         for (int i = 0; 2 > i; ++i) {
-            this.level.addParticle(ParticleTypes.PORTAL, this.getX() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), this.getY() + this.random.nextDouble() * (double) this.getBbHeight() - 0.25D, this.getZ() + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), (this.random.nextDouble() - 0.5D) * 2.0D, -this.random.nextDouble(), (this.random.nextDouble() - 0.5D) * 2.0D);
+         for(int i = 0; i < 2; ++i) {
+            this.level.addParticle(ParticleTypes.PORTAL, this.getX() + (this.random.nextDouble() - (double)0.5F) * (double)this.orbHeight, this.getY() + this.random.nextDouble() * (double)this.height - (double)0.25F, this.getZ() + (this.random.nextDouble() - (double)0.5F) * (double)this.orbHeight, (this.random.nextDouble() - (double)0.5F) * (double)2.0F, -this.random.nextDouble(), (this.random.nextDouble() - (double)0.5F) * (double)2.0F, new int[0]);
          }
-      } else if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > 4.0D && this.random.nextInt(SRPConfigMobs.infendermantelefreq * 2) == 0 && !this.teleportAllies()) {
-         this.teleportRandomly();
+      } else {
+         if (this.getTarget() != null && this.tickCount % 20 == 0 && this.distanceToSqr(this.getTarget()) > (double)4.0F && this.random.nextInt(SRPConfigMobs.infendermantelefreq * 2) == 0 && !this.teleportAllies()) {
+            this.teleportRandomly();
+         }
+
+         if (SRPConfigSystems.disloGiveBodies && this.isAlive() && this.srpTicks == 10 && SRPSaveData.get(this.level).getCurrentCode(SRPSaveData.getDimId(this.level), 20) >= 1) {
+            ParasiteEventEntity.spawnNext(this, new EntityInfEnderman(this.level), true, false);
+            return;
+         }
       }
 
       if (this.ally > 0 && !this.level.isClientSide) {
@@ -311,42 +322,46 @@ public class EntityInfEndermanHead extends EntityPInfected {
       this.targetY = y;
       this.targetZ = z;
    }
-   @Override
-   public boolean hurt(DamageSource source, float amount) {
+
+   public boolean hurt(@Nonnull DamageSource source, float amount) {
       if (this.isInvulnerableTo(source)) {
          return false;
       } else if (source instanceof IndirectEntityDamageSource) {
-         for (int i = 0; 64 > i; ++i) {
+         for(int i = 0; i < 64; ++i) {
             if (this.teleportRandomly()) {
                return true;
             }
          }
+
          return false;
       } else {
          boolean flag = super.hurt(source, amount);
          if (source.isBypassArmor() && this.random.nextInt(SRPConfigMobs.infendermantelefreq * 2) == 0 && !this.teleportAllies()) {
             this.teleportRandomly();
          }
+
          return flag;
       }
    }
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       if (entityIn instanceof EntityInhooM && entityIn.isAlive() && this.isAlive()) {
          ParasiteEventEntity.spawnNext(this, new EntityInfEnderman(this.level), true, false);
-         ((EntityParasiteBase) entityIn).particleStatus((byte) 7);
+         ((EntityParasiteBase)entityIn).particleStatus((byte)7);
          entityIn.remove();
          return true;
       } else {
          boolean flag = super.doHurtTarget(entityIn);
          if (flag) {
-            if ((double) SRPConfig.infectedBleedingChance > this.random.nextDouble() && entityIn instanceof LivingEntity) {
-               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 100, 0);
+            if (this.random.nextDouble() < (double)SRPConfig.infectedBleedingChance && entityIn instanceof LivingEntity) {
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 100, 0);
             }
+
             if (this.random.nextInt(SRPConfigMobs.infendermantelefreq * 2) == 0 && !this.teleportAllies()) {
                this.teleportRandomly();
             }
          }
+
          return flag;
       }
    }

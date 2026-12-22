@@ -13,6 +13,7 @@ import com.example.scapeandrunparasites.entity.projectile.EntityGore;
 import com.example.scapeandrunparasites.init.SRPBlocks;
 import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.init.SRPPotions;
+import com.example.scapeandrunparasites.init.SRPSounds;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.ParasiteEventWorld;
 import com.example.scapeandrunparasites.util.SRPAttributes;
@@ -21,6 +22,7 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
 import java.util.function.Predicate;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -119,31 +121,14 @@ public class EntityMes extends EntityPMalleable {
                 .add(Attributes.FOLLOW_RANGE, SRPConfig.primitiveFollow);
     }
 
-    @Override
-    public boolean doHurtTarget(Entity entityIn) {
-        boolean flag = super.doHurtTarget(entityIn);
-        if (flag) {
-            if (entityIn instanceof PlayerEntity && entityIn.getName().getString().equals(this.getName().getString())) {
-                ModifiableAttributeInstance dmgAttr = this.getAttribute(Attributes.ATTACK_DAMAGE);
-                float dmg = dmgAttr != null ? (float) (dmgAttr.getValue() * 0.5D) : 1.0F;
-                entityIn.hurt(DamageSource.mobAttack(this), dmg);
-            }
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
+      boolean flag = super.doHurtTarget(entityIn);
+      if (flag && entityIn instanceof PlayerEntity && ((PlayerEntity)entityIn).getString().equals(this.getCustomName())) {
+         entityIn.hurt(DamageSource.mobAttack(this), (float)(this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * (double)0.5F));
+      }
 
-            if (entityIn instanceof LivingEntity && (double) SRPConfigSystems.cothPrimitive > this.random.nextDouble()) {
-                LivingEntity target = (LivingEntity) entityIn;
-                if (!target.hasEffect(SRPPotions.COTH_E.get())) {
-                    if (target.hasEffect(SRPPotions.EPEL_E.get())) {
-                        if (this.random.nextDouble() >= SRPConfigSystems.epelChanceCOTH) {
-                            target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                        }
-                    } else {
-                        target.addEffect(new EffectInstance(SRPPotions.COTH_E.get(), 3600, 0, false, false));
-                    }
-                }
-            }
-        }
-        return flag;
-    }
+      return flag;
+   }
 
     @Override
     protected float getStandingEyeHeight(Pose poseIn, EntitySize sizeIn) {
@@ -189,14 +174,14 @@ public class EntityMes extends EntityPMalleable {
                 Block block = this.level.getBlockState(blockpos).getBlock();
                 Block blockDown = this.level.getBlockState(blockpos.below()).getBlock();
                 if (block == Blocks.AIR && blockDown != Blocks.AIR && this.level.getBlockState(blockpos.below()).isSolidRender(this.level, blockpos.below()) && blockDown != SRPBlocks.InfestedStain.get() && this.level.random.nextInt(3) == 0) {
-                    this.level.setBlockAndUpdate(blockpos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PRI_FLAT));
+               this.level.setBlock(blockpos, SRPBlocks.goreSim.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.FLAT));
                 }
             }
         }
 
         BlockPos pos = this.blockPosition();
         if (this.level.getBlockState(pos.below()).isSolidRender(this.level, pos.below()) && (this.level.getBlockState(pos).getBlock() instanceof BushBlock || this.level.getBlockState(pos).getBlock() == Blocks.AIR)) {
-            this.level.setBlockAndUpdate(pos, SRPBlocks.Gore.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.PRI_BIG));
+         this.level.setBlock(this.blockPosition(), SRPBlocks.goreSim.get().defaultBlockState().setValue(BlockGore.VARIANT, BlockGore.EnumType.BIG));
             EntityRemain nnn = new EntityRemain(this.level);
             nnn.moveTo((double) pos.getX() + 0.5D, (double) pos.getY(), (double) pos.getZ() + 0.5D, 0.0F, 0.0F);
             ResourceLocation reg = this.getType().getRegistryName();
@@ -275,6 +260,18 @@ public class EntityMes extends EntityPMalleable {
             return true;
         }
     }
+
+   protected SoundEvent getAmbientSound() {
+      return SRPSounds.MES_GROWL.get();
+   }
+
+   protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+      return SRPSounds.MES_HURT.get();
+   }
+
+   protected SoundEvent getDeathSound() {
+      return SRPSounds.MES_DEATH.get();
+   }
     @Nullable
     @Override
     public ILivingEntityData finalizeSpawn(IServerWorld worldIn, DifficultyInstance difficulty, SpawnReason reason, @Nullable ILivingEntityData livingdata, @Nullable CompoundNBT dataTag) {

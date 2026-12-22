@@ -1,10 +1,12 @@
 package com.example.scapeandrunparasites.client.model.entity.infected;
 
 import com.example.scapeandrunparasites.client.model.ModelSRP;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.example.scapeandrunparasites.entity.monster.infected.EntityInfHuman;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.model.ModelRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 public class ModelInfHuman extends ModelSRP<EntityInfHuman> {
@@ -399,7 +401,42 @@ public class ModelInfHuman extends ModelSRP<EntityInfHuman> {
             this.jointLAC2.zRot = -1.0F * f1;
             this.jointRAC1.zRot = f1;
             this.jointRAC2.zRot = -1.0F * f1;
-        } else if (i != 1 && i == 2) {
+         } else if (i == 1) {
+             if (!parasite.getStillAni()) {
+                 float GS = 1.3F;
+                 float GD = 0.5F;
+                 this.swingX(this.jointLL, 0.4F * GS, 2.1F * GD, 1, 1.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLL1, 0.4F * GS, 1.0F * GD, 1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL, 0.4F * GS, 2.1F * GD, -1, 1.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRL1, 0.4F * GS, 1.0F * GD, -1, 0.0F, 0.1F, limbSwing, limbSwingAmount);
+                 this.moveY(this.mainbody, 0.8F * GS, 1, limbSwing, limbSwingAmount, 0.08F);
+                 this.jointH.xRot = -0.2F;
+                 this.swingZ(this.jointLAC1, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointLAC2, 0.6F * GS, 1.0F * GD, -1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC1, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingZ(this.jointRAC2, 0.5F * GS, 1.0F * GD, 1, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointLA, 0.4F * GS, 1.5F * GD, 1, 1.0F, -0.8F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointLA, 0.4F * GS, 1.5F * GD, -1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointLA1, 0.4F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
+                 ModelRenderer var10000 = this.jointLA;
+                 var10000.xRot += -1.3F;
+                 this.swingY(this.jointRA, 0.4F * GS, 1.5F * GD, 1, 1.0F, 0.8F, limbSwing, limbSwingAmount);
+                 this.swingX(this.jointRA, 0.4F * GS, 1.5F * GD, 1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
+                 this.swingY(this.jointRA1, 0.4F * GS, 1.0F * GD, 1, 0.0F, -0.2F, limbSwing, limbSwingAmount);
+                 var10000 = this.jointRA;
+                 var10000.xRot += -1.3F;
+                 this.jointRA.zRot = 0.0F;
+                 this.swingZ(this.mainbody, 0.4F * GS, 0.1F * GD, 1, limbSwing, limbSwingAmount);
+             }
+
+             float f1 = MathHelper.cos(ageInTicks * 0.2F) * 0.1F;
+             float f2 = MathHelper.cos(ageInTicks * 0.5F) * 0.2F;
+             this.jointM.xRot = 0.2F + f2;
+             this.jointLAC1.zRot = f1;
+             this.jointLAC2.zRot = -1.0F * f1;
+             this.jointRAC1.zRot = f1;
+             this.jointRAC2.zRot = -1.0F * f1;
+         } else if (i == 2) {
             if (!parasite.getStillAni()) {
                 float GS = 0.8F;
                 float GD = 0.5F;
@@ -418,13 +455,13 @@ public class ModelInfHuman extends ModelSRP<EntityInfHuman> {
                 this.swingY(this.jointLA, 0.4F * GS, 1.5F * GD, 1, 1.0F, -0.8F, limbSwing, limbSwingAmount);
                 this.swingX(this.jointLA, 0.4F * GS, 1.5F * GD, -1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
                 this.swingY(this.jointLA1, 0.4F * GS, 1.0F * GD, 1, 0.0F, 0.2F, limbSwing, limbSwingAmount);
-                ModelRenderer var10000 = this.jointLA;
-                var10000.xRot += -1.7F;
+                 ModelRenderer var25 = this.jointLA;
+                 var25.xRot += -1.7F;
                 this.swingY(this.jointRA, 0.4F * GS, 1.5F * GD, 1, 1.0F, 0.8F, limbSwing, limbSwingAmount);
                 this.swingX(this.jointRA, 0.4F * GS, 1.5F * GD, 1, 1.0F, 0.4F, limbSwing, limbSwingAmount);
                 this.swingY(this.jointRA1, 0.4F * GS, 1.0F * GD, 1, 0.0F, -0.2F, limbSwing, limbSwingAmount);
-                var10000 = this.jointRA;
-                var10000.xRot += -1.7F;
+                 var25 = this.jointRA;
+                 var25.xRot += -1.7F;
                 this.jointRA.zRot = 0.0F;
                 this.swingZ(this.mainbody, 0.4F * GS, 0.1F * GD, 1, limbSwing, limbSwingAmount);
             }

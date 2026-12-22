@@ -3,6 +3,7 @@ package com.example.scapeandrunparasites.entity.monster.primitive;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackProjectile;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightAttack;
 import com.example.scapeandrunparasites.entity.ai.EntityAIFlightLimits;
+import com.example.scapeandrunparasites.entity.ai.misc.EntityCanFly;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityCanShoot;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityPPrimitive;
 import com.example.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
@@ -50,7 +51,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-public class EntityEmana extends EntityPPrimitive implements EntityCanShoot {
+public class EntityEmana extends EntityPPrimitive implements EntityCanShoot, EntityCanFly {
    protected static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.defineId(EntityEmana.class, DataSerializers.BYTE);
    private int count;
 
@@ -67,6 +68,10 @@ public class EntityEmana extends EntityPPrimitive implements EntityCanShoot {
 
    public EntityEmana(World worldIn) {
       this(SRPEntities.EMANA.get(), worldIn);
+   }
+
+   protected boolean canRandomBlock() {
+      return false;
    }
 
    @Override

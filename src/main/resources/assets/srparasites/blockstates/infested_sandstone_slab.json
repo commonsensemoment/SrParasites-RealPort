@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "srparasites:block/infested_sandstone_slab"
+    },
+    "type=top": {
+      "model": "srparasites:block/infested_sandstone_slab_top"
+    },
+    "type=double": {
+      "model": "srparasites:block/infested_sandstone_slab_double"
+    }
+  }
+}

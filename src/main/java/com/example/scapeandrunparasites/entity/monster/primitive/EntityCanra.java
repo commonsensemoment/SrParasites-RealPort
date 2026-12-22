@@ -1,7 +1,10 @@
 package com.example.scapeandrunparasites.entity.monster.primitive;
 
+import com.example.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.example.scapeandrunparasites.entity.EntityRemain;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeRangeSwitch;
 import com.example.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus;
+import com.example.scapeandrunparasites.entity.ai.EntityAIAttackRangedStatus;
 import com.example.scapeandrunparasites.entity.ai.EntityAIEvade;
 import com.example.scapeandrunparasites.entity.ai.EntityAIGetFollowers;
 import com.example.scapeandrunparasites.entity.ai.EntityAISkill;
@@ -21,13 +24,16 @@ import com.example.scapeandrunparasites.util.config.SRPConfig;
 import com.example.scapeandrunparasites.util.config.SRPConfigMobs;
 import com.example.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.example.scapeandrunparasites.util.config.SRPConfigWorld;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FlowingFluidBlock;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ILivingEntityData;
+import net.minecraft.entity.IRangedAttackMob;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.SpawnReason;
@@ -36,20 +42,27 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.potion.EffectInstance;
+import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
-public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
+public class EntityCanra extends EntityPPrimitive implements EntityCanSummon, IRangedAttackMob {
    private int totalP;
    private int actualP;
    private int[] mobID;
    private int[] mobPT;
+   int vomit;
    private int limit;
    private int border;
    private boolean skillSummon;
@@ -77,15 +90,16 @@ public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
       return 8;
    }
 
-   @Override
    protected void registerGoals() {
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.095D));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, true, new Class[0]));
+      this.goalSelector.addGoal(0, new EntityAISwimmingDiving(this, 0.095));
       this.goalSelector.addGoal(2, new EntityAISkill(this, 20 * SRPConfigMobs.canraSummoningCooldown, 16, true, 1));
-      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3D, false, 8.0D));
+      this.goalSelector.addGoal(6, new EntityAIAttackMeleeRangeSwitch(this, 4.0F));
+      this.goalSelector.addGoal(3, new EntityAIAttackMeleeStatus(this, 1.3, false, (double)8.0F));
+      this.goalSelector.addGoal(4, new EntityAIAttackRangedStatus(this, (double)1.0F, 180, 8.0F, false));
       this.goalSelector.addGoal(8, new LookRandomlyGoal(this));
       this.goalSelector.addGoal(6, new EntityAIGetFollowers(this, 2, 16));
-      this.goalSelector.addGoal(2, new EntityAIEvade(this, 55, 10, 4));
+      this.goalSelector.addGoal(2, new EntityAIEvade(this, 55, 10, (double)4.0F));
    }
 
    public static AttributeModifierMap.MutableAttribute createAttributes() {
@@ -98,7 +112,6 @@ public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
               .add(Attributes.FOLLOW_RANGE, SRPConfig.primitiveFollow);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (!this.level.isClientSide && this.tickCount % 20 == 0) {
@@ -108,9 +121,9 @@ public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
 
          if (this.random.nextInt(2) == 0 && this.tickCount % 60 == 0) {
             boolean flag = false;
-            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + 1.0D, this.getY() + 1.0D, this.getZ() + 1.0D)).inflate(16.0D);
+            AxisAlignedBB axisalignedbb = (new AxisAlignedBB(this.getX(), this.getY(), this.getZ(), this.getX() + (double)1.0F, this.getY() + (double)1.0F, this.getZ() + (double)1.0F)).inflate((double)16.0F);
 
-            for (EntityRemain mob : this.level.getEntitiesOfClass(EntityRemain.class, axisalignedbb)) {
+            for(EntityRemain mob : this.level.getEntitiesOfClass(EntityRemain.class, axisalignedbb)) {
                if (!mob.getActive()) {
                   mob.setPlus(SRPConfigMobs.canraRemainPlus);
                   mob.setHealth(SRPConfigMobs.canraRemainHealth);
@@ -120,25 +133,44 @@ public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
 
             if (flag) {
                this.playSound(SRPSounds.CANRA_SPECIAL.get(), 3.0F, 1.0F);
-               this.particleStatus((byte) 8);
+               this.particleStatus((byte)8);
             }
          }
       }
+
+      if (this.level.isClientSide && this.vomit > 0) {
+         --this.vomit;
+
+         for(int i = 0; i < 6; ++i) {
+            Vector3d vec3d = this.getViewVector(1.0F);
+            double bon = 1.2;
+            double offsetX = this.getX() + vec3d.x * bon;
+            double offsetY = this.getY() + (double)this.getStandingEyeHeight() - 0.2;
+            double offsetZ = this.getZ() + vec3d.z * bon;
+            double motionX = (double)(-MathHelper.sin(this.yRot * (float)Math.PI / 180.0F)) * 0.2;
+            double motionZ = (double)MathHelper.cos(this.yRot * (float)Math.PI / 180.0F) * 0.2;
+            double motionY = 0.01 + this.random.nextDouble() * 0.1;
+            double spreadFactor = (double)0.25F;
+            motionX += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+            motionZ += (this.random.nextDouble() - (double)0.5F) * spreadFactor;
+            this.spawnParticles(SRPEnumParticle.GCLOUD, 123, 0, 196, offsetX, offsetY, offsetZ, motionX, motionY, motionZ);
+         }
+      }
+
    }
 
-   @Override
-   public boolean doHurtTarget(Entity entityIn) {
+   public boolean doHurtTarget(@Nonnull Entity entityIn) {
       boolean flag = super.doHurtTarget(entityIn);
       if (flag && entityIn instanceof LivingEntity) {
          switch (this.getSkin()) {
             case 5:
-               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity) entityIn, 40, 0);
+               SRPPotions.applyStackPotion(SRPPotions.VIRA_E.get(), (LivingEntity)entityIn, 40, 0);
                break;
             case 6:
-               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity) entityIn, 40, 0);
-               break;
+               SRPPotions.applyStackPotion(SRPPotions.BLEED_E.get(), (LivingEntity)entityIn, 40, 0);
          }
       }
+
       return flag;
    }
 
@@ -287,6 +319,37 @@ public class EntityCanra extends EntityPPrimitive implements EntityCanSummon {
          }
       }
       return floo;
+   }
+
+   public void performRangedAttack(LivingEntity target, float distanceFactor) {
+      this.level.broadcastEntityEvent(this, (byte)100);
+      Vector3d vec3d = this.getViewVector(1.0F);
+      double bon = (double)5.5F;
+      AreaEffectCloudEntity entityareaeffectcloud = new AreaEffectCloudEntity(this.level, this.getX() + vec3d.x * bon, this.getY(), this.getZ() + vec3d.z * bon);
+      entityareaeffectcloud.setRadius(4.0F);
+      entityareaeffectcloud.setDuration(100);
+      entityareaeffectcloud.setRadiusPerTick(-entityareaeffectcloud.getRadius() / (float)entityareaeffectcloud.getDuration());
+      entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.VOMIT_E, 300, 0, false, true));
+      entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.VIRA_E.get(), 300, 25, false, true));
+      entityareaeffectcloud.addEffect(new EffectInstance(Effects.WEAKNESS, 300, 25, false, true));
+      entityareaeffectcloud.addEffect(new EffectInstance(Effects.REGENERATION, 300, 25, false, true));
+      entityareaeffectcloud.addEffect(new EffectInstance(SRPPotions.CORRO_E.get(), 300, 25, false, true));
+      this.level.addFreshEntity(entityareaeffectcloud);
+      this.lookAt(target);
+      this.setWait(60);
+   }
+
+   public void addAdditionalSaveData(boolean swingingArms) {
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   public void handleEntityEvent(byte id) {
+      if (id == 100) {
+         this.vomit = 40;
+      } else {
+         super.handleEntityEvent(id);
+      }
+
    }
    @Override
    public boolean getFinished(byte attID) {

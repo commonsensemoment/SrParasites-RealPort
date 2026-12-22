@@ -6,6 +6,7 @@ import com.example.scapeandrunparasites.init.SRPEntities;
 import com.example.scapeandrunparasites.util.ParasiteEventEntity;
 import com.example.scapeandrunparasites.util.SRPAttributes;
 import com.example.scapeandrunparasites.util.config.SRPConfig;
+import com.example.scapeandrunparasites.util.spawn.ParasiteSummon;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -47,14 +48,13 @@ public class EntityOroncoTen extends EntityParasiteBase {
               .add(Attributes.FOLLOW_RANGE, 64.0D);
    }
 
-   @Override
    public void aiStep() {
       super.aiStep();
       if (this.onGround) {
          ++this.ticksGround;
          if (this.ticksGround > 200 && !this.level.isClientSide) {
-            if (this.ticksGround % 20 == 0 && this.nearbydangerous() && 10 > this.maxMobs) {
-               if (ParasiteEventEntity.SummonM(this, new String[]{"srparasites:lodo;1;1"}, 2, this.getTarget())) {
+            if (this.ticksGround % 20 == 0 && this.nearbydangerous() && this.maxMobs < 10) {
+               if (ParasiteSummon.SummonM(this, new String[]{"srparasites:lodo;1;1"}, 2, 3, this.getTarget())) {
                   ++this.maxMobs;
                } else if (this.maxMobs >= 10) {
                   this.remove();
@@ -67,6 +67,7 @@ public class EntityOroncoTen extends EntityParasiteBase {
             this.spawnParticles(SRPEnumParticle.GCLOUD, 164, 174, 180);
          }
       }
+
    }
 
    private boolean nearbydangerous() {

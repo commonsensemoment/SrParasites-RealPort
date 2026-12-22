@@ -3,12 +3,16 @@ package com.example.scapeandrunparasites.network;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.ISuggestionProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -47,6 +51,13 @@ public class SRPCommand {
       }
       source.sendFailure(new StringTextComponent("Entity not found"));
       return 0;
+   }
+
+   public List<String> func_184883_a(MinecraftServer server, ICommandSender sender, String[] args, BlockPos targetPos) {
+      List<String> atm = new ArrayList();
+      atm.add("sentry");
+      atm.add("carrier_heavy");
+      return args.length == 1 ? CommandBase.func_175762_a(args, atm) : atm;
    }
 }
 

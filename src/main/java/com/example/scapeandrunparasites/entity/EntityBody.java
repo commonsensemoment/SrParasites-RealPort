@@ -108,17 +108,17 @@ public class EntityBody extends Entity {
         );
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.level.isClientSide && source.getDirectEntity() instanceof PlayerEntity) {
-            SRPMain.NETWORK.sendToServer(new SRPPacketEntityBodyHit(this.parent.getId(), this.partId));
-            return false;
-        } else if (this.parent instanceof EntityBodyParts) {
-            EntityBodyParts rTarget = (EntityBodyParts) this.parent;
-            return rTarget.attackEntityBodyFrom(source, amount, this.partId, false);
-        }
-        return false;
-    }
+   public boolean hurt(DamageSource source, float amount) {
+      if (this.level.isClientSide && source.getEntity() instanceof PlayerEntity) {
+         SRPMain.network.sendToServer(new SRPPacketEntityBodyHit(this.parent.getId(), this.partId));
+         return false;
+      } else if (this.parent instanceof EntityBodyParts) {
+         EntityBodyParts rTarget = (EntityBodyParts)this.parent;
+         return rTarget.attackEntityBodyFrom(source, amount, this.partId, false);
+      } else {
+         return this.parent != null ? this.parent.hurt(source, amount) : super.hurt(source, amount);
+      }
+   }
 
     public void collideWithNearbyEntities() {
         List<Entity> entities = this.level.getEntities(this, this.getBoundingBox().inflate(1.0D, 1.0D, 1.0D));
@@ -172,6 +172,10 @@ public class EntityBody extends Entity {
     @Override
     protected void defineSynchedData() {
     }
+
+   public void setBodySize(float w, float h) {
+      this.refreshDimensions(w, h);
+   }
 
     @Override
     public boolean is(Entity entityIn) {
